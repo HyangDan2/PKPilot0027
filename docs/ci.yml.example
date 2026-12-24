@@ -34,6 +34,8 @@ jobs:
       - run: npm run test:e2e
         env:
           CI: '1'
+          # 스크린샷·내보내기 증거 저장 위치(워크스페이스 밖에서도 쓰기 가능한 경로)
+          PK27_OUT: ${{ github.workspace }}/.qa-evidence
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

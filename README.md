@@ -51,7 +51,7 @@ npm run test       # Vitest 단위 테스트 (41개)
 npm run test:e2e   # Playwright E2E (dist 빌드 후 실행, 헤드리스 Chromium)
 ```
 
-- E2E는 `npm run build` 후 `npx playwright test`로 실행합니다. 이 샌드박스에서는 `PLAYWRIGHT_BROWSERS_PATH=/workspace/.pw-browsers`, `LD_LIBRARY_PATH=/workspace/.libs`가 필요했습니다.
+- E2E는 `npm run build` 후 `npx playwright test`로 실행합니다. 스크린샷·다운로드 증거는 기본으로 프로젝트의 `.qa-evidence/`에 저장되고, `PK27_OUT=<폴더>`로 바꿀 수 있습니다(이 샌드박스에서는 `/workspace/work/pkpilot0027`). 샌드박스에서는 `PLAYWRIGHT_BROWSERS_PATH=/workspace/.pw-browsers`, `LD_LIBRARY_PATH=/workspace/.libs`가 필요했습니다.
 - `npm run verify` = typecheck + 단위 테스트 + build.
 - OG 카드 재생성: `node tools/make-og.mjs` (HTML/CSS 합성, 생성형 이미지 미사용) → `public/og-image.png`.
 

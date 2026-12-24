@@ -2,7 +2,14 @@ import { expect, type Page } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 
-export const OUT_DIR = process.env.PK27_OUT || '/workspace/work/pkpilot0027';
+// Evidence output folder: PK27_OUT wins; otherwise the automation workspace when present
+// (this sandbox), else a writable folder inside the project so CI / local runs work anywhere.
+function resolveOutDir(): string {
+  if (process.env.PK27_OUT && process.env.PK27_OUT.trim()) return process.env.PK27_OUT.trim();
+  if (fs.existsSync('/workspace/work')) return '/workspace/work/pkpilot0027';
+  return path.resolve(process.cwd(), '.qa-evidence');
+}
+export const OUT_DIR = resolveOutDir();
 export const SCREEN_DIR = path.join(OUT_DIR, 'screenshots');
 export const EXPORT_DIR = path.join(OUT_DIR, 'exports');
 export const FIXTURE_DIR = path.resolve(process.cwd(), 'tests/fixtures');
