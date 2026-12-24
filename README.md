@@ -31,8 +31,9 @@
 | | Mock 어댑터 | 개발·자동 테스트 전용. 네트워크 0. UI에 `Mock · 개발/테스트 전용` / `Live · {공급자}` 배지로 항상 구분 |
 | **C — 리사이즈/출력** | 16:9 · 1:1 · 4:5 · 사용자 지정 | **원본 보존**: 복제본을 새 프로젝트로 생성. 균등 비율(contain)로 줄이거나 늘려 가운데 재배치(무조건 늘이기·텍스트 왜곡 없음). 복제본에서 수동 보정 가능 |
 | | PNG | 1~4x 배율, 정확한 픽셀 크기 `round(w×scale) × round(h×scale)`. 아트보드 전체 기준(핸들·줌·UI 미포함) |
-| | SVG | 도형·텍스트는 **실제 벡터**, 이미지는 data URL + `clipPath` crop. 표현 못 하는 것(빈 이미지 슬롯·누락 자산)은 `<metadata>`·`<desc>`와 UI 경고로 명시 |
+| | SVG | 도형·텍스트는 **실제 벡터**, 이미지는 data URL + `clipPath` crop. 표현 못 하는 것(빈 이미지 슬롯·누락 자산)은 `<metadata>`·`<desc>`와 UI 경고로 명시. 모든 XML 속성/텍스트는 단일 serializer로 이스케이프하고, 검증된 허용 래스터 data URL만 `href`로 출력 |
 | | PDF | jsPDF, 96dpi 기준 정확한 페이지 크기(`px × 0.75 = pt`)·방향(landscape/portrait). 2x 이상 래스터 포함(한글 글꼴 그대로) |
+| | 출력 상한(REV01) | PNG/PDF 렌더는 결정적 상한(`24,000,000 px` · 축당 `8,192 px`, RGBA 약 96 MB/버퍼)을 canvas 할당 전에 검사. 상한 초과 시 UI가 경고·권장 배율을 안내하고 내보내기를 차단(원본 보존). 렌더/인코딩 예외는 try/catch로 읽기 쉬운 오류로 변환 |
 | **FE/UI** | HD2Lab 공용 테마 | `HyangDan2.github.io`의 토큰(Soft Iris / Navy & Lavender)·듀얼 스큐 파비콘·`.mark` 로고·`hd2-theme` 슬라이드 토글 재사용. 출처는 [docs/BRAND_PROVENANCE.md](docs/BRAND_PROVENANCE.md) |
 | | PC | 좌측 도구/템플릿 · 중앙 아트보드 · 우측 속성/레이어/브랜드/AI. 상단 아이콘 중심 1행 + `aria-label`/툴팁 |
 | | Mobile | 좌측 드로어 · 우측 하단 시트 · 터치 선택/드래그/리사이즈 · 상단 1줄·가로 overflow 0 |
@@ -47,7 +48,7 @@ npm run dev        # http://127.0.0.1:4179/ (Vite dev)
 npm run build      # tsc --noEmit && vite build → dist/
 npm run preview    # dist 정적 미리보기 (http://127.0.0.1:4179/)
 npm run typecheck  # tsc --noEmit
-npm run test       # Vitest 단위 테스트 (41개)
+npm run test       # Vitest 단위 테스트 (63개)
 npm run test:e2e   # Playwright E2E (dist 빌드 후 실행, 헤드리스 Chromium)
 ```
 
@@ -88,15 +89,15 @@ npm run test:e2e   # Playwright E2E (dist 빌드 후 실행, 헤드리스 Chromi
 ### 3.4 크기 변경·내보내기 (Phase C)
 - `크기 변경(복제본)`: 16:9(1600×900) · 1:1(1080×1080) · 4:5(1080×1350) · 사용자 지정 → **복제본**을 새 프로젝트로 만듭니다. 원본 프로젝트는 그대로 남습니다. 배율은 `min(w/aw, h/ah)` 균등 스케일이고 내용은 가운데 정렬됩니다.
 - `내보내기`:
-  - **PNG**: 1x/2x/3x/4x. 결과 픽셀 크기를 대화상자에 표시(`round(w×scale) × round(h×scale)`).
+  - **PNG**: 1x/2x/3x/4x. 결과 픽셀 크기를 대화상자에 표시(`round(w×scale) × round(h×scale)`). 총 픽셀 `24,000,000 px`·축당 `8,192 px` 상한을 넘으면 대화상자가 경고와 권장 배율(`권장 배율 Nx 적용`)을 보여주고 내보내기 버튼을 비활성화합니다(상한 초과 시 canvas를 할당하지 않음). 1x도 넘으면 아트보드를 줄인 복제본을 안내합니다.
   - **SVG**: `viewBox="0 0 w h"`. 텍스트·도형은 벡터, 이미지는 data URL + `clipPath` crop. 빈 이미지 슬롯 등은 `IMAGE SLOT` 자리 표시자 + 경고 목록으로 표시.
-  - **PDF**: 페이지 크기 `w×0.75 pt × h×0.75 pt`(96dpi 기준), 방향 자동. 글꼴·이미지를 고해상도 래스터로 포함.
+  - **PDF**: 페이지 크기 `w×0.75 pt × h×0.75 pt`(96dpi 기준), 방향 자동. 글꼴·이미지를 고해상도 래스터로 포함하며 PNG와 같은 픽셀/메모리 상한을 적용합니다.
 - 렌더링은 문서를 목표 해상도로 스케일한 뒤 **1:1 변환 없이** 수행해, 텍스트가 항상 목표 픽셀 크기로 래스터화됩니다(헤드리스/소프트웨어 렌더러에서도 글리프가 깨지지 않음).
 - 내보내기는 UI·선택 핸들·줌을 포함하지 않으며, 실패해도 원본은 변경되지 않습니다.
 
 ### 3.5 패키지(.hd2design.json) 왕복 (A)
 - `패키지 내보내기`: `{ format: "hd2lab.design-package", version: 1, project, brandKits, assets }` — 프로젝트가 참조하는 이미지 자산(data URL)과 연결된 브랜드 키트를 포함합니다.
-- `패키지 가져오기`: 스키마·자산(data URL) 전체를 먼저 검증한 뒤 **한 IndexedDB 트랜잭션**으로 기록합니다.
+- `패키지 가져오기`: **변경 전 원자적 사전 검증** — ① 스키마(data URL 전체 문자열: 허용 raster MIME `png/jpeg/webp/gif`만, 엄격한 canonical base64·패딩, magic 바이트가 MIME과 일치, 디코드 바이트 20MB 상한) ② 브라우저 실제 raster 디코딩(`createImageBitmap`/`Image`, 선언된 width·height와 실제 비트맵 일치까지) ③ 통과한 경우에만 **한 IndexedDB 트랜잭션**으로 기록. 어느 단계든 실패하면 기존 프로젝트·자산·브랜드 키트를 변경하지 않고 명확한 오류를 표시합니다.
   - 항상 새 프로젝트 ID를 발급해 기존 프로젝트를 덮어쓰지 않습니다. ID가 겹치는 자산·브랜드 키트는 새 ID로 재매핑합니다.
   - 검증 실패·쓰기 실패 시 트랜잭션을 중단하고 기존 데이터를 보존합니다.
 
@@ -129,7 +130,8 @@ npm run test:e2e   # Playwright E2E (dist 빌드 후 실행, 헤드리스 Chromi
 - **키 격리**: 키는 앱 메모리(`ai.apiKey`) 또는 사용자가 켠 경우에만 `sessionStorage['hd2-design-ai-session']`에 있습니다. IndexedDB/`localStorage`/패키지/PNG·SVG·PDF/로그/화면 텍스트에 넣지 않습니다. 오류 메시지에서는 키 문자열을 `***`로 마스킹합니다.
 - **명시적 요청만 외부 통신**: 초기 로드 후 수동 편집·저장·내보내기·패키지 작업은 외부 요청이 0입니다. 외부 요청은 사용자가 `초안 생성`을 누른 Live 생성 때만 해당 공급자로 1회 발생합니다(테스트 `U07`로 강제 검증).
 - **최소 전송**: 프롬프트·용도·아트보드·브랜드 정보·선택 레이어 요약만 전송합니다.
-- **로컬 이미지**: PNG/JPEG/WebP/GIF 래스터만 허용(SVG 제외), 12MB 이하, 최대 3200px로 축소 후 저장.
+- **로컬 이미지**: PNG/JPEG/WebP/GIF 래스터만 허용(SVG 제외), 12MB 이하, 최대 3200px로 축소 후 저장. 가져오기 자산은 data URL 구조·base64·magic·실제 디코딩·크기 일치까지 검증합니다.
+- **SVG 출력 안전(REV01)**: 모든 동적 값(속성·텍스트·id)을 XML serializer로 이스케이프하고 XML 1.0 금지 제어문자를 제거합니다. `href`는 엄격 검증을 통과한 허용 raster data URL만 출력하며, 그 외 자산은 자리 표시자 + 경고로 강하합니다. `clipPath` id는 `[A-Za-z0-9_-]`로 정규화하고 문서 내 유일함을 보장합니다.
 
 ## 6. 알려진 한계 · `NOT RUN`
 
@@ -150,14 +152,14 @@ npm run test:e2e   # Playwright E2E (dist 빌드 후 실행, 헤드리스 Chromi
 - **Rollback 방법**
   - 배포 전(현재): 아무것도 반영된 것이 없으므로 PR을 닫거나 브랜치를 삭제하면 원상복구됩니다.
   - 배포 후: `git revert <merge-sha>` 후 재배포, 또는 이전 배포 SHA를 체크아웃해 Pages 아티팩트를 다시 올리면 됩니다. 사용자 데이터는 각 브라우저 IndexedDB에만 있어 앱 롤백으로 삭제되지 않습니다.
-- **Pages 배포(별도 승인 필요)**: `docs/ci.yml.example`을 Human Officer가 `.github/workflows/pages.yml`로 등록 → Settings → Pages → Source `GitHub Actions` → 기본 브랜치로 머지 후 Actions 실행. 정적 빌드는 상대 경로(`base: './'`)라 `/PKPilot0027/` 하위 경로에서 그대로 동작합니다.
+- **Pages 배포(별도 승인 필요)**: `docs/ci.yml.example`을 Human Officer가 `.github/workflows/pages.yml`로 등록 → Settings → Pages → Source `GitHub Actions` → 기본 브랜치로 머지 후 Actions 실행. 예시는 fresh runner를 위해 `npm ci` → `npm run verify`(typecheck·unit·build) → `npx playwright install --with-deps chromium`(lockfile 고정 버전) → `npm run test:e2e` → `dist` Pages 아티팩트 순서를 포함합니다. 정적 빌드는 상대 경로(`base: './'`)라 `/PKPilot0027/` 하위 경로에서 그대로 동작합니다.
 - **정식 Release**: 계약은 R1.0 MVP 후보 인계까지이며, Release·태그는 PO 승인 사항입니다.
 
 ## 8. 테스트·증거
 
-- 단위 테스트: `tests/unit/*.test.ts` (Vitest) — 스키마, 문서 연산, AI 초안 파싱·변환, 공급자 요청/응답 계약, SVG 직렬화, 패키지, IndexedDB.
-- E2E: `tests/e2e/u01…u07*.spec.ts` (Playwright) — U01~U07 기준.
-- 상세 결과·파일 크기·스크린샷 경로는 [docs/QA_EVIDENCE.md](docs/QA_EVIDENCE.md)에 정리했습니다.
+- 단위 테스트: `tests/unit/*.test.ts` (Vitest, 63개) — 스키마, 자산 무결성(data URL/base64/magic/디코딩 계약), 문서 연산, AI 초안 파싱·변환, 공급자 요청/응답 계약, SVG 직렬화·음성 시험, 출력 상한, 패키지, IndexedDB.
+- E2E: `tests/e2e/u01…u08*.spec.ts` (Playwright) — U01~U07 기준 + REV01 P1/P2(`u08-rev01-p1-p2.spec.ts`).
+- 상세 결과·파일 크기·스크린샷 경로·REV01 교정 전/후 증거는 [docs/QA_EVIDENCE.md](docs/QA_EVIDENCE.md)에 정리했습니다.
 
 ## 9. 라이선스·고지
 

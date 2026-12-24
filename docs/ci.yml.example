@@ -31,6 +31,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run verify
+      # Fresh runner에는 Playwright 브라우저가 없습니다. package-lock.json에 고정된
+      # @playwright/test 1.65.1 → Chromium 1255를 OS 의존성과 함께 설치합니다.
+      # (ubuntu-latest는 sudo apt 사용 가능; --with-deps가 필요한 OS 패키지를 설치)
+      - name: Install Playwright Chromium (version pinned by package-lock.json)
+        run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
         env:
           CI: '1'

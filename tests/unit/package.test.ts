@@ -4,18 +4,10 @@ import { createBlankDocument } from '../../src/domain/defaults';
 import { addLayer, createImageSlotLayer } from '../../src/domain/documentOps';
 import { buildPackage, packageToJson, parsePackageText, planPackageImport } from '../../src/domain/package';
 import type { AssetRecord, ProjectRecord } from '../../src/domain/schema';
+import { makeAsset } from './assetFixtures';
 
-function asset(id: string, data = 'iVBORw0KGgo='): AssetRecord {
-  return {
-    id,
-    name: `${id}.png`,
-    mime: 'image/png',
-    dataUrl: `data:image/png;base64,${data}`,
-    width: 100,
-    height: 80,
-    size: 20,
-    createdAt: new Date().toISOString(),
-  };
+function asset(id: string, tag = id): AssetRecord {
+  return makeAsset(id, { extra: tag });
 }
 
 function projectWithImage(assetId: string, brandKitId: string | null) {
@@ -32,8 +24,8 @@ describe('portable design package', () => {
     const doc = projectWithImage('as_1', kit.id);
     const assets = {
       as_1: asset('as_1'),
-      as_logo: asset('as_logo', 'AAAA'),
-      as_unused: asset('as_unused', 'BBBB'),
+      as_logo: asset('as_logo'),
+      as_unused: asset('as_unused'),
     };
     const pkg = buildPackage(doc, [kit, otherKit], assets);
     expect(pkg.format).toBe('hd2lab.design-package');
@@ -60,12 +52,14 @@ describe('portable design package', () => {
   it('imports as a new project with remapped ids and leaves existing data alone', () => {
     const kit = createDefaultBrandKit();
     const doc = projectWithImage('as_1', kit.id);
-    const pkg = buildPackage(doc, [kit], { as_1: asset('as_1', 'AAAA') });
+    const pkg = buildPackage(doc, [kit], { as_1: asset('as_1', 'incoming') });
 
     // conflicting asset id (different content) and brand kit id already present
+    const existingAsset = asset('as_1', 'existing');
+    const existingDataUrl = existingAsset.dataUrl;
     const existing = {
       projects: [{ id: doc.id, name: doc.name, doc, createdAt: doc.createdAt, updatedAt: doc.updatedAt } as ProjectRecord],
-      assets: { as_1: asset('as_1', 'BBBB') },
+      assets: { as_1: existingAsset },
       brandKits: [kit],
     };
     const plan = planPackageImport(pkg, existing);
@@ -80,16 +74,16 @@ describe('portable design package', () => {
     expect(plan.brandKits[0].id).not.toBe(kit.id);
     expect(plan.project.doc.brandKitId).toBe(plan.brandKits[0].id);
     // existing records are untouched (plain objects were cloned)
-    expect(existing.assets.as_1.dataUrl).toContain('BBBB');
+    expect(existing.assets.as_1.dataUrl).toBe(existingDataUrl);
   });
 
   it('reuses identical existing assets and keeps ids when no conflict exists', () => {
     const kit = createDefaultBrandKit();
     const doc = projectWithImage('as_1', kit.id);
-    const pkg = buildPackage(doc, [kit], { as_1: asset('as_1', 'AAAA') });
+    const pkg = buildPackage(doc, [kit], { as_1: asset('as_1', 'same') });
     const same = planPackageImport(pkg, {
       projects: [],
-      assets: { as_1: asset('as_1', 'AAAA') },
+      assets: { as_1: asset('as_1', 'same') },
       brandKits: [],
     });
     expect(same.assets).toHaveLength(0);

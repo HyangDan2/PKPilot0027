@@ -1,6 +1,7 @@
 import {
   APP_NAME,
   fontStack,
+  parseImageDataUrl,
   type AssetRecord,
   type DesignDocument,
   type Layer,
@@ -18,13 +19,38 @@ export interface SvgExportOptions {
   exportedAt?: string;
 }
 
+// XML 1.0 forbids these control characters even when escaped.
+const XML_INVALID_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g;
+
+/** Single XML serializer for every attribute value and text node. */
 function esc(value: string): string {
   return value
+    .replace(XML_INVALID_CHARS, '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&apos;');
+}
+
+function attr(name: string, value: string | number): string {
+  return ` ${name}="${esc(String(value))}"`;
+}
+
+/** Safe DOM id: only [A-Za-z0-9_-], unique inside one SVG document. */
+function makeIdFactory() {
+  const used = new Set<string>();
+  return (prefix: string, raw: string, fallbackIndex: number): string => {
+    const cleaned = raw.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 64) || `n${fallbackIndex}`;
+    let candidate = `${prefix}-${cleaned}`;
+    let n = 1;
+    while (used.has(candidate)) {
+      n += 1;
+      candidate = `${prefix}-${cleaned}-${n}`;
+    }
+    used.add(candidate);
+    return candidate;
+  };
 }
 
 function n(value: number): string {
@@ -115,19 +141,22 @@ function shapeToSvg(layer: ShapeLayer): string {
   const { width: w, height: h } = layer;
   const fill = layer.fill === 'transparent' ? 'none' : layer.fill;
   const stroke = layer.stroke === 'transparent' || layer.strokeWidth <= 0 ? 'none' : layer.stroke;
-  const strokeAttrs = stroke === 'none' ? ' stroke="none"' : ` stroke="${stroke}" stroke-width="${n(layer.strokeWidth)}"`;
+  const strokeAttrs =
+    stroke === 'none'
+      ? attr('stroke', 'none')
+      : `${attr('stroke', stroke)}${attr('stroke-width', n(layer.strokeWidth))}`;
 
   if (layer.shape === 'rect') {
     const r = Math.min(layer.cornerRadius, w / 2, h / 2);
-    const rx = r > 0 ? ` rx="${n(r)}" ry="${n(r)}"` : '';
-    return `<rect x="0" y="0" width="${n(w)}" height="${n(h)}"${rx} fill="${fill}"${strokeAttrs} />`;
+    const rx = r > 0 ? `${attr('rx', n(r))}${attr('ry', n(r))}` : '';
+    return `<rect${attr('x', 0)}${attr('y', 0)}${attr('width', n(w))}${attr('height', n(h))}${rx}${attr('fill', fill)}${strokeAttrs} />`;
   }
   if (layer.shape === 'ellipse') {
-    return `<ellipse cx="${n(w / 2)}" cy="${n(h / 2)}" rx="${n(w / 2)}" ry="${n(h / 2)}" fill="${fill}"${strokeAttrs} />`;
+    return `<ellipse${attr('cx', n(w / 2))}${attr('cy', n(h / 2))}${attr('rx', n(w / 2))}${attr('ry', n(h / 2))}${attr('fill', fill)}${strokeAttrs} />`;
   }
   // triangle: apex top-centre, base at the bottom (matches Fabric's Triangle)
   const points = `${n(w / 2)},0 ${n(w)},${n(h)} 0,${n(h)}`;
-  return `<polygon points="${points}" fill="${fill}"${strokeAttrs} stroke-linejoin="round" />`;
+  return `<polygon${attr('points', points)}${attr('fill', fill)}${strokeAttrs}${attr('stroke-linejoin', 'round')} />`;
 }
 
 function textToSvg(layer: TextLayer, measure: (text: string, font: string) => number): string {
@@ -144,16 +173,26 @@ function textToSvg(layer: TextLayer, measure: (text: string, font: string) => nu
   const x = layer.textAlign === 'center' ? layer.width / 2 : layer.textAlign === 'right' ? layer.width : 0;
   const lineStep = layer.fontSize * layer.lineHeight;
   const fontAttrs =
-    `font-family="${esc(fontStack(layer.fontFamily))}" font-size="${n(layer.fontSize)}" ` +
-    `font-weight="${layer.fontWeight}" fill="${layer.color}"` +
-    (layer.letterSpacing > 0 ? ` letter-spacing="${n(layer.letterSpacing)}"` : '');
+    `${attr('font-family', fontStack(layer.fontFamily))}${attr('font-size', n(layer.fontSize))} ` +
+    `${attr('font-weight', layer.fontWeight)}${attr('fill', layer.color)}` +
+    (layer.letterSpacing > 0 ? attr('letter-spacing', n(layer.letterSpacing)) : '');
   const spans = lines
     .map((line, i) => {
       const baseline = i * lineStep + layer.fontSize * 0.82;
-      return `<tspan x="${n(x)}" y="${n(baseline)}">${esc(line) || ' '}</tspan>`;
+      return `<tspan${attr('x', n(x))}${attr('y', n(baseline))}>${esc(line) || ' '}</tspan>`;
     })
     .join('');
-  return `<text xml:space="preserve" text-anchor="${anchor}" ${fontAttrs}>${spans}</text>`;
+  return `<text${attr('xml:space', 'preserve')}${attr('text-anchor', anchor)} ${fontAttrs}>${spans}</text>`;
+}
+
+function imagePlaceholder(layer: Extract<Layer, { type: 'image' }>): string {
+  const fontSize = Math.max(10, Math.min(layer.width, layer.height) * 0.08);
+  return (
+    `<rect${attr('x', 0)}${attr('y', 0)}${attr('width', n(layer.width))}${attr('height', n(layer.height))}${attr('fill', '#EEEAF8')} ` +
+    `${attr('stroke', '#8B6CE8')}${attr('stroke-width', n(Math.max(1, fontSize / 10)))}${attr('stroke-dasharray', `${n(fontSize * 0.6)} ${n(fontSize * 0.45)}`)} />` +
+    `<text${attr('x', n(layer.width / 2))}${attr('y', n(layer.height / 2))}${attr('text-anchor', 'middle')}${attr('dominant-baseline', 'central')} ` +
+    `${attr('font-family', 'sans-serif')}${attr('font-size', n(fontSize))}${attr('font-weight', 700)}${attr('fill', '#6B4CD6')}>IMAGE SLOT</text>`
+  );
 }
 
 function imageToSvg(
@@ -161,6 +200,7 @@ function imageToSvg(
   assets: Record<string, AssetRecord>,
   defs: string[],
   warnings: Set<string>,
+  clipId: string,
 ): string {
   const asset = layer.assetId ? assets[layer.assetId] : undefined;
   if (!asset) {
@@ -169,17 +209,19 @@ function imageToSvg(
         ? `이미지 자산(${layer.assetId})을 찾지 못해 "${layer.name}"을(를) 자리 표시자로 내보냈습니다.`
         : `이미지 슬롯 "${layer.name}"에는 이미지가 없어 자리 표시자로 내보냈습니다.`,
     );
-    const fontSize = Math.max(10, Math.min(layer.width, layer.height) * 0.08);
-    return (
-      `<rect x="0" y="0" width="${n(layer.width)}" height="${n(layer.height)}" fill="#EEEAF8" ` +
-      `stroke="#8B6CE8" stroke-width="${n(Math.max(1, fontSize / 10))}" stroke-dasharray="${n(fontSize * 0.6)} ${n(fontSize * 0.45)}" />` +
-      `<text x="${n(layer.width / 2)}" y="${n(layer.height / 2)}" text-anchor="middle" dominant-baseline="central" ` +
-      `font-family="sans-serif" font-size="${n(fontSize)}" font-weight="700" fill="#6B4CD6">IMAGE SLOT</text>`
-    );
+    return imagePlaceholder(layer);
   }
-  const clipId = `clip-${layer.id}`;
+  // Only a strictly validated raster data URL whose MIME matches the asset's
+  // declared mime may reach an href. Anything else degrades to the placeholder.
+  const parsed = parseImageDataUrl(asset.dataUrl);
+  if (!parsed || parsed.mime !== asset.mime) {
+    warnings.add(
+      `이미지 자산 "${asset.name}"의 데이터가 허용된 래스터(PNG·JPEG·WebP·GIF) 형식이 아니어서 "${layer.name}"을(를) 자리 표시자로 내보냈습니다.`,
+    );
+    return imagePlaceholder(layer);
+  }
   defs.push(
-    `<clipPath id="${clipId}"><rect x="0" y="0" width="${n(layer.width)}" height="${n(layer.height)}" /></clipPath>`,
+    `<clipPath${attr('id', clipId)}><rect${attr('x', 0)}${attr('y', 0)}${attr('width', n(layer.width))}${attr('height', n(layer.height))} /></clipPath>`,
   );
   const nw = asset.width;
   const nh = asset.height;
@@ -190,9 +232,11 @@ function imageToSvg(
   const imgY = -crop.y * nh * sy;
   const imgW = nw * sx;
   const imgH = nh * sy;
+  // attr() escapes the href as well (defence in depth; valid raster data URLs
+  // contain only [A-Za-z0-9+/=,;:] and pass through unchanged).
   return (
-    `<g clip-path="url(#${clipId})">` +
-    `<image href="${asset.dataUrl}" x="${n(imgX)}" y="${n(imgY)}" width="${n(imgW)}" height="${n(imgH)}" preserveAspectRatio="none" />` +
+    `<g${attr('clip-path', `url(#${clipId})`)}>` +
+    `<image${attr('href', asset.dataUrl)}${attr('x', n(imgX))}${attr('y', n(imgY))}${attr('width', n(imgW))}${attr('height', n(imgH))}${attr('preserveAspectRatio', 'none')} />` +
     `</g>`
   );
 }
@@ -211,22 +255,24 @@ export function docToSvg(
   const warnings = new Set<string>();
   const defs: string[] = [];
   const { width: aw, height: ah, background } = doc.artboard;
+  const makeId = makeIdFactory();
 
   const body: string[] = [];
-  for (const layer of doc.layers) {
-    if (!layer.visible) continue;
+  doc.layers.forEach((layer, index) => {
+    if (!layer.visible) return;
     let inner = '';
     if (layer.type === 'shape') inner = shapeToSvg(layer);
     else if (layer.type === 'text') inner = textToSvg(layer, measure);
-    else inner = imageToSvg(layer, assets, defs, warnings);
-    if (!inner) continue;
-    const opacity = layer.opacity < 1 ? ` opacity="${n(layer.opacity)}"` : '';
+    else inner = imageToSvg(layer, assets, defs, warnings, makeId('clip', layer.id, index));
+    if (!inner) return;
+    const opacity = layer.opacity < 1 ? attr('opacity', n(layer.opacity)) : '';
     const rotation = layer.rotation ? ` rotate(${n(layer.rotation)})` : '';
+    const layerDomId = makeId('layer', layer.id, index);
     body.push(
-      `<g id="layer-${esc(layer.id)}" data-name="${esc(layer.name)}" data-type="${layer.type}"${opacity} ` +
+      `<g${attr('id', layerDomId)}${attr('data-name', layer.name)}${attr('data-type', layer.type)}${opacity} ` +
         `transform="translate(${n(layer.x)} ${n(layer.y)})${rotation}">${inner}</g>`,
     );
-  }
+  });
 
   const exportedAt = options.exportedAt ?? new Date().toISOString();
   const metadata = esc(
@@ -242,7 +288,7 @@ export function docToSvg(
 
   const svg =
     `<?xml version="1.0" encoding="UTF-8"?>\n` +
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${aw}" height="${ah}" viewBox="0 0 ${aw} ${ah}" role="img" aria-label="${esc(doc.name)}">\n` +
+    `<svg xmlns="http://www.w3.org/2000/svg"${attr('width', aw)}${attr('height', ah)}${attr('viewBox', `0 0 ${aw} ${ah}`)}${attr('role', 'img')}${attr('aria-label', doc.name)}>\n` +
     `<title>${esc(doc.name)}</title>\n` +
     `<desc>${esc(
       `${APP_NAME} vector export. Text references system fonts and may substitute in other viewers. ` +
@@ -251,7 +297,7 @@ export function docToSvg(
     `<metadata>${metadata}</metadata>\n` +
     `<defs><clipPath id="artboard-clip"><rect x="0" y="0" width="${aw}" height="${ah}" /></clipPath>${defs.join('')}</defs>\n` +
     `<g clip-path="url(#artboard-clip)">\n` +
-    `<rect x="0" y="0" width="${aw}" height="${ah}" fill="${background}" />\n` +
+    `<rect x="0" y="0" width="${aw}" height="${ah}"${attr('fill', background)} />\n` +
     body.join('\n') +
     `\n</g>\n</svg>\n`;
 

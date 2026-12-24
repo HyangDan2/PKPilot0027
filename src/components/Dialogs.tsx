@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { providerInfo } from '../ai/providers';
 import { PRESETS, RATIO_PRESETS } from '../domain/defaults';
 import { editorStore } from '../store/store';
+import { evaluateExportBudget, MAX_EXPORT_PIXELS, MAX_EXPORT_SIDE } from '../editor/exporters';
 import { useEditor } from '../store/useEditor';
 import { Button, IconButton, Modal, NumberField, Segmented } from './ui';
 
@@ -261,6 +262,10 @@ export function ExportDialog() {
   const pt = { width: Math.round(aw * 0.75 * 100) / 100, height: Math.round(ah * 0.75 * 100) / 100 };
   const orientation = aw >= ah ? 'landscape' : 'portrait';
   const result = state.lastExport;
+  // REV01 P2: raster export budget (PNG/PDF) is checked before any canvas allocation.
+  const budget = format === 'svg' ? null : evaluateExportBudget(state.doc, scale);
+  const overLimit = budget !== null && !budget.allowed;
+  const estimateMb = budget ? Math.round(budget.rgbaBytes / (1024 * 1024)) : 0;
 
   return (
     <Modal
@@ -277,7 +282,7 @@ export function ExportDialog() {
             variant="primary"
             icon="download"
             data-testid="export-run"
-            disabled={state.exporting}
+            disabled={state.exporting || overLimit}
             onClick={() => void editorStore.runExport(format, scale)}
           >
             {state.exporting ? '내보내는 중…' : `${format.toUpperCase()} 내보내기`}
@@ -317,7 +322,10 @@ export function ExportDialog() {
             <strong>
               {px.width} × {px.height} px
             </strong>
-            <span>PNG · {scale}x · 아트보드 전체(UI·선택 핸들·줌 제외)</span>
+            <span>
+              PNG · {scale}x · 아트보드 전체(UI·선택 핸들·줌 제외)
+              {budget ? ` · 추정 RGBA 약 ${estimateMb} MB` : ''}
+            </span>
             <code data-testid="export-px">
               {px.width}×{px.height}
             </code>
@@ -328,7 +336,10 @@ export function ExportDialog() {
             <strong>
               {pt.width} × {pt.height} pt ({orientation})
             </strong>
-            <span>PDF · 96dpi 기준 정확한 페이지 크기·방향 · {scale}x 해상도 래스터 포함</span>
+            <span>
+              PDF · 96dpi 기준 정확한 페이지 크기·방향 · {scale}x 해상도 래스터 포함
+              {budget ? ` · 추정 RGBA 약 ${estimateMb} MB` : ''}
+            </span>
             <code>
               {aw}×{ah}px → {pt.width}×{pt.height}pt
             </code>
@@ -347,6 +358,33 @@ export function ExportDialog() {
           </>
         ) : null}
       </div>
+
+      {overLimit && budget ? (
+        <div className="export-limit" role="alert" data-testid="export-limit-warning">
+          <strong>
+            내보내기 상한 초과 — {budget.width} × {budget.height} px ({budget.pixels.toLocaleString('ko-KR')} px · RGBA 약{' '}
+            {estimateMb} MB)
+          </strong>
+          <span>
+            이 앱은 한 번에 {MAX_EXPORT_PIXELS.toLocaleString('ko-KR')} px · 축당 {MAX_EXPORT_SIDE} px까지 렌더링합니다.
+            상한을 넘는 출력은 canvas를 할당하기 전에 차단되며 원본 디자인은 변경되지 않습니다.
+          </span>
+          {budget.recommendedScale >= 1 ? (
+            <Button
+              variant="secondary"
+              icon="check"
+              data-testid="export-apply-recommended"
+              onClick={() => setScale(budget.recommendedScale)}
+            >
+              권장 배율 {budget.recommendedScale}x 적용 ({Math.round(aw * budget.recommendedScale)}×{Math.round(ah * budget.recommendedScale)})
+            </Button>
+          ) : (
+            <span>
+              1x도 상한을 넘습니다. 크기 변경(복제본)으로 아트보드를 줄인 뒤 내보내 주세요.
+            </span>
+          )}
+        </div>
+      ) : null}
 
       {result ? (
         <div className="export-result" data-testid="export-result" role="status">

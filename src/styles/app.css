@@ -1500,6 +1500,28 @@ a:focus-visible {
   color: var(--accent-text);
 }
 
+.export-limit {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, #d97706 45%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, #d97706 10%, var(--surface));
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.export-limit strong {
+  font-size: 13px;
+}
+
+.export-limit span {
+  color: var(--text-body);
+  line-height: 1.5;
+}
+
 .export-result {
   display: flex;
   flex-direction: column;

@@ -9,6 +9,7 @@ import {
 } from '../../src/domain/documentOps';
 import { docToSvg, wrapTextForSvg } from '../../src/domain/svgExport';
 import type { AssetRecord } from '../../src/domain/schema';
+import { dataUrlFor, makeAsset } from './assetFixtures';
 
 const measure = (text: string, font: string) => {
   const size = Number(/(\d+(?:\.\d+)?)px/.exec(font)?.[1] ?? 16);
@@ -97,5 +98,104 @@ describe('SVG export (real vector + explicit unsupported notes)', () => {
     const { svg, warnings } = docToSvg(doc, {}, { measure: (t) => Array.from(t).length * 60 * 0.6 + 1, exportedAt: '2026-01-01T00:00:00Z' });
     expect(warnings).toEqual([]);
     expect(svg).toContain('Text references system fonts');
+  });
+});
+
+describe('REV01 P1 — SVG serializer safety (synthetic negative tests)', () => {
+  const marker = 'PK27_NEG_MARKER';
+
+  function parseXml(svg: string): Document {
+    const doc = new DOMParser().parseFromString(svg, 'application/xml');
+    expect(doc.getElementsByTagName('parsererror').length, 'SVG must stay well-formed XML').toBe(0);
+    return doc;
+  }
+
+  it('never lets a tampered asset data URL escape into SVG attributes/elements (benign marker)', () => {
+    const doc = createBlankDocument({ name: 'neg', width: 200, height: 200, withStarter: false });
+    const slot = createImageSlotLayer(doc, { assetId: 'as_neg', width: 100, height: 100 });
+    addLayer(doc, slot);
+    // Bypasses the schema on purpose (direct serializer call) to exercise defence in depth.
+    const badAsset = {
+      ...makeAsset('as_neg'),
+      dataUrl: `data:image/png;base64,${'A'.repeat(4096)}" data-injected="${marker}`,
+    } as AssetRecord;
+    const { svg, warnings } = docToSvg(doc, { as_neg: badAsset }, { measure, exportedAt: '2026-12-24T00:00:00.000Z' });
+    const xml = parseXml(svg);
+    expect(xml.querySelectorAll('[data-injected]').length).toBe(0);
+    expect(xml.querySelectorAll('script, foreignObject').length).toBe(0);
+    expect(svg).not.toContain(marker);
+    expect(svg).not.toContain('data-injected');
+    expect(svg).not.toContain('<image');
+    expect(svg).toContain('IMAGE SLOT');
+    expect(warnings.some((w) => w.includes('as_neg') && w.includes('래스터'))).toBe(true);
+  });
+
+  it('rejects MIME-mismatched / non-raster assets in the href and keeps a placeholder', () => {
+    const doc = createBlankDocument({ name: 'neg2', width: 200, height: 200, withStarter: false });
+    const slot = createImageSlotLayer(doc, { assetId: 'as_spoof', width: 100, height: 100 });
+    addLayer(doc, slot);
+    const spoof = { ...makeAsset('as_spoof'), dataUrl: 'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=' } as AssetRecord;
+    const { svg, warnings } = docToSvg(doc, { as_spoof: spoof }, { measure });
+    parseXml(svg);
+    expect(svg).not.toContain('<image');
+    expect(svg).not.toContain('data:image/svg+xml');
+    expect(svg).toContain('IMAGE SLOT');
+    expect(warnings.some((w) => w.includes('as_spoof'))).toBe(true);
+  });
+
+  it('escapes hostile layer/document names and strips XML-invalid control characters', () => {
+    const doc = createBlankDocument({
+      name: `T" onload="${marker}`,
+      width: 320,
+      height: 200,
+      withStarter: false,
+    });
+    const rect = createShapeLayer(doc, 'rect');
+    addLayer(doc, rect);
+    applyLayerPatch(doc, rect.id, {
+      name: `name"<&>"${marker}`,
+      x: 10,
+      y: 10,
+      width: 50,
+      height: 50,
+    });
+    const text = createTextLayer(doc, { text: `본문 <tag> & "${marker}"` });
+    addLayer(doc, text);
+    const { svg } = docToSvg(doc, {}, { measure });
+    const xml = parseXml(svg);
+    expect(xml.querySelectorAll('onload, tag, script').length).toBe(0);
+    expect(xml.querySelectorAll('[onload]').length).toBe(0);
+    const groups = xml.querySelectorAll('g[data-name]');
+    const names = Array.from(groups).map((g) => g.getAttribute('data-name') ?? '');
+    expect(names).toContain(`name"<&>"${marker}`);
+    expect(xml.querySelector('title')?.textContent).toBe(`T" onload="${marker}`);
+    // Hostile text stays text content only, never markup.
+    const texts = Array.from(xml.querySelectorAll('text')).map((t) => t.textContent ?? '').join(' ');
+    expect(texts).toContain(marker);
+    expect(svg).not.toContain(`onload="${marker}"`);
+  });
+
+  it('keeps valid png / jpeg / webp / gif embeds, crop windows and Korean vector text', () => {
+    const doc = createBlankDocument({ name: '정상 자산 <검증>', width: 800, height: 600, withStarter: false });
+    const assets: Record<string, AssetRecord> = {};
+    const mimes = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'] as const;
+    mimes.forEach((mime, i) => {
+      const id = `as_${i}`;
+      assets[id] = makeAsset(id, { mime, extra: `sample-${i}` });
+      const slot = createImageSlotLayer(doc, { assetId: id, x: i * 100, y: 20, width: 80, height: 40 });
+      addLayer(doc, slot);
+      applyLayerPatch(doc, slot.id, { crop: { x: 0.1, y: 0.1, w: 0.5, h: 0.5 } });
+    });
+    const text = createTextLayer(doc, { text: '한글 제목 벡터' });
+    addLayer(doc, text);
+    const { svg, warnings } = docToSvg(doc, assets, { measure, exportedAt: '2026-12-24T00:00:00.000Z' });
+    parseXml(svg);
+    for (const mime of mimes) {
+      expect(svg).toContain(`<image href="${dataUrlFor(mime, 'sample-'.concat(String(mimes.indexOf(mime))))}"`);
+    }
+    expect(svg).toContain('한글 제목 벡터');
+    expect(svg.match(/<clipPath id="clip-/g)?.length).toBe(4);
+    expect(svg).toContain('preserveAspectRatio="none"');
+    expect(warnings).toEqual([]);
   });
 });

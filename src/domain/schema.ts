@@ -18,7 +18,9 @@ export const DB_NAME = 'hd2-design-studio';
 export const ARTBOARD_MIN = 16;
 export const ARTBOARD_MAX = 6000;
 export const MAX_LAYERS = 200;
-export const MAX_ASSET_BYTES = 20_000_000; // 20 MB decoded data URL budget per asset
+export const MAX_ASSET_BYTES = 20_000_000; // 20 MB decoded raster byte budget per asset
+export const MAX_ASSET_BASE64_LENGTH = 4 * Math.ceil(MAX_ASSET_BYTES / 3);
+export const MAX_ASSET_DATA_URL_LENGTH = 64 + MAX_ASSET_BASE64_LENGTH; // header + base64 payload
 export const MAX_TEXT_LENGTH = 2000;
 
 export const FONT_KEYS = ['Noto Sans KR', 'Noto Serif KR', 'Pretendard', 'Georgia', 'Arial'] as const;
@@ -179,17 +181,120 @@ export const BrandKitSchema = z
   })
   .strict();
 
-export function isImageDataUrl(value: string): boolean {
-  if (!value.startsWith('data:image/')) return false;
-  const comma = value.indexOf(',');
-  if (comma < 0) return false;
-  const header = value.slice(5, comma);
-  const [mime, encoding] = header.split(';');
-  if (!(IMAGE_MIMES as readonly string[]).includes(mime)) return false;
-  if (encoding !== 'base64') return false;
-  const payload = value.slice(comma + 1);
-  if (payload.length === 0 || payload.length > MAX_ASSET_BYTES) return false;
-  return /^[A-Za-z0-9+/]+={0,2}$/.test(payload.slice(0, 4096));
+/* ------------------------------------------------------------------ */
+/* Raster asset data URL integrity (synchronous structural checks)     */
+/* ------------------------------------------------------------------ */
+
+const ASSET_DATA_URL_PATTERN = /^data:(image\/(?:png|jpeg|webp|gif));base64,([A-Za-z0-9+/]+={0,2})$/;
+const B64_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+const B64_LOOKUP = (() => {
+  const table = new Int16Array(128).fill(-1);
+  for (let i = 0; i < B64_ALPHABET.length; i += 1) table[B64_ALPHABET.charCodeAt(i)] = i;
+  return table;
+})();
+
+/**
+ * Strict, canonical base64 decoder (RFC 4648, padded). Returns null for any
+ * non-alphabet character, misplaced/incorrect padding or non-zero pad bits.
+ */
+export function decodeBase64Strict(payload: string): Uint8Array | null {
+  if (payload.length === 0 || payload.length % 4 !== 0) return null;
+  const padding = payload.endsWith('==') ? 2 : payload.endsWith('=') ? 1 : 0;
+  const byteLength = (payload.length / 4) * 3 - padding;
+  if (byteLength < 1) return null;
+  const out = new Uint8Array(byteLength);
+  let offset = 0;
+  const lookup = (ch: string): number => {
+    const code = ch.charCodeAt(0);
+    return code < 128 ? B64_LOOKUP[code] : -1;
+  };
+  for (let i = 0; i < payload.length; i += 4) {
+    const isLast = i + 4 === payload.length;
+    const groupPad = isLast ? padding : 0;
+    const c0 = lookup(payload[i]);
+    const c1 = lookup(payload[i + 1]);
+    if (c0 < 0 || c1 < 0) return null;
+    if (groupPad === 2) {
+      if (payload[i + 2] !== '=' || payload[i + 3] !== '=') return null;
+      if ((c1 & 0x0f) !== 0) return null;
+      out[offset++] = (c0 << 2) | (c1 >> 4);
+      continue;
+    }
+    const c2 = lookup(payload[i + 2]);
+    if (c2 < 0) return null;
+    if (groupPad === 1) {
+      if (payload[i + 3] !== '=') return null;
+      if ((c2 & 0x03) !== 0) return null;
+      out[offset++] = (c0 << 2) | (c1 >> 4);
+      out[offset++] = ((c1 & 0x0f) << 4) | (c2 >> 2);
+      continue;
+    }
+    const c3 = lookup(payload[i + 3]);
+    if (c3 < 0) return null;
+    out[offset++] = (c0 << 2) | (c1 >> 4);
+    out[offset++] = ((c1 & 0x0f) << 4) | (c2 >> 2);
+    out[offset++] = ((c2 & 0x03) << 6) | c3;
+  }
+  return out;
+}
+
+function hasRasterMagic(mime: ImageMime, bytes: Uint8Array): boolean {
+  const hasAscii = (start: number, text: string): boolean => {
+    if (bytes.length < start + text.length) return false;
+    for (let i = 0; i < text.length; i += 1) {
+      if (bytes[start + i] !== text.charCodeAt(i)) return false;
+    }
+    return true;
+  };
+  switch (mime) {
+    case 'image/png':
+      return (
+        bytes.length >= 8 &&
+        bytes[0] === 0x89 &&
+        bytes[1] === 0x50 &&
+        bytes[2] === 0x4e &&
+        bytes[3] === 0x47 &&
+        bytes[4] === 0x0d &&
+        bytes[5] === 0x0a &&
+        bytes[6] === 0x1a &&
+        bytes[7] === 0x0a
+      );
+    case 'image/jpeg':
+      return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+    case 'image/gif':
+      return hasAscii(0, 'GIF87a') || hasAscii(0, 'GIF89a');
+    case 'image/webp':
+      return bytes.length >= 12 && hasAscii(0, 'RIFF') && hasAscii(8, 'WEBP');
+    default:
+      return false;
+  }
+}
+
+export interface ParsedImageDataUrl {
+  mime: ImageMime;
+  bytes: Uint8Array;
+}
+
+/**
+ * Parse a raster image data URL with strict whole-string validation:
+ * allowed raster MIME only, canonical base64 for the ENTIRE payload, byte
+ * ceiling, and a file signature that matches the declared MIME type. Returns
+ * null for anything else (never throws).
+ */
+export function parseImageDataUrl(value: string): ParsedImageDataUrl | null {
+  if (typeof value !== 'string' || value.length === 0 || value.length > MAX_ASSET_DATA_URL_LENGTH) return null;
+  const match = ASSET_DATA_URL_PATTERN.exec(value);
+  if (!match) return null;
+  const mime = match[1] as ImageMime;
+  const bytes = decodeBase64Strict(match[2]);
+  if (!bytes || bytes.length === 0 || bytes.length > MAX_ASSET_BYTES) return null;
+  if (!hasRasterMagic(mime, bytes)) return null;
+  return { mime, bytes };
+}
+
+export function isImageDataUrl(value: string, expectedMime?: ImageMime): boolean {
+  const parsed = parseImageDataUrl(value);
+  return parsed !== null && (!expectedMime || parsed.mime === expectedMime);
 }
 
 export const AssetSchema = z
@@ -197,13 +302,27 @@ export const AssetSchema = z
     id: z.string().regex(ID_PATTERN),
     name: z.string().min(1).max(160),
     mime: z.enum(IMAGE_MIMES),
-    dataUrl: z.string().max(MAX_ASSET_BYTES * 1.4).refine(isImageDataUrl, 'asset must be a raster image data URL'),
+    dataUrl: z
+      .string()
+      .max(MAX_ASSET_DATA_URL_LENGTH)
+      .refine((value) => parseImageDataUrl(value) !== null, 'asset must be a valid raster image data URL'),
     width: z.number().int().min(1).max(20000),
     height: z.number().int().min(1).max(20000),
     size: z.number().int().min(0).max(MAX_ASSET_BYTES),
     createdAt: z.string(),
   })
-  .strict();
+  .strict()
+  .superRefine((asset, ctx) => {
+    const parsed = parseImageDataUrl(asset.dataUrl);
+    if (!parsed) return;
+    if (parsed.mime !== asset.mime) {
+      ctx.addIssue({
+        code: 'custom',
+        message: `asset mime (${asset.mime}) does not match the data URL type (${parsed.mime})`,
+        path: ['mime'],
+      });
+    }
+  });
 
 export const ProjectRecordSchema = z
   .object({
@@ -225,7 +344,16 @@ export const DesignPackageSchema = z
     brandKits: z.array(BrandKitSchema).max(50),
     assets: z.array(AssetSchema).max(120),
   })
-  .strict();
+  .strict()
+  .superRefine((pkg, ctx) => {
+    const seenAssets = new Set<string>();
+    pkg.assets.forEach((asset, index) => {
+      if (seenAssets.has(asset.id)) {
+        ctx.addIssue({ code: 'custom', message: `duplicate asset id: ${asset.id}`, path: ['assets', index, 'id'] });
+      }
+      seenAssets.add(asset.id);
+    });
+  });
 
 export type Artboard = z.infer<typeof ArtboardSchema>;
 export type TextLayer = z.infer<typeof TextLayerSchema>;

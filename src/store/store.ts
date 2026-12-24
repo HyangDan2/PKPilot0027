@@ -46,8 +46,10 @@ import {
   type ReorderKind,
 } from '../domain/documentOps';
 import { nowIso, uid } from '../domain/ids';
+import { verifyPackageAssets } from '../domain/assetIntegrity';
 import { buildPackage, packageToJson, parsePackageText, planPackageImport } from '../domain/package';
 import {
+  AssetSchema,
   MAX_ASSET_BYTES,
   MAX_LAYERS,
   parseDocument,
@@ -336,7 +338,12 @@ export class EditorStore {
       let brandKits = snap.brandKits;
       let projects = snap.projects;
       const assets: Record<string, AssetRecord> = {};
-      for (const a of snap.assets) assets[a.id] = a;
+      // Stored assets pass the same strict raster schema as imported packages;
+      // anything that does not is left out of memory instead of being rendered.
+      for (const a of snap.assets) {
+        const checked = AssetSchema.safeParse(a);
+        if (checked.success) assets[checked.data.id] = checked.data;
+      }
 
       if (!brandKits.length) {
         const kit = createDefaultBrandKit();
@@ -782,12 +789,14 @@ export class EditorStore {
       createdAt: nowIso(),
     };
     if (asset.size > MAX_ASSET_BYTES) throw new Error('이미지가 너무 큽니다. 더 작은 이미지를 사용해 주세요.');
-    await putAssetRecord(asset);
+    const checked = AssetSchema.safeParse(asset);
+    if (!checked.success) throw new Error('이미지 데이터가 허용된 래스터 형식(PNG·JPEG·WebP·GIF)에 맞지 않습니다.');
+    await putAssetRecord(checked.data);
     this.set({
-      assets: { ...this.state.assets, [asset.id]: asset },
+      assets: { ...this.state.assets, [checked.data.id]: checked.data },
       assetsRev: this.state.assetsRev + 1,
     });
-    return asset;
+    return checked.data;
   }
 
   async addImageLayerFromFile(file: File): Promise<void> {
@@ -1112,13 +1121,19 @@ export class EditorStore {
   async importPackageFile(file: File): Promise<void> {
     try {
       const text = await file.text();
+      // 1) Synchronous strict schema: format/version/document, asset data URL
+      //    structure, canonical base64, MIME magic and byte ceiling.
       const pkg = parsePackageText(text);
+      // 2) Real raster decode of every embedded image BEFORE any write. A bad
+      //    package must never touch existing projects/assets/brand kits.
+      await verifyPackageAssets(pkg);
       const existing = {
         projects: this.state.projects,
         assets: this.state.assets,
         brandKits: this.state.brandKits,
       };
       const plan = planPackageImport(pkg, existing);
+      // 3) Single IndexedDB transaction; aborts as a whole on failure.
       await writeImportPlan(plan);
       const assets = { ...this.state.assets };
       for (const a of plan.assets) assets[a.id] = a;
