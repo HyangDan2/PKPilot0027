@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.playwright-artifacts/
+test-results/
+.qa/
+*.log
+tools/.og-tmp.html
+.qa-evidence/

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    font-family: "Noto Sans KR Variable", "Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    background:
+      radial-gradient(520px 420px at 92% 12%, rgba(167,139,250,.30), transparent 70%),
+      radial-gradient(460px 360px at 8% 100%, rgba(139,108,232,.18), transparent 70%),
+      #FAFAFD;
+    color: #1D192B;
+    padding: 54px 72px 40px;
+    display: flex;
+    gap: 44px;
+    align-items: center;
+    position: relative;
+  }
+  .left { flex: 1; min-width: 0; }
+  .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }
+  .mark { width: 34px; height: 44px; border: 6px solid #8B6CE8; transform: skewY(-23deg); position: relative; flex: none; }
+  .mark::after { content: ''; position: absolute; inset: 8px -16px -14px 8px; border: 4px solid #8B6CE8; }
+  .brand-name { font-size: 38px; font-weight: 800; letter-spacing: -1.8px; }
+  .brand em { font-style: normal; font-size: 20px; font-weight: 500; color: #68627A; border-left: 1px solid #D4CCE8; padding-left: 16px; }
+  h1 { font-size: 56px; line-height: 1.14; letter-spacing: -2.2px; font-weight: 900; }
+  h1 span { color: #6B4CD6; }
+  p.sub { margin-top: 18px; font-size: 19px; line-height: 1.5; color: #544E68; font-weight: 500; letter-spacing: -0.3px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 24px; }
+  .chip { font-size: 15.5px; font-weight: 700; color: #6B4CD6; background: #F1ECFE; border: 1px solid #E3DBFA; padding: 8px 13px; border-radius: 999px; white-space: nowrap; }
+  .right { width: 372px; flex: none; position: relative; height: 440px; }
+  .board {
+    position: absolute; right: 8px; top: 16px; width: 340px; height: 400px;
+    background: #FFFFFF; border-radius: 18px; border: 1px solid #E8E4F2;
+    box-shadow: 0 30px 60px rgba(29,25,43,.16), 0 4px 10px rgba(29,25,43,.06);
+    padding: 28px 26px; overflow: hidden;
+  }
+  .board .circle { width: 116px; height: 116px; border-radius: 50%; background: #6B4CD6; position: absolute; right: 22px; top: 26px; opacity: .92; }
+  .board .eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .12em; color: #6B4CD6; margin-bottom: 12px; }
+  .board .title { font-size: 36px; font-weight: 900; line-height: 1.14; letter-spacing: -1.3px; width: 200px; }
+  .board .sub { margin-top: 12px; font-size: 12.5px; color: #68627A; font-weight: 500; width: 200px; line-height: 1.45; }
+  .board .slot { position: absolute; left: 26px; right: 26px; bottom: 54px; height: 104px; border-radius: 12px; background: #EEEAF8; border: 2px dashed #8B6CE8; }
+  .board .cta { position: absolute; left: 26px; bottom: 20px; font-size: 12px; font-weight: 800; color: #fff; background: #6B4CD6; padding: 7px 14px; border-radius: 999px; }
+  .badge {
+    position: absolute; left: -28px; bottom: 36px; z-index: 2;
+    background: #FFFFFF; border: 1px solid #E8E4F2; border-radius: 14px; padding: 12px 16px;
+    box-shadow: 0 18px 36px rgba(29,25,43,.18); display: flex; align-items: center; gap: 10px;
+  }
+  .badge b { font-size: 15px; } .badge small { display: block; font-size: 12px; color: #68627A; }
+  .badge .dot { width: 10px; height: 10px; border-radius: 50%; background: #16A34A; }
+  .foot { position: absolute; left: 72px; bottom: 20px; font-size: 13px; color: #7C7690; }
+</style>
+</head>
+<body>
+  <div class="left">
+    <div class="brand"><span class="mark"></span><span class="brand-name">HD2Lab</span><em>AI Design Studio</em></div>
+    <h1>AI가 초안을 만들고,<br /><span>편집·저장·출력</span>은<br />로컬에서.</h1>
+    <p class="sub">브라우저 로컬·BYOK 디자인 워크벤치 — AI는 편집 가능한 초안만 만들고,<br />편집·저장·내보내기는 키 없이 오프라인에서도 이어집니다.</p>
+    <div class="chips">
+      <span class="chip">편집 가능한 AI 초안</span>
+      <span class="chip">BYOK · 키는 로컬만</span>
+      <span class="chip">무키 오프라인 편집</span>
+      <span class="chip">PNG · SVG · PDF</span>
+    </div>
+  </div>
+  <div class="right">
+    <div class="board">
+      <div class="circle"></div>
+      <div class="eyebrow">HD2LAB DESIGN</div>
+      <div class="title">여기에<br />제목을 넣어<br />보세요</div>
+      <div class="sub">브랜드 키트와 AI 초안으로 빠르게 시작하세요.</div>
+      <div class="slot"></div>
+      <div class="cta">자세히 보기</div>
+    </div>
+    <div class="badge"><span class="dot"></span><div><b>편집 가능한 초안</b><small>레이어 · 텍스트 · 도형 · 이미지 슬롯</small></div></div>
+  </div>
+  <div class="foot">HD2Lab | AI Design Studio — PKPilot0027 R1.0 MVP</div>
+</body>
+</html>
