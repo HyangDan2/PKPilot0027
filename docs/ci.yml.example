@@ -1,0 +1,50 @@
+# GitHub Pages 배포 워크플로 "예시"입니다.
+# 이 저장소의 .github/workflows/ 에는 어떤 파일도 등록되어 있지 않습니다(권한 경계).
+# 배포가 승인되면 Human Officer가 이 내용을 .github/workflows/pages.yml 로 등록하고
+# Settings → Pages → Source 를 "GitHub Actions" 로 설정한 뒤 main 에서 실행하세요.
+#
+# rollback: 이전에 성공한 실행의 아티팩트로 재배포하거나, 이전 SHA를 체크아웃해 같은 워크플로를 수동 실행(workflow_dispatch).
+name: Deploy PKPilot0027 to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run verify
+      - run: npm run test:e2e
+        env:
+          CI: '1'
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

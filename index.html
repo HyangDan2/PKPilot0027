@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>HD2Lab | AI Design Studio</title>
+    <meta
+      name="description"
+      content="HD2Lab AI Design Studio — 브라우저 로컬·BYOK 디자인 워크벤치. AI 초안 생성 후 편집·저장·PNG/SVG/PDF 출력을 키 없이 오프라인으로 이어갑니다."
+    />
+    <meta name="theme-color" content="#FAFAFD" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="application-name" content="HD2Lab AI Design Studio" />
+
+    <!-- HD2Lab 공용 파비콘 (HyangDan2.github.io/assets, 6762dc4) -->
+    <link rel="icon" href="%BASE_URL%assets/hd2lab/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="%BASE_URL%assets/hd2lab/favicon-32x32.png" sizes="32x32" type="image/png" />
+    <link rel="shortcut icon" href="%BASE_URL%assets/hd2lab/favicon.ico" />
+
+    <!-- Open Graph · Twitter -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="HD2Lab" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:title" content="HD2Lab | AI Design Studio" />
+    <meta
+      property="og:description"
+      content="AI가 편집 가능한 초안을 만들고, 편집·저장·출력은 브라우저 로컬에서 키 없이. HD2Lab AI Design Studio."
+    />
+    <meta property="og:url" content="https://hyangdan2.github.io/PKPilot0027/" />
+    <meta property="og:image" content="https://hyangdan2.github.io/PKPilot0027/og-image.png?v=20261224-og" />
+    <meta property="og:image:secure_url" content="https://hyangdan2.github.io/PKPilot0027/og-image.png?v=20261224-og" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="HD2Lab | AI Design Studio — 브라우저 로컬 BYOK 디자인 워크벤치" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="HD2Lab | AI Design Studio" />
+    <meta
+      name="twitter:description"
+      content="AI가 편집 가능한 초안을 만들고, 편집·저장·출력은 브라우저 로컬에서 키 없이. HD2Lab AI Design Studio."
+    />
+    <meta name="twitter:image" content="https://hyangdan2.github.io/PKPilot0027/og-image.png?v=20261224-og" />
+    <meta name="twitter:image:alt" content="HD2Lab | AI Design Studio — 브라우저 로컬 BYOK 디자인 워크벤치" />
+
+    <!-- HD2Lab shared theme: applies the stored hd2-theme before first paint (no flash) -->
+    <script>
+      try {
+        var h = localStorage.getItem('hd2-theme');
+        document.documentElement.setAttribute('data-theme', h === 'dark' ? 'dark' : 'light');
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    </script>
+    <link rel="stylesheet" href="%BASE_URL%assets/hd2lab/hd2-theme.css" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
