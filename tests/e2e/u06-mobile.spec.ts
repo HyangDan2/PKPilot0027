@@ -38,7 +38,7 @@ test.describe('U06 — mobile (390×844) first load → generate → edit → do
     await expect(page.locator('.home-title')).toHaveText('무엇을 만들까요?');
     await expect(page.getByTestId('home-input')).toBeVisible();
     await expect(page.getByTestId('home-attach')).toBeVisible();
-    await expect(page.locator('.ratio-chip')).toHaveCount(4);
+    await expect(page.locator('.ratio-chip')).toHaveCount(0);
     const mobileHomeMetrics = await page.evaluate(() => {
       const header = document.querySelector('.home-header') as HTMLElement;
       const buttons = [...header.querySelectorAll('button')].filter((el) => (el as HTMLElement).offsetParent !== null);
@@ -51,19 +51,21 @@ test.describe('U06 — mobile (390×844) first load → generate → edit → do
         innerW: window.innerWidth,
         examples: document.querySelectorAll('.example-card').length,
         examplesHScroll: (document.querySelector('.example-grid') as HTMLElement).scrollWidth > (document.querySelector('.example-grid') as HTMLElement).clientWidth,
+        examplesClipped: [...document.querySelectorAll('.example-card')].some((el) => el.getBoundingClientRect().right > window.innerWidth + 1),
       };
     });
     expect(mobileHomeMetrics.headerH).toBeLessThanOrEqual(56);
     expect(mobileHomeMetrics.headerRows).toBe(1);
     expect(mobileHomeMetrics.composerW).toBeLessThanOrEqual(mobileHomeMetrics.innerW);
     expect(mobileHomeMetrics.examples).toBe(3);
-    expect(mobileHomeMetrics.examplesHScroll).toBe(true);
+    // REV01: fitted vertical list — no horizontal carousel, no card cut off at the viewport edge
+    expect(mobileHomeMetrics.examplesHScroll).toBe(false);
+    expect(mobileHomeMetrics.examplesClipped).toBe(false);
 
     // settings dialog works on mobile too
     await setApiKey(page, FAKE_KEY);
 
-    // ---------- generate from the mobile first screen ----------
-    await page.getByTestId('ratio-portrait').tap();
+    // ---------- generate from the mobile first screen (prompt wording → 4:5 portrait) ----------
     await page.getByTestId('home-input').fill('겨울 향수 신제품 포스터를 우아하게 만들어줘');
     await page.getByTestId('home-send').tap();
     const cards = page.getByTestId('draft-card');

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   downloadTo,
+  importPackageViaSettings,
   openEditTab,
   openExample,
   openHome,
@@ -15,7 +16,7 @@ import {
 } from './helpers';
 
 const EXAMPLES = [
-  { id: 'aurora-poster', title: 'AURORA 퍼퓱 포스터', w: 1080, h: 1350, assetId: 'as_ex_aurora' },
+  { id: 'aurora-poster', title: 'AURORA 퍼퓸 포스터', w: 1080, h: 1350, assetId: 'as_ex_aurora' },
   { id: 'morning-brew-sns', title: 'MORNING BREW 카페 광고', w: 1080, h: 1080, assetId: 'as_ex_brew' },
   { id: 'nova-buds-banner', title: 'NOVA BUDS 제품 배너', w: 1600, h: 900, assetId: 'as_ex_buds' },
 ] as const;
@@ -64,7 +65,7 @@ test.describe('U08 — real example designs and export/security boundaries', () 
     await page.getByTestId('example-aurora-poster').click();
     await expect(page.locator('[data-testid="canvas-host"] .canvas-container')).toBeVisible({ timeout: 25000 });
     const projects = await readIdbProjects(page);
-    const auroras = projects.filter((p) => p.name === 'AURORA 퍼퓱 포스터');
+    const auroras = projects.filter((p) => p.name === 'AURORA 퍼퓸 포스터');
     expect(auroras).toHaveLength(2);
     expect(new Set(auroras.map((p) => p.id)).size).toBe(2);
     expect(tracker.externalRequests).toEqual([]);
@@ -118,7 +119,7 @@ test.describe('U08 — real example designs and export/security boundaries', () 
     fs.writeFileSync(bigPath, JSON.stringify(bigPkg));
     await page.getByTestId('home-button').click();
     await expect(page.getByTestId('home-screen')).toBeVisible();
-    await page.getByTestId('home-package-input').setInputFiles(bigPath);
+    await importPackageViaSettings(page, bigPath);
     await expect(page.getByTestId('studio')).toBeVisible({ timeout: 20000 });
     await expect(page.locator('[data-testid="canvas-host"]')).toHaveAttribute('data-artboard-width', '5000');
     await page.waitForTimeout(500);

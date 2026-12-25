@@ -29,12 +29,7 @@ export function DraftCard({ draft, compact = false }: { draft: ChatDraftCard; co
           </span>
         )}
       </button>
-      <div className="draft-meta">
-        <strong className="draft-label">{draft.label}</strong>
-        <span className="draft-info">
-          레이어 {draft.layerCount} · 이미지 {draft.imageCount} · {draft.ratioLabel}
-        </span>
-      </div>
+      <strong className="draft-label">{draft.label}</strong>
       <button
         type="button"
         className={`btn ${draft.applied ? 'btn-ghost' : 'btn-primary'} draft-apply`}
@@ -78,7 +73,7 @@ export function ChatThread({
   if (!messages.length) {
     return (
       <div className={`chat-thread chat-thread-${variant} is-empty`} data-testid={testId ?? 'chat-thread'}>
-        <p className="chat-empty">아직 대화가 없어요. 아래에 바꾸고 싶은 내용을 적어 보세요.</p>
+        <p className="chat-empty">어떻게 바꿀까요? 아래에 바꾸고 싶은 내용을 적어 주세요.</p>
       </div>
     );
   }
@@ -109,7 +104,7 @@ export function ChatThread({
             data-kind={m.pending ? 'pending' : m.kind ?? 'text'}
           >
             <div className="chat-avatar" aria-hidden="true">
-              <Icon name={m.kind === 'error' ? 'alert' : 'sparkles'} size={15} />
+              <Icon name={m.kind === 'error' ? 'alert' : 'sparkles'} size={14} />
             </div>
             <div className="chat-content">
               <div className={`chat-bubble chat-bubble-assistant ${m.kind === 'error' ? 'is-error' : ''}`} data-testid={m.kind === 'error' ? 'chat-error' : 'chat-assistant-text'}>

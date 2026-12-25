@@ -4,9 +4,9 @@ import { Icon, type IconName } from './icons';
 import { IconButton } from './ui';
 
 const ITEMS: Array<{ format: ExportFormat; label: string; hint: string; icon: IconName; testId: string }> = [
-  { format: 'png', label: 'PNG 이미지', hint: '고해상도 2배 · 바로 저장', icon: 'image', testId: 'export-png' },
-  { format: 'pdf', label: 'PDF', hint: '인쇄·문서용 · 바로 저장', icon: 'download', testId: 'export-pdf' },
-  { format: 'svg', label: 'SVG 벡터', hint: '글자·도형을 벡터로 저장', icon: 'sparkles', testId: 'export-svg' },
+  { format: 'png', label: 'PNG', hint: '고해상도 이미지', icon: 'image', testId: 'export-png' },
+  { format: 'pdf', label: 'PDF', hint: '인쇄·문서용', icon: 'download', testId: 'export-pdf' },
+  { format: 'svg', label: 'SVG', hint: '벡터 파일', icon: 'sparkles', testId: 'export-svg' },
 ];
 
 export function ExportMenu() {
@@ -34,7 +34,7 @@ export function ExportMenu() {
             onClick={() => void editorStore.runExport(item.format)}
           >
             <span className="export-item-icon" aria-hidden="true">
-              <Icon name={item.icon} size={18} />
+              <Icon name={item.icon} size={17} />
             </span>
             <span className="export-item-text">
               <strong>{item.label}</strong>
@@ -47,7 +47,6 @@ export function ExportMenu() {
             마지막 저장: {last.filename} · {Math.round(last.bytes / 1024)} KB
           </p>
         ) : null}
-        <p className="export-note">내보내기는 이 브라우저에서만 처리돼요.</p>
       </div>
     </>
   );

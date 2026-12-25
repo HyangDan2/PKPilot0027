@@ -17,6 +17,11 @@ import budsArt from './assets/buds-art.jpg?inline';
  * ad, product banner). Every example is a normal schemaVersion 1 document —
  * opening one copies it into a new project, so the user can edit, export and
  * continue from it with or without an API key.
+ *
+ * The photographic hero art in `./assets/*.jpg` are self-created static sample
+ * images (generated locally with the HD2Lab image tool — NOT live Gemini BYOK
+ * output, no third-party brands, no watermarks). The headline, copy, CTA and
+ * price stay as real editable text/shape layers on top of the image layer.
  */
 
 function bytesOfDataUrl(dataUrl: string): number {
@@ -34,7 +39,7 @@ function makeAsset(id: string, name: string, dataUrl: string, width: number, hei
     width,
     height,
     size: bytesOfDataUrl(dataUrl),
-    createdAt: '2026-12-25T00:00:00.000Z',
+    createdAt: '2026-12-26T00:00:00.000Z',
   };
 }
 
@@ -67,7 +72,7 @@ function txt(
     fontFamily: opts.fontFamily ?? 'Noto Sans KR',
     fontSize,
     fontWeight: opts.fontWeight ?? 700,
-    color: opts.color ?? '#1D192B',
+    color: opts.color ?? '#16161D',
     textAlign: opts.textAlign ?? 'left',
     lineHeight: opts.lineHeight ?? 1.2,
     letterSpacing: opts.letterSpacing ?? 0,
@@ -138,95 +143,97 @@ const BUDS_ASSET = makeAsset('as_ex_buds', 'buds-art.jpg', budsArt, 1600, 900);
 
 const AURORA_LAYERS: Layer[] = [
   img('ex_aurora_bg', '배경 아트', [0, 0, 1080, 1350], AURORA_ASSET.id),
-  box('ex_aurora_line', '골드 라인', [84, 838, 64, 6], '#E8B86D', { cornerRadius: 3 }),
-  txt('ex_aurora_eyebrow', '아이브로우', 'NEW FRAGRANCE', [84, 112, 520, 40], 26, {
-    fontFamily: 'Arial',
-    fontWeight: 700,
-    color: '#F2C879',
+  box('ex_aurora_line', '골드 라인', [84, 612, 56, 5], '#E4B872', { cornerRadius: 2 }),
+  txt('ex_aurora_eyebrow', '아이브로우', 'NEW FRAGRANCE', [84, 96, 520, 36], 26, {
+    fontWeight: 600,
+    color: '#E9C586',
     letterSpacing: 6,
   }),
-  txt('ex_aurora_title', '제목', 'AURORA', [80, 158, 820, 170], 150, {
-    fontFamily: 'Georgia',
+  txt('ex_aurora_title', '제목', 'AURORA', [78, 138, 940, 170], 156, {
     fontWeight: 800,
     color: '#FFFFFF',
-    letterSpacing: 10,
+    letterSpacing: 6,
     lineHeight: 1,
   }),
-  txt('ex_aurora_sub', '부제', '겨울의 첫 빛을 담은\n오 드 퍼퓸', [84, 880, 560, 140], 42, {
+  txt('ex_aurora_sub', '부제', '겨울의 첫 빛을 담은\n오 드 퍼퓸', [84, 648, 430, 132], 44, {
     fontWeight: 500,
-    color: '#F7EFE6',
-    lineHeight: 1.38,
+    color: '#F5EDE4',
+    lineHeight: 1.42,
   }),
-  box('ex_aurora_cta_bg', 'CTA 버튼', [84, 1122, 330, 92], '#FFFFFF', { cornerRadius: 46 }),
-  txt('ex_aurora_cta', 'CTA 문구', '지금 만나보기', [84, 1150, 330, 44], 32, {
+  box('ex_aurora_cta_bg', 'CTA 버튼', [84, 856, 312, 86], '#FFFFFF', { cornerRadius: 43 }),
+  txt('ex_aurora_cta', 'CTA 문구', '지금 만나보기', [84, 878, 312, 42], 30, {
     fontWeight: 700,
-    color: '#1A1230',
+    color: '#191227',
     textAlign: 'center',
   }),
-  txt('ex_aurora_price', '가격', '50ml · ₩128,000', [84, 1244, 420, 34], 26, {
+  txt('ex_aurora_price', '가격', '50ml · ₩128,000', [84, 978, 420, 34], 26, {
     fontWeight: 500,
-    color: '#CDBFE6',
+    color: '#D6C6EC',
   }),
 ];
 
 const BREW_LAYERS: Layer[] = [
   img('ex_brew_bg', '배경 아트', [0, 0, 1080, 1080], BREW_ASSET.id),
-  box('ex_brew_badge_bg', '배지', [76, 76, 252, 64], '#3B2416', { cornerRadius: 32 }),
-  txt('ex_brew_badge', '브랜드명', 'MORNING BREW', [76, 94, 252, 34], 23, {
+  txt('ex_brew_brand', '브랜드명', 'MORNING BREW', [72, 76, 460, 36], 24, {
     fontWeight: 700,
-    color: '#F6EADB',
-    textAlign: 'center',
-    letterSpacing: 2,
+    color: '#5A3A22',
+    letterSpacing: 5,
   }),
-  txt('ex_brew_title', '제목', '오늘의 첫 커피', [78, 176, 680, 112], 92, {
+  txt('ex_brew_title', '제목', '오늘의 첫 커피', [68, 126, 760, 112], 92, {
     fontWeight: 800,
-    color: '#2E1A0E',
-    lineHeight: 1.12,
+    color: '#2A1A10',
+    lineHeight: 1.15,
   }),
-  txt('ex_brew_sub', '부제', '손수 내린 싱글 오리진,\n따뜻한 한 잔으로 시작하는 하루', [82, 306, 560, 112], 32, {
+  txt('ex_brew_sub', '부제', '손수 내린 싱글 오리진,\n따뜻한 한 잔으로 시작하는 하루', [72, 256, 640, 104], 31, {
     fontWeight: 500,
-    color: '#6B4A33',
-    lineHeight: 1.45,
+    color: '#6B4B35',
+    lineHeight: 1.5,
   }),
-  box('ex_brew_cta_bg', 'CTA 버튼', [82, 864, 348, 92], '#C97B3C', { cornerRadius: 46 }),
-  txt('ex_brew_cta', 'CTA 문구', '매장에서 만나기', [82, 893, 348, 42], 30, {
+  box('ex_brew_rule', '구분선', [72, 392, 44, 4], '#8A5A38', { cornerRadius: 2 }),
+  box('ex_brew_cta_bg', 'CTA 버튼', [72, 892, 336, 86], '#3E2415', { cornerRadius: 43 }),
+  txt('ex_brew_cta', 'CTA 문구', '매장에서 만나기', [72, 914, 336, 42], 28, {
     fontWeight: 700,
     color: '#FFFFFF',
     textAlign: 'center',
   }),
-  txt('ex_brew_price', '가격', '신메뉴 아메리카노 · ₩4,500', [82, 972, 520, 30], 24, {
-    fontWeight: 500,
-    color: '#8A6A52',
+  txt('ex_brew_price', '가격', '아메리카노 · ₩4,500', [72, 1000, 320, 34], 25, {
+    fontWeight: 600,
+    color: '#694731',
   }),
 ];
 
 const BUDS_LAYERS: Layer[] = [
   img('ex_buds_bg', '배경 아트', [0, 0, 1600, 900], BUDS_ASSET.id),
-  txt('ex_buds_eyebrow', '아이브로우', 'NOVA AUDIO', [96, 104, 400, 34], 26, {
-    fontFamily: 'Arial',
+  txt('ex_buds_eyebrow', '아이브로우', 'NOVA AUDIO', [96, 92, 400, 34], 24, {
     fontWeight: 700,
-    color: '#A78BFA',
-    letterSpacing: 6,
+    color: '#B6A6FF',
+    letterSpacing: 5,
   }),
-  txt('ex_buds_title', '제목', 'NOVA BUDS', [92, 150, 800, 150], 124, {
+  txt('ex_buds_title', '제목', 'NOVA BUDS', [90, 132, 800, 140], 122, {
     fontWeight: 800,
     color: '#FFFFFF',
     letterSpacing: 2,
+    lineHeight: 1.05,
   }),
-  txt('ex_buds_sub', '부제', '소음 없는 몰입,\n42시간 배터리', [96, 330, 640, 132], 44, {
+  txt('ex_buds_sub', '부제', '소음 없는 몰입,\n42시간 배터리', [96, 302, 620, 122], 42, {
     fontWeight: 500,
-    color: '#C7D2FE',
-    lineHeight: 1.35,
+    color: '#C7D0F0',
+    lineHeight: 1.4,
   }),
-  box('ex_buds_chip1_bg', '특징 1 배경', [96, 548, 246, 64], '#1E2A55', { stroke: '#7C5CFF', strokeWidth: 2, cornerRadius: 32 }),
-  txt('ex_buds_chip1', '특징 1', '노이즈 캔슬링', [96, 567, 246, 34], 25, { fontWeight: 600, color: '#E0E7FF', textAlign: 'center' }),
-  box('ex_buds_chip2_bg', '특징 2 배경', [358, 548, 216, 64], '#1E2A55', { stroke: '#7C5CFF', strokeWidth: 2, cornerRadius: 32 }),
-  txt('ex_buds_chip2', '특징 2', '42시간 재생', [358, 567, 216, 34], 25, { fontWeight: 600, color: '#E0E7FF', textAlign: 'center' }),
-  box('ex_buds_chip3_bg', '특징 3 배경', [590, 548, 216, 64], '#1E2A55', { stroke: '#7C5CFF', strokeWidth: 2, cornerRadius: 32 }),
-  txt('ex_buds_chip3', '특징 3', '초고속 충전', [590, 567, 216, 34], 25, { fontWeight: 600, color: '#E0E7FF', textAlign: 'center' }),
-  box('ex_buds_cta_bg', 'CTA 버튼', [96, 686, 310, 92], '#7C5CFF', { cornerRadius: 46 }),
-  txt('ex_buds_cta', 'CTA 문구', '사전 예약하기', [96, 714, 310, 42], 32, { fontWeight: 700, color: '#FFFFFF', textAlign: 'center' }),
-  txt('ex_buds_price', '가격', '출시 기념 20% 할인 · ₩149,000', [96, 806, 620, 32], 26, { fontWeight: 500, color: '#94A3B8' }),
+  txt('ex_buds_feat', '특징', '노이즈 캔슬링 · 42시간 재생 · 초고속 충전', [96, 468, 760, 36], 26, {
+    fontWeight: 600,
+    color: '#9FA9CF',
+  }),
+  box('ex_buds_cta_bg', 'CTA 버튼', [96, 560, 300, 82], '#7C5CFF', { cornerRadius: 41 }),
+  txt('ex_buds_cta', 'CTA 문구', '사전 예약하기', [96, 581, 300, 42], 29, {
+    fontWeight: 700,
+    color: '#FFFFFF',
+    textAlign: 'center',
+  }),
+  txt('ex_buds_price', '가격', '출시 기념 20% 할인 · ₩149,000', [96, 680, 620, 34], 25, {
+    fontWeight: 500,
+    color: '#8E99BF',
+  }),
 ];
 
 function exampleDoc(name: string, width: number, height: number, background: string, layers: Layer[]): DesignDocument {
@@ -234,8 +241,8 @@ function exampleDoc(name: string, width: number, height: number, background: str
     schemaVersion: SCHEMA_VERSION,
     id: 'ex_doc_placeholder',
     name,
-    createdAt: '2026-12-25T00:00:00.000Z',
-    updatedAt: '2026-12-25T00:00:00.000Z',
+    createdAt: '2026-12-26T00:00:00.000Z',
+    updatedAt: '2026-12-26T00:00:00.000Z',
     artboard: { width, height, background },
     layers,
     brandKitId: null,
@@ -245,19 +252,19 @@ function exampleDoc(name: string, width: number, height: number, background: str
 export const EXAMPLES: ExampleDesign[] = [
   {
     id: 'aurora-poster',
-    title: 'AURORA 퍼퓱 포스터',
+    title: 'AURORA 퍼퓸 포스터',
     category: '포스터',
     ratioId: 'portrait',
-    prompt: '겨울 향수 신제품 포스터. 미드나잇 퍼플과 골드, 우아한 세리프 제목으로.',
+    prompt: '겨울 향수 신제품 포스터. 미드나잇 퍼플 스튜디오 사진과 골드 포인트, 우아한 대형 제목으로.',
     asset: AURORA_ASSET,
-    doc: exampleDoc('AURORA 퍼퓱 포스터', 1080, 1350, '#140D24', AURORA_LAYERS),
+    doc: exampleDoc('AURORA 퍼퓸 포스터', 1080, 1350, '#140D24', AURORA_LAYERS),
   },
   {
     id: 'morning-brew-sns',
     title: 'MORNING BREW 카페 광고',
     category: 'SNS 광고',
     ratioId: 'square',
-    prompt: '따뜻한 크림톤의 카페 신메뉴 인스타그램 광고. 커피 컵 일러스트와 부드러운 타이포.',
+    prompt: '따뜻한 크림톤의 카페 신메뉴 인스타그램 광고. 라떼 사진과 부드러운 타이포그래피로.',
     asset: BREW_ASSET,
     doc: exampleDoc('MORNING BREW 카페 광고', 1080, 1080, '#F6EADB', BREW_LAYERS),
   },
@@ -266,7 +273,7 @@ export const EXAMPLES: ExampleDesign[] = [
     title: 'NOVA BUDS 제품 배너',
     category: '제품 배너',
     ratioId: 'wide',
-    prompt: '무선 이어폰 신제품 배너. 딥 네이비와 바이올렛 광, 제품 클로즈업과 강한 헤드라인.',
+    prompt: '무선 이어폰 신제품 배너. 딥 네이비 스튜디오 제품 사진과 선명한 헤드라인으로.',
     asset: BUDS_ASSET,
     doc: exampleDoc('NOVA BUDS 제품 배너', 1600, 900, '#0B1020', BUDS_LAYERS),
   },

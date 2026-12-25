@@ -91,9 +91,6 @@ export interface ChatDraftCard {
   id: string;
   label: string;
   previewDataUrl: string | null;
-  layerCount: number;
-  imageCount: number;
-  ratioLabel: string;
   applied?: boolean;
 }
 
@@ -1495,14 +1492,10 @@ export class EditorStore {
     const payloads: Record<string, DraftPayload> = {};
     for (const d of drafts) {
       const preview = await renderThumbnail(d.doc, this.state.assets, 640);
-      const imageCount = d.doc.layers.filter((l) => l.type === 'image' && (l as { assetId?: string | null }).assetId).length;
       cards.push({
         id: d.id,
         label: d.label,
         previewDataUrl: preview,
-        layerCount: d.doc.layers.length,
-        imageCount,
-        ratioLabel: `${d.doc.artboard.width}×${d.doc.artboard.height}`,
       });
       payloads[d.id] = { doc: d.doc };
     }
@@ -1757,7 +1750,7 @@ export class EditorStore {
       });
       await setKv('lastProjectId', draftDoc.id).catch(() => undefined);
       await this.persistChat(draftDoc.id, nextChat, remainingDrafts);
-      this.toast('ok', '시안을 열었어요. 채팅으로 고치거나 직접 편집할 수 있어요.');
+      this.toast('ok', '시안을 열었어요. 채팅으로 고쳐 보세요.');
       return;
     }
 

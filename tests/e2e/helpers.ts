@@ -6,7 +6,7 @@ import path from 'node:path';
 // (this sandbox), else a writable folder inside the project so CI / local runs work anywhere.
 function resolveOutDir(): string {
   if (process.env.PK27_OUT && process.env.PK27_OUT.trim()) return process.env.PK27_OUT.trim();
-  if (fs.existsSync('/workspace/work')) return '/workspace/work/pk27-r10-0002-evidence';
+  if (fs.existsSync('/workspace/work')) return '/workspace/work/pk27-r10-0002-rev01-evidence';
   return path.resolve(process.cwd(), '.qa-evidence');
 }
 export const OUT_DIR = resolveOutDir();
@@ -154,6 +154,14 @@ export async function saveShot(page: Page, filename: string): Promise<string> {
 
 export async function waitSaved(page: Page): Promise<void> {
   await expect(page.getByTestId('save-state')).toHaveText('저장됨', { timeout: 15000 });
+}
+
+/** Import a .hd2design.json package through the settings dialog (REV01: import lives in Settings). */
+export async function importPackageViaSettings(page: Page, filePath: string): Promise<void> {
+  await page.getByTestId('open-settings').click();
+  const dialog = page.getByTestId('settings-dialog');
+  await expect(dialog).toBeVisible();
+  await dialog.getByTestId('settings-package-input').setInputFiles(filePath);
 }
 
 export function readPngSize(buffer: Buffer): { width: number; height: number } {

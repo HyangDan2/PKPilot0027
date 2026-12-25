@@ -1,0 +1,19 @@
+/* ==========================================================================
+   HD2Lab AI Design Studio — bundled Korean typeface
+   Pretendard Variable (SIL Open Font License 1.1, © Kil Hyung-jin)
+   Bundled locally as a single woff2 (full Hangul + Latin glyph set, weight
+   45–920). No CDN, no system-font dependency: the family name declared here
+   is the exact name the app CSS, the Fabric canvas, PNG/PDF/SVG export and
+   the font-loading gate (`document.fonts.load`) all reference.
+   License text: docs/licenses/OFL-1.1-Pretendard.txt
+   ========================================================================== */
+
+@font-face {
+  font-family: "Pretendard Variable";
+  font-style: normal;
+  font-weight: 45 920;
+  font-display: swap;
+  src:
+    url("../assets/fonts/PretendardVariable.woff2") format("woff2-variations"),
+    url("../assets/fonts/PretendardVariable.woff2") format("woff2");
+}

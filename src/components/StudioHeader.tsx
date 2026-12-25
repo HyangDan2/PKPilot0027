@@ -1,6 +1,7 @@
 import { editorStore } from '../store/store';
 import { useEditor } from '../store/useEditor';
 import { ThemeSlideToggle } from './ThemeSlideToggle';
+import { Icon } from './icons';
 import { IconButton } from './ui';
 
 const SAVE_LABEL: Record<string, string> = {
@@ -12,7 +13,7 @@ const SAVE_LABEL: Record<string, string> = {
 
 export function StudioHeader() {
   const state = useEditor();
-  const { doc, saveState, history, editPanelOpen, exportMenuOpen, mobileChatOpen } = state;
+  const { doc, saveState, history, editPanelOpen, exportMenuOpen } = state;
   const canUndo = history.past.length > 0;
   const canRedo = history.future.length > 0;
 
@@ -59,29 +60,31 @@ export function StudioHeader() {
           onClick={() => editorStore.redo()}
           testId="redo"
         />
-        <span className="header-divider" aria-hidden="true" />
-        <IconButton
-          icon="message"
-          label="대화 기록"
-          active={mobileChatOpen}
-          className="mobile-only"
-          onClick={() => editorStore.setMobileChatOpen(!mobileChatOpen)}
-          testId="open-chat"
-        />
-        <IconButton
-          icon="sliders"
-          label="편집 패널"
-          active={editPanelOpen}
+        <span className="header-divider desktop-only" aria-hidden="true" />
+        <button
+          type="button"
+          className={`header-action ${editPanelOpen ? 'is-active' : ''}`}
+          aria-label="편집"
+          aria-pressed={editPanelOpen}
+          title="직접 편집 패널"
+          data-testid="edit-toggle"
           onClick={() => (editPanelOpen ? editorStore.closeEditPanel() : editorStore.openEditPanel('layers'))}
-          testId="edit-toggle"
-        />
-        <IconButton
-          icon="download"
-          label="다운로드 (PNG·PDF·SVG)"
-          active={exportMenuOpen}
+        >
+          <Icon name="sliders" size={17} />
+          <span className="desktop-only">편집</span>
+        </button>
+        <button
+          type="button"
+          className={`header-action header-action-primary ${exportMenuOpen ? 'is-active' : ''}`}
+          aria-label="다운로드 (PNG·PDF·SVG)"
+          aria-expanded={exportMenuOpen}
+          title="다운로드 (PNG·PDF·SVG)"
+          data-testid="open-export"
           onClick={() => editorStore.setExportMenuOpen(!exportMenuOpen)}
-          testId="open-export"
-        />
+        >
+          <Icon name="download" size={17} />
+          <span className="desktop-only">다운로드</span>
+        </button>
         <div className="header-theme-slot desktop-only">
           <ThemeSlideToggle />
         </div>

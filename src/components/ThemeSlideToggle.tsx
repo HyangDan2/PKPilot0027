@@ -23,7 +23,7 @@ function readTheme(): 'light' | 'dark' {
 function applyTheme(theme: 'light' | 'dark', persist: boolean): void {
   document.documentElement.setAttribute('data-theme', theme);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', theme === 'dark' ? '#0B1020' : '#FAFAFD');
+  if (meta) meta.setAttribute('content', theme === 'dark' ? '#0d0f15' : '#f6f6f8');
   if (persist) {
     try {
       localStorage.setItem('hd2-theme', theme);

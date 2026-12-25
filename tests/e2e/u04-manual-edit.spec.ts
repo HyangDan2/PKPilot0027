@@ -155,7 +155,7 @@ test.describe('U04 — optional direct editing (on-demand edit panel)', () => {
     await expect(page.getByTestId('toast')).toContainText('브랜드 키트');
     await expect(page.getByTestId('brand-select')).not.toHaveValue('');
 
-    const docAfterEdit = (await readIdbProjects(page)).find((p) => p.name === 'AURORA 퍼퓱 포스터')!.doc;
+    const docAfterEdit = (await readIdbProjects(page)).find((p) => p.name === 'AURORA 퍼퓸 포스터')!.doc;
     expect(docAfterEdit.artboard.background).toBe('#DDEEFF');
     const textLayer = docAfterEdit.layers.find((l: any) => l.type === 'text' && l.text === '직접 편집한 문구');
     expect(textLayer).toMatchObject({ fontSize: 48, color: '#22D3EE' });
@@ -185,7 +185,7 @@ test.describe('U04 — optional direct editing (on-demand edit panel)', () => {
     await page.getByTestId('home-button').click();
     const recents = page.locator('[data-testid="recent-card"]');
     await expect(recents).toHaveCount(2);
-    const original = (await readIdbProjects(page)).find((p) => p.name === 'AURORA 퍼퓱 포스터')!;
+    const original = (await readIdbProjects(page)).find((p) => p.name === 'AURORA 퍼퓸 포스터')!;
     expect(original.doc.artboard.width).toBe(1080);
     expect(original.doc.artboard.height).toBe(1350);
     expect(original.doc.layers.some((l: any) => l.text === '직접 편집한 문구')).toBe(true);

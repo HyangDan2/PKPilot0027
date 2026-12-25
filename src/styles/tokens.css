@@ -2,34 +2,37 @@
    HD2Lab · 공용 디자인 토큰 (Soft Iris 라이트 / Navy & Lavender 다크)
    출처: HyangDan2/HyangDan2.github.io main 6762dc4c007de9b465af5d1aadb943444843844f
          `style.css` :root / [data-theme="dark"] 토큰과 `.mark`(듀얼 스큐 마크) 기하.
-   값은 출처와 동일하게 유지한다. (앱 공용 크롬만 여기서 쓰고, 사용자 디자인
-   캔버스 색은 문서 데이터로 따로 관리한다.)
+   R10 REV01: 브랜드 accent(Soft Iris / Navy & Lavender)와 `.mark` 는 그대로 두고,
+   화면 바탕·표면·경계는 색을 절제한 중립 뉴트럴로 올렸다.
    ========================================================================== */
 
 :root {
   color-scheme: light;
 
-  /* Typography (Web-HQ style.css) */
-  --sans: system-ui, -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", "Segoe UI", Roboto,
-    "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  /* Typography — bundled Pretendard Variable (see fonts.css). The first family
+     MUST be the exact @font-face name so DOM text, Fabric canvas and exports
+     never fall back to a system/bitmap face. */
+  --sans: "Pretendard Variable", Pretendard, "Noto Sans KR Variable", "Noto Sans KR",
+    "Apple SD Gothic Neo", "Malgun Gothic", system-ui, -apple-system, sans-serif;
   --mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
 
-  /* Soft Iris — light */
-  --bg: #fafafd;
-  --background: #fafafd;
+  /* Neutral studio surfaces (light) with the HD2Lab iris accent */
+  --bg: #f6f6f8;
+  --background: #f6f6f8;
   --surface: #ffffff;
-  --panel-soft: #f4f1fc;
-  --panel-raised: #f4f1fc;
-  --border: #e8e4f2;
-  --line-soft: #efebf7;
-  --text: #1d192b;
-  --text-body: #544e68;
-  --muted: #68627a;
-  --text-secondary: #7c7690;
-  --accent: #8b6ce8;
-  --accent-hover: #7655d9;
-  --accent-text: #6b4cd6;
-  --accent-soft: #f1ecfe;
+  --panel-soft: #f2f2f5;
+  --panel-raised: #f2f2f5;
+  --stage: #ececf0;
+  --border: #e5e5ea;
+  --line-soft: #ededf1;
+  --text: #16161d;
+  --text-body: #44444f;
+  --muted: #6b6b78;
+  --text-secondary: #7a7a87;
+  --accent: #6a4fd6;
+  --accent-hover: #5940bf;
+  --accent-text: #5a41c0;
+  --accent-soft: #f0edfb;
 
   /* Local scale tokens (same family as Research Hub / PKPilot) */
   --radius-pill: 999px;
@@ -38,36 +41,39 @@
   --radius-control: 10px;
   --radius-item: 9px;
   --radius-small: 8px;
-  --shadow-card: 0 1px 2px rgb(29 25 43 / 4%);
-  --shadow-pop: 0 20px 46px rgb(29 25 43 / 16%);
-  --shadow-drawer: -20px 0 50px rgb(29 25 43 / 18%);
+  --shadow-card: 0 1px 2px rgb(18 18 28 / 5%);
+  --shadow-pop: 0 18px 48px rgb(18 18 28 / 14%);
+  --shadow-drawer: -20px 0 50px rgb(18 18 28 / 16%);
   --header-h: 56px;
   --hd2-share-bg: #7c5cff;
   --hd2-share-fg: #ffffff;
-  --hd2-share-hover-bg: #8b6ce8;
+  --hd2-share-hover-bg: #6a4fd6;
 
   font-family: var(--sans);
   background: var(--background);
   color: var(--text);
+  font-synthesis-weight: none;
+  text-rendering: optimizeLegibility;
 }
 
 /* Navy & Lavender — dark ([data-theme="dark"], toggled by ThemeSlideToggle /
    the shared hd2-theme contract: localStorage['hd2-theme'] + hd2-theme-change) */
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0b1020;
-  --background: #0b1020;
-  --surface: #12192e;
-  --panel-soft: #1a2340;
-  --panel-raised: #1a2340;
-  --border: #253154;
-  --line-soft: #1e2947;
-  --text: #eef2ff;
-  --text-body: #c6d0e9;
-  --muted: #94a3c4;
-  --text-secondary: #8494b6;
+  --bg: #0d0f15;
+  --background: #0d0f15;
+  --surface: #151821;
+  --panel-soft: #1b1f2b;
+  --panel-raised: #1b1f2b;
+  --stage: #090b10;
+  --border: #272c3a;
+  --line-soft: #1e2330;
+  --text: #f1f2f7;
+  --text-body: #c4c9d6;
+  --muted: #8f95a8;
+  --text-secondary: #8a90a3;
   --accent: #a78bfa;
-  --accent-hover: #8b6ce8;
+  --accent-hover: #9173f5;
   --accent-text: #c4b5fd;
   --accent-soft: rgba(167, 139, 250, 0.14);
   --shadow-card: 0 1px 2px rgb(0 0 0 / 34%);

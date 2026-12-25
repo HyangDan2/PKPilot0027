@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { RATIOS, type RatioId, ratioById } from '../domain/defaults';
+import { inferRatioIdFromPrompt, ratioById } from '../domain/defaults';
 import type { AssetRecord, DesignDocument, ProjectRecord } from '../domain/schema';
 import { EXAMPLES, type ExampleDesign } from '../examples';
 import { editorStore, renderThumbnail } from '../store/store';
@@ -8,6 +8,7 @@ import { ChatThread } from './ChatThread';
 import { Composer } from './Composer';
 import { ThemeSlideToggle } from './ThemeSlideToggle';
 import { Icon } from './icons';
+import { IconButton } from './ui';
 
 const thumbCache = new Map<string, Promise<string | null>>();
 
@@ -45,7 +46,8 @@ function formatTime(iso: string): string {
 
 function ExampleCard({ example }: { example: ExampleDesign }) {
   const assets = useMemo(() => ({ [example.asset.id]: example.asset }), [example]);
-  const thumb = useThumb(`example:${example.id}`, example.doc, assets, 560);
+  const thumb = useThumb(`example:${example.id}`, example.doc, assets, 640);
+  const ratio = ratioById(example.ratioId);
   return (
     <button
       type="button"
@@ -57,21 +59,34 @@ function ExampleCard({ example }: { example: ExampleDesign }) {
     >
       <span className="example-thumb">
         {thumb ? <img src={thumb} alt={`${example.title} 예시`} /> : <span className="thumb-skeleton" aria-hidden="true" />}
-        <span className="example-chip">{example.category}</span>
       </span>
       <span className="example-info">
+        <span className="example-cat">
+          {example.category} · {ratio.label}
+        </span>
         <strong>{example.title}</strong>
-        <small>
-          {ratioById(example.ratioId).label} · {ratioById(example.ratioId).name}
-        </small>
       </span>
     </button>
   );
 }
 
 function RecentCard({ project, assets }: { project: ProjectRecord; assets: Record<string, AssetRecord> }) {
-  const key = `project:${project.id}:${project.updatedAt}:${project.doc.layers.length}:${project.doc.artboard.width}`;
-  const thumb = useThumb(key, project.doc, assets, 480);
+  // Wait until every image asset this document references is in memory before rendering the
+  // thumbnail — otherwise an early render (e.g. right as an example is copied) would cache a
+  // placeholder thumbnail under the same key.
+  const needed = useMemo(
+    () =>
+      project.doc.layers
+        .filter((l) => l.type === 'image')
+        .map((l) => (l as { assetId?: string | null }).assetId)
+        .filter((id): id is string => Boolean(id)),
+    [project.doc],
+  );
+  const ready = needed.every((id) => Boolean(assets[id]));
+  const key = ready
+    ? `project:${project.id}:${project.updatedAt}:${project.doc.layers.length}:${project.doc.artboard.width}`
+    : null;
+  const thumb = useThumb(key, project.doc, assets, 240);
   return (
     <button
       type="button"
@@ -86,9 +101,7 @@ function RecentCard({ project, assets }: { project: ProjectRecord; assets: Recor
       </span>
       <span className="recent-info">
         <strong>{project.name}</strong>
-        <small>
-          {project.doc.artboard.width}×{project.doc.artboard.height} · {formatTime(project.updatedAt)}
-        </small>
+        <small>{formatTime(project.updatedAt)}</small>
       </span>
     </button>
   );
@@ -96,10 +109,7 @@ function RecentCard({ project, assets }: { project: ProjectRecord; assets: Recor
 
 export function HomeScreen() {
   const state = useEditor();
-  const [ratioId, setRatioId] = useState<RatioId>('square');
-  const packageInputRef = useRef<HTMLInputElement>(null);
   const sessionRef = useRef<HTMLDivElement>(null);
-  const hasKey = Boolean(state.ai.apiKey.trim());
   const hasSession = state.ai.homeChat.length > 0;
 
   useEffect(() => {
@@ -117,40 +127,9 @@ export function HomeScreen() {
           <em>AI Design Studio</em>
         </div>
         <div className="home-header-actions">
-          <button
-            type="button"
-            className="icon-btn"
-            aria-label="프로젝트 파일 가져오기"
-            title="프로젝트 파일(.hd2design.json) 가져오기"
-            data-testid="home-import-package"
-            onClick={() => packageInputRef.current?.click()}
-          >
-            <Icon name="upload" size={18} />
-          </button>
           <ThemeSlideToggle />
-          <button
-            type="button"
-            className="icon-btn"
-            aria-label="설정"
-            title="설정 (API 키·모델)"
-            data-testid="open-settings"
-            onClick={() => editorStore.openSettings()}
-          >
-            <Icon name="settings" size={18} />
-          </button>
+          <IconButton icon="settings" label="설정" onClick={() => editorStore.openSettings()} testId="open-settings" />
         </div>
-        <input
-          ref={packageInputRef}
-          type="file"
-          accept="application/json,.json"
-          className="visually-hidden"
-          data-testid="home-package-input"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            e.target.value = '';
-            if (file) void editorStore.importPackageFile(file);
-          }}
-        />
       </header>
 
       <main className="home-main">
@@ -158,40 +137,14 @@ export function HomeScreen() {
           <h1 className="home-title">무엇을 만들까요?</h1>
           <Composer
             prefix="home"
-            placeholder="만들고 싶은 디자인을 편하게 적어 주세요. 예: 신제품 출시를 알리는 인스타그램 광고"
+            placeholder="만들고 싶은 디자인을 한 줄로 적어 주세요. 예: 겨울 향수 신제품 포스터"
             submitLabel="만들기"
             onSubmit={async (text) => {
               if (state.ai.busy) return;
+              const ratioId = inferRatioIdFromPrompt(text);
               await editorStore.generateFromHome(text, ratioId);
             }}
-            ratioPicker={
-              <div className="ratio-picker" role="group" aria-label="이미지 비율">
-                {RATIOS.map((r) => (
-                  <button
-                    key={r.id}
-                    type="button"
-                    className={`ratio-chip ${ratioId === r.id ? 'is-active' : ''}`}
-                    aria-pressed={ratioId === r.id}
-                    data-testid={`ratio-${r.id}`}
-                    title={`${r.label} ${r.name}`}
-                    onClick={() => setRatioId(r.id)}
-                  >
-                    <span className={`ratio-glyph ratio-glyph-${r.id}`} aria-hidden="true" style={{ width: r.width >= r.height ? 16 : Math.round((16 * r.width) / r.height), height: r.height > r.width ? 16 : Math.round((16 * r.height) / r.width) }} />
-                    <span>{r.label}</span>
-                    <small>{r.name}</small>
-                  </button>
-                ))}
-              </div>
-            }
           />
-          {!hasKey ? (
-            <p className="home-key-hint" data-testid="home-key-hint">
-              처음 한 번만 설정에서 Gemini API 키를 넣어 주세요.
-              <button type="button" className="text-link" onClick={() => editorStore.openSettings()}>
-                설정 열기
-              </button>
-            </p>
-          ) : null}
         </section>
 
         {hasSession ? (
@@ -201,7 +154,7 @@ export function HomeScreen() {
               <div className="home-session-foot">
                 <button
                   type="button"
-                  className="btn btn-ghost"
+                  className="btn-text"
                   data-testid="home-reset-session"
                   onClick={() => editorStore.goHome()}
                 >
@@ -216,7 +169,7 @@ export function HomeScreen() {
             <section className="home-section" aria-label="디자인 예시">
               <div className="section-head">
                 <h2>예시로 시작하기</h2>
-                <span className="section-sub">눌러서 바로 편집할 수 있어요</span>
+                <span className="section-sub">눌러서 바로 편집해 보세요</span>
               </div>
               <div className="example-grid">
                 {EXAMPLES.map((ex) => (
@@ -226,10 +179,9 @@ export function HomeScreen() {
             </section>
 
             {state.projects.length > 0 ? (
-              <section className="home-section" aria-label="최근 작업">
+              <section className="home-section home-recent" aria-label="최근 작업">
                 <div className="section-head">
                   <h2>최근 작업</h2>
-                  <span className="section-sub">{state.projects.length}개</span>
                 </div>
                 <div className="recent-grid">
                   {state.projects.slice(0, 6).map((p) => (

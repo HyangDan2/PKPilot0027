@@ -12,7 +12,7 @@ export const SCHEMA_VERSION = 1 as const;
 export const PACKAGE_FORMAT = 'hd2lab.design-package' as const;
 export const PACKAGE_VERSION = 1 as const;
 export const APP_NAME = 'HD2Lab AI Design Studio';
-export const APP_VERSION = '1.1.0-r10.redesign';
+export const APP_VERSION = '1.2.0-r10.rev01';
 export const DB_NAME = 'hd2-design-studio';
 
 export const ARTBOARD_MIN = 16;
@@ -26,16 +26,23 @@ export const MAX_TEXT_LENGTH = 2000;
 export const FONT_KEYS = ['Noto Sans KR', 'Noto Serif KR', 'Pretendard', 'Georgia', 'Arial'] as const;
 export type FontKey = (typeof FONT_KEYS)[number];
 
-/** CSS font stacks resolved at render/export time (all system fonts — no network fetch). */
+/**
+ * CSS font stacks resolved at render/export time (no network fetch).
+ * "Pretendard Variable" is bundled locally (src/styles/fonts.css, SIL OFL 1.1)
+ * as a single full-glyph woff2, so DOM text, the Fabric canvas, PNG/PDF and SVG
+ * export all use the same real Korean outline font on every device.
+ */
 export const FONT_STACKS: Record<FontKey, string> = {
-  // "Noto Sans KR Variable" is bundled (OFL, @fontsource-variable/noto-sans-kr) so the
-  // canvas gets a real outline Korean font on every device without a network fetch.
   'Noto Sans KR':
-    '"Noto Sans KR Variable", "Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif',
-  'Noto Serif KR': '"Noto Serif KR", "Noto Serif CJK KR", "AppleMyungjo", Georgia, serif',
-  Pretendard: 'Pretendard, "Noto Sans KR Variable", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif',
-  Georgia: 'Georgia, "Noto Serif KR", "Noto Serif CJK KR", serif',
-  Arial: 'Arial, "Noto Sans KR Variable", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif',
+    '"Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif',
+  // Latin serif display faces are paired with the bundled Korean family right after them,
+  // so Hangul in a Georgia/Arial layer never falls back to a system bitmap font.
+  'Noto Serif KR':
+    '"Noto Serif KR", "Noto Serif CJK KR", "AppleMyungjo", Georgia, "Pretendard Variable", Pretendard, serif',
+  Pretendard:
+    '"Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif',
+  Georgia: 'Georgia, "Noto Serif KR", "Noto Serif CJK KR", "Pretendard Variable", Pretendard, serif',
+  Arial: 'Arial, "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif',
 };
 
 export function fontStack(key: string): string {

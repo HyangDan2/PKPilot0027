@@ -1,25 +1,23 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef, useState } from 'react';
 import { editorStore } from '../store/store';
 import { useEditor } from '../store/useEditor';
 import { Icon } from './icons';
 
 /**
- * Shared chat composer for the first screen and the studio.
- * Text + optional reference image attachment + send (or stop while busy).
+ * Shared one-line composer for the first screen and the studio.
+ * Text + optional reference image icon button + send (or stop while busy).
  */
 export function Composer({
   prefix,
   placeholder,
   submitLabel,
   compact = false,
-  ratioPicker,
   onSubmit,
 }: {
   prefix: 'home' | 'chat' | 'sheet';
   placeholder: string;
   submitLabel: string;
   compact?: boolean;
-  ratioPicker?: ReactNode;
   onSubmit: (text: string) => void | Promise<void>;
 }) {
   const state = useEditor();
@@ -35,7 +33,7 @@ export function Composer({
     const el = textareaRef.current;
     if (!el) return;
     el.style.height = '0px';
-    el.style.height = `${Math.min(compact ? 120 : 180, Math.max(compact ? 24 : 28, el.scrollHeight))}px`;
+    el.style.height = `${Math.min(compact ? 108 : 160, Math.max(compact ? 24 : 26, el.scrollHeight))}px`;
   };
 
   const submit = async () => {
@@ -76,7 +74,7 @@ export function Composer({
       <textarea
         ref={textareaRef}
         className="composer-input"
-        rows={compact ? 1 : 2}
+        rows={1}
         value={text}
         placeholder={placeholder}
         aria-label={prefix === 'home' ? '만들고 싶은 디자인' : '수정할 내용'}
@@ -105,7 +103,6 @@ export function Composer({
           onClick={() => fileRef.current?.click()}
         >
           <Icon name="image" size={18} />
-          <span className="composer-attach-label">참고 이미지</span>
         </button>
         <input
           ref={fileRef}
@@ -119,7 +116,6 @@ export function Composer({
             if (file) void editorStore.attachReference(file);
           }}
         />
-        {ratioPicker ? <div className="composer-ratio">{ratioPicker}</div> : null}
         <div className="composer-spacer" />
         {busy ? (
           <button
@@ -131,7 +127,7 @@ export function Composer({
             onClick={() => editorStore.cancelGeneration()}
           >
             <Icon name="stop" size={16} />
-            <span>멈추기</span>
+            {!compact ? <span>멈추기</span> : null}
           </button>
         ) : (
           <button
@@ -143,7 +139,7 @@ export function Composer({
             disabled={submitting || (!text.trim() && !attachment)}
             onClick={() => void submit()}
           >
-            <Icon name={compact ? 'arrow-up' : 'sparkles'} size={18} />
+            <Icon name={compact ? 'arrow-up' : 'sparkles'} size={17} />
             {!compact ? <span>{submitLabel}</span> : null}
           </button>
         )}

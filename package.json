@@ -1,7 +1,7 @@
 {
   "name": "hd2lab-ai-design-studio",
   "private": true,
-  "version": "1.1.0-r10.redesign",
+  "version": "1.2.0-r10.rev01",
   "type": "module",
   "description": "HD2Lab AI Design Studio — AI-first browser-local BYOK design app (PKPilot0027 R1.0 redesign)",
   "scripts": {
@@ -15,7 +15,6 @@
     "verify": "npm run typecheck && npm run test && npm run build"
   },
   "dependencies": {
-    "@fontsource-variable/noto-sans-kr": "^5.3.2",
     "fabric": "^7.4.0",
     "idb": "^8.0.4",
     "jspdf": "^4.2.1",

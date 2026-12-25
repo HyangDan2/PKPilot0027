@@ -1,15 +1,26 @@
-# HD2Lab | AI Design Studio — PKPilot0027 (R1.0 AI-first 재설계)
+# HD2Lab | AI Design Studio — PKPilot0027 (R1.0 AI-first · REV01 DESIGN FIRST)
 
 > 디자인 프로그램을 배우지 않고, **AI에게 디자인을 맡기는** 브라우저 로컬 · BYOK 디자인 앱.
 > 첫 화면에 “무엇을 만들까요?” 입력창 하나. 말하면 시안이 나오고, 대화로 고치고, 한 번에 내려받습니다.
 
-- 작업 근거: `HyangDan2/PKPilot0027` 이슈 `#3` — `WO-PKP0027-R10-0002-REV00` (`[R1.0 REVISION] AI-first Design Studio E2E 재설계`)
-- 작업 브랜치: `feat/r10-ai-first-redesign` (Draft PR, `base: main`, `f36f18d`에서 분기)
-- 상태: 설계 → 구현 → 통합 → 빌드 → 자체 E2E 완료. **`main` 병합, Pages 교체, Release/태그, `.github/workflows/` 변경은 하지 않았습니다(별도 PO 승인 필요).**
+- 작업 근거: `HyangDan2/PKPilot0027` 이슈 `#3` — `WO-PKP0027-R10-0002 REV00` (AI-first Design Studio E2E 재설계) → **`REV01` (DESIGN FIRST / UX 최소화 교정 EXECUTE)**
+- 작업 브랜치: `feat/r10-ai-first-redesign` (Draft PR #4, `base: main`, `f36f18d`에서 분기)
+- 상태: REV00 구현 + REV01 디자인·폰트·예시 자산·UX 교정 완료, 자체 검증 PASS. **`main` 병합, Pages 교체, Release/태그, `.github/workflows/` 변경은 하지 않았습니다(별도 PO 승인 필요).**
 
 | 첫 화면 (PC 1440×900) | 결과+대화 (PC) | 첫 화면 (Mobile 390×844) | 결과+하단 입력 (Mobile) |
 | --- | --- | --- | --- |
 | ![Home](docs/screenshots-r10-home-desktop.png) | ![Studio](docs/screenshots-r10-studio-desktop.png) | ![Home mobile](docs/screenshots-r10-home-mobile.png) | ![Studio mobile](docs/screenshots-r10-studio-mobile.png) |
+
+## 0. REV01 교정 요약 (DESIGN FIRST)
+
+| 항목 | REV00 증상 | REV01 교정 |
+| --- | --- | --- |
+| **한글 폰트** | 첫 화면·스튜디오의 큰 한글 제목이 **비트맵/도트 폴백**으로 렌더 | 원인: `--sans` 스택이 번들 글꼴의 실제 등록 이름(`Noto Sans KR Variable`)을 부르지 않아 시스템 폴백(샌드박스에서는 Unifont 비트맵)으로 떨어짐. → **Pretendard Variable**(SIL OFL 1.1, 전체 한글·굵기 45–920, `src/assets/fonts/PretendardVariable.woff2` 1파일)을 로컬 번들하고 `src/styles/fonts.css`의 정확한 패밀리 이름 `"Pretendard Variable"`을 앱 CSS `--sans`·Fabric 캔버스 `FONT_STACKS`·PNG/PDF/SVG 내보내기·`document.fonts.load` 게이트가 모두 참조. Georgia/Arial/Noto Serif 레이어에도 한글 폴백으로 `Pretendard Variable`을 바로 뒤에 둠. U01 E2E가 `document.fonts.check('700 32px "Pretendard Variable"')`와 계산된 `font-family`을 검증 |
+| **시각 디자인** | 보라색 그라데이션·중첩 카드·과한 그림자·장식 뱃지 | 중립 뉴트럴 표면(라이트 `#f6f6f8` / 다크 `#0d0f15`) + 절제된 HD2Lab Iris accent, 넉넉한 여백, 명확한 계층. HD2Lab `.mark`와 Soft Iris / Navy & Lavender 토글 유지. 라이트·다크 모두 실제 캡처 검수 |
+| **타이포그래피 체계** | 48px 과대 제목, 작은 힌트 남발 | 제목 26–40px(가변), 본문 13.5–16px, 컨트롤 12.5–13.5px, 일관된 `letter-spacing: -0.01em`·줄간격. 힌트·기술 문구 최소화 |
+| **예시 시안** | 손으로 그린 듯한 저품질 벡터(가짜 향수병·컵·이어폰) | 실제 사진 수준의 **자체 제작 정적 아트 3장**(퍼퓸 보틀 스튜디오 사진 · 라떼 오버헤드 사진 · 무선 이어폰 다크 스튜디오 사진) + 그 위에 **편집 가능한 text/shape 레이어 8개씩**. 출처·라이선스는 [docs/EXAMPLE_ASSETS.md](docs/EXAMPLE_ASSETS.md) |
+| **홈 UX** | 비율 칩 4개·API 키 안내 문구·예시 뱃지·개발 메타 | “무엇을 만들까요?” 한 줄 입력 + 참고 이미지 아이콘 + `만들기` 버튼, 예시 카드, 조용한 최근 작업만. 비율은 프롬프트에서 자동 추론(`4:5 포스터`·`16:9 배너`·`9:16 스토리`·기본 1:1)하고 채팅/스튜디오에서 변경. 키가 없을 때 `만들기`를 누르면 **단일 설정 안내**(설정 대화상자의 한 줄 콜아웃 + 키 입력칸 포커스)만 표시 |
+| **스튜디오 UX** | 시안 카드에 `레이어 8 · 이미지 1 · 1080×1350` 개발 메타, 토스트가 캔버스·확대/축소·입력창을 가림, 모바일 예시 2번째 카드 잘림 | 초안 카드는 미리보기+이름+`이 시안으로 계속`만. 토스트는 상단 크롬 밴드(모바일은 헤더 아래 여백)에 1줄로 도킹 — 캔버스·확대/축소·입력창 비가림. 모바일 예시는 **화면 폭에 맞춘 세로 목록**(가로 잘림 0), 결과 캔버스 + 하단 스택(응답 스트립·남은 시안·입력)은 일반 흐름 배치, 확대/축소는 입력 위 우하단, 편집·다운로드·대화는 bottom sheet |
 
 ## 1. 무엇을 만들었나
 
@@ -17,16 +28,17 @@
 
 | 영역 | 구현 |
 | --- | --- |
-| **첫 화면** (`HomeScreen`) | “무엇을 만들까요?” 대화 입력 · 참고 이미지 첨부 · 4종 비율 칩(1:1·4:5·16:9·9:16) · 실제 예시 디자인 3종(포스터·SNS 광고·제품 배너 — 누르면 바로 편집 가능한 프로젝트로 열림) · 최근 프로젝트. 빈 도형 캔버스·설정 폼·기술 설명으로 시작하지 않음 |
-| **시안 생성** | 한 번의 요청 → Gemini가 디자인 방향(짧은 한국어)과 **완성 시안 1~3개**를 카드로 제공. 카드를 고르면 스튜디오로 이동 |
-| **대화형 수정** | 현재 문서(레이어 id 포함)를 이해해 **필요한 변경만 diff로 적용** (`update_layer`·`add_layer`·`remove_layer`·`set_background`·`set_artboard`·`regenerate_image`·`use_reference_image`). 건드리지 않은 레이어·직접 편집·id는 그대로 보존. 전부 새로 만들기는 사용자가 명시적으로 요청할 때만(초안 카드 → 고르면 한 번의 Undo로 되돌림) |
-| **직접 편집(선택)** | 필요할 때만 헤더 `편집` 아이콘으로 패널 열기(PC: 우측 패널 / Mobile: bottom sheet). 레이어·속성·브랜드 키트 + 텍스트/도형/이미지 추가, 캔버스 드래그·리사이즈·텍스트 인라인 편집, 정렬·그룹·순서·잠금·복제, Undo/Redo(60단계) |
-| **다운로드/저장** | 헤더 다운로드 아이콘 → **PNG(2배) · PDF · SVG** 각각 한 번에 저장(대화상자 없음). IndexedDB 자동 저장(320ms 디바운스) → 새로고침 후 첫 화면 “최근 작업”에서 재개방, 대화 기록도 함께 복원. `.hd2design.json` 패키지 저장/가져오기 유지 |
-| **AI 연결(설정 메뉴)** | 별도 `설정` 대화상자: Gemini API 키(BYOK) · 탭 세션 보관 옵션 · 텍스트/이미지 모델 · 프로젝트 파일. **Mock 등 개발용 컨트롤은 일반 사용자 UI에서 제거** |
-| **생성·편집 엔진** | Gemini 공식 `generateContent` BYOK: 텍스트 모델(`gemini-3.8-flash`)로 설계 JSON, 이미지 모델(`gemini-3.1-flash-image`)로 **실제 이미지**를 생성해 독립 `image` 레이어로 저장. 사용자 첨부 이미지도 독립 레이어. 빈 이미지 슬롯만 만들던 방향 폐기 |
-| **PC UX** | 대화 패널(좌) + 결과 캔버스(중앙) + 요청 시 편집 패널(우). 상단 단일 행 아이콘, 모든 아이콘 버튼에 `aria-label`/툴팁 |
-| **Mobile UX** | 결과 캔버스 + 하단 입력창 중심. 최근 응답 스트립·남은 시안 카드·대화 기록/편집/다운로드 모두 **bottom sheet**. 390×844·844×390에서 가로 overflow 0 |
-| **HD2Lab 공용 브랜드** | `.mark` 듀얼 스큐 로고 · Soft Iris / Navy & Lavender 토큰 · `hd2-theme` 슬라이드 토글 · 타이틀/타이포그래피 유지 (`docs/BRAND_PROVENANCE.md`) |
+| **첫 화면** (`HomeScreen`) | “무엇을 만들까요?” 한 줄 입력 · 참고 이미지 아이콘 · `만들기` · 예시 디자인 3종(누르면 바로 편집 가능한 프로젝트로 열림) · 최근 프로젝트. 비율 칩·키 안내·설정 폼·기술 문구 없음 |
+| **시안 생성** | 한 번의 요청 → Gemini가 디자인 방향(짧은 한국어)과 **완성 시안 1~3개**를 카드로 제공. 카드를 고르면 스튜디오로 이동. 비율은 프롬프트 문구로 자동 추론 |
+| **대화형 수정** | 현재 문서(레이어 id 포함)를 이해해 **필요한 변경만 diff로 적용** (`update_layer`·`add_layer`·`remove_layer`·`set_background`·`set_artboard`·`regenerate_image`·`use_reference_image`). 건드리지 않은 레이어·직접 편집·id는 그대로 보존. 전부 새로 만들기는 명시 요청 시만(초안 카드 → 고르면 한 번의 Undo) |
+| **직접 편집(선택)** | 필요할 때만 헤더 `편집` 버튼으로 패널 열기(PC: 우측 패널 / Mobile: bottom sheet). 레이어·속성·브랜드 키트 + 텍스트/도형/이미지 추가, 캔버스 드래그·리사이즈·텍스트 인라인 편집, 정렬·그룹·순서·잠금·복제, Undo/Redo(60단계) |
+| **다운로드/저장** | 헤더 `다운로드` 버튼 → **PNG(2배) · PDF · SVG** 형식 선택만. IndexedDB 자동 저장(320ms 디바운스) → 새로고침 후 첫 화면 “최근 작업”에서 재개방(대화 기록 복원). `.hd2design.json` 패키지 저장/가져오기는 설정 대화상자로 이동 |
+| **AI 연결(설정)** | 별도 `설정` 대화상자: Gemini API 키(BYOK) · 탭 세션 보관 · 모델 · 프로젝트 파일. 키가 비어 있으면 상단에 “AI로 만들려면 Gemini API 키를 한 번만 넣어 주세요” 한 줄 콜아웃. **Mock 등 개발용 컨트롤 없음** |
+| **생성·편집 엔진** | Gemini 공식 `generateContent` BYOK: 텍스트 모델(`gemini-3.8-flash`)로 설계 JSON, 이미지 모델(`gemini-3.1-flash-image`)로 **실제 이미지**를 생성해 독립 `image` 레이어로 저장. 참고 이미지도 독립 레이어 |
+| **타이포그래피** | 번들 **Pretendard Variable** 1종(전체 한글, OFL 1.1). DOM·Fabric 캔버스·PNG/PDF/SVG 모두 같은 패밀리 이름을 사용하고, 렌더 전 `document.fonts` 로딩을 보장 |
+| **PC UX** | 대화 패널(좌) + 결과 캔버스(중앙, 중립 스테이지) + 요청 시 편집 패널(우). 상단 단일 행 헤더(`편집`·`다운로드`는 아이콘+라벨) |
+| **Mobile UX** | 결과 캔버스 + 하단 스택(응답 스트립·남은 시안·입력). 편집·다운로드·대화 기록은 bottom sheet. 예시는 화면 폭에 맞춘 세로 목록. 390×844·844×390 가로 overflow 0 |
+| **HD2Lab 공용 브랜드** | `.mark` 듀얼 스큐 로고 · Soft Iris / Navy & Lavender 토큰 · `hd2-theme` 슬라이드 토글 유지 (`docs/BRAND_PROVENANCE.md`) |
 
 ### 기존 엔진에서 재사용한 것
 - `src/domain/schema.ts` 문서 계약(schemaVersion 1, strict zod), `documentOps`, `package`, `assetIntegrity`, `svgExport`
@@ -35,8 +47,9 @@
 
 ### 새로 설계한 것
 - `src/ai/gemini.ts` — 공식 Gemini text/image 계약(요청 빌더·응답 파서·오류 매핑·키 마스킹)
-- `src/ai/planSchema.ts` · `src/ai/plan.ts` · `src/ai/prompt.ts` · `src/ai/engine.ts` — 생성 플랜/편집 diff 스키마, 유연한 레이어 구성 프롬프트(고정 4~9 레이어 규칙 제거), 이미지 생성 오케스트레이션
-- `src/examples/` — 손으로 만든 실제 예시 디자인 3종(문서 + 번들 아트 JPEG, `tools/examples-art.mjs`로 재생성)
+- `src/ai/planSchema.ts` · `src/ai/plan.ts` · `src/ai/prompt.ts` · `src/ai/engine.ts` — 생성 플랜/편집 diff 스키마, 유연한 레이어 구성 프롬프트, 이미지 생성 오케스트레이션
+- `src/styles/fonts.css` + `src/assets/fonts/PretendardVariable.woff2` — 로컬 번들 한글 가변 글꼴(OFL 1.1)
+- `src/examples/` — 자체 제작 사진 아트 + 편집 가능한 레이어 8개씩의 예시 3종
 - `HomeScreen` · `Studio` · `Composer` · `ChatThread` · `EditDrawer` · `ExportMenu` · `SettingsDialog` · `useIsMobile`
 - `store.ts` AI-first 상태(첫 화면/스튜디오, 대화·초안 카드·채팅 영속화 `kv:chat:<projectId>`, 편집 패널/모바일 시트, 단일 클릭 export)
 
@@ -55,17 +68,17 @@ npm run test:e2e   # Playwright E2E (데스크톱 16 + 모바일 2 = 18개)
 npm run verify     # typecheck + unit + build
 ```
 
-- E2E는 `npm run build` 후 실행합니다. 스크린샷·다운로드 증거는 `PK27_OUT`(없으면 샌드박스 `/workspace/work/pk27-r10-0002-evidence`, CI는 `.qa-evidence`)에 저장됩니다. 샌드박스에서는 `PLAYWRIGHT_BROWSERS_PATH=/workspace/.pw-browsers`, `LD_LIBRARY_PATH=/workspace/.libs`가 필요했습니다.
-- 예시 아트 재생성: `node tools/examples-art.mjs` (수작업 SVG → 번들 Chromium 래스터화. 생성형 AI 미사용)
+- E2E는 `npm run build` 후 실행합니다. 스크린샷·다운로드 증거는 `PK27_OUT`(없으면 샌드박스 `/workspace/work/pk27-r10-0002-rev01-evidence`, CI는 `.qa-evidence`)에 저장됩니다.
 - OG 카드 재생성: `node tools/make-og.mjs` → `public/og-image.png`
+- 예시 사진 아트는 자체 제작 정적 샘플입니다([docs/EXAMPLE_ASSETS.md](docs/EXAMPLE_ASSETS.md)). 구 REV00의 손그림 SVG 생성기(`tools/examples-art.mjs`)와 `@fontsource-variable/noto-sans-kr` 번들은 제거했습니다.
 
 ## 3. 사용 흐름
 
-1. **첫 화면**: “무엇을 만들까요?”에 원하는 디자인을 한 줄로 적고(예: “겨울 향수 신제품 포스터를 우아하게”), 필요하면 참고 이미지를 붙이고 비율을 고른 뒤 `만들기`.
-2. **시안 선택**: AI가 방향 설명과 완성된 시안 카드(미리보기·레이어/이미지 수)를 보여 줍니다. 카드를 누르면 스튜디오로 이동.
-3. **대화로 수정**: “제목을 ‘겨울 한정판’으로 바꿔줘”, “배경을 밝게”, “선택한 글자 색을 바꿔줘”, “4:5 비율로 바꿔줘”, “사진 분위기를 바꿔줘”, “처음부터 완전히 새로 만들어줘”. 필요한 부분만 바뀌고 직접 편집한 레이어는 유지됩니다.
-4. **직접 편집(선택)**: 헤더 `편집` 아이콘 → 레이어/속성/브랜드 패널(모바일은 bottom sheet). 캔버스에서 드래그·크기·회전, 텍스트 더블클릭 편집. `Ctrl/Cmd+Z` Undo, `Ctrl/Cmd+Shift+Z` Redo.
-5. **저장·내려받기**: 자동 저장(상단 `저장됨`). 다운로드 아이콘 → PNG(2배)·PDF·SVG 한 번에 저장. 첫 화면 `홈` 아이콘으로 돌아가면 “최근 작업”에 프로젝트가 남습니다.
+1. **첫 화면**: “무엇을 만들까요?”에 원하는 디자인을 한 줄로 적고(예: “겨울 향수 신제품 포스터를 우아하게”), 필요하면 참고 이미지를 붙이고 `만들기`. 비율은 문구에 따라 자동(4:5 포스터 · 1:1 광고 · 16:9 배너 · 9:16 스토리, 기본 1:1).
+2. **시안 선택**: AI가 방향 설명과 완성된 시안 카드(미리보기·이름)를 보여 줍니다. 카드를 누르면 스튜디오로 이동. 키가 없다면 `만들기`를 누른 순간 설정 대화상자와 한 줄 키 안내가 열립니다.
+3. **대화로 수정**: “어떻게 바꿀까요?” 입력에 “제목을 ‘겨울 한정판’으로 바꿔줘”, “배경을 밝게”, “선택한 글자 색을 바꿔줘”, “4:5 비율로 바꿔줘”, “사진 분위기를 바꿔줘”, “처음부터 완전히 새로 만들어줘”. 필요한 부분만 바뀌고 직접 편집한 레이어는 유지됩니다.
+4. **직접 편집(선택)**: 헤더 `편집` → 레이어/속성/브랜드 패널(모바일은 bottom sheet). 캔버스에서 드래그·크기·회전, 텍스트 더블클릭 편집. `Ctrl/Cmd+Z` Undo, `Ctrl/Cmd+Shift+Z` Redo.
+5. **저장·내려받기**: 자동 저장(상단 `저장됨`). `다운로드` → PNG(2배)·PDF·SVG. `홈`으로 돌아가면 “최근 작업”에 프로젝트가 남습니다.
 6. **예시로 시작**: 첫 화면 예시 3종 중 하나를 누르면 편집 가능한 복사본이 열립니다(키 없이도 편집·저장·다운로드 가능).
 
 ## 4. Gemini BYOK 계약 (공식 `generateContent`)
@@ -103,7 +116,7 @@ npm run verify     # typecheck + unit + build
 
 - **코드 실행 없음**: 모델 응답·패키지·저장 문서 어디에도 HTML/JS/CSS를 삽입·평가하지 않습니다.
 - **키 격리**: 키는 앱 메모리 또는 사용자가 켠 경우에만 `sessionStorage['hd2-design-ai-session']`. IndexedDB·localStorage·프로젝트 패키지·PNG/SVG/PDF·로그·DOM 텍스트에 넣지 않으며 오류 메시지에서 `***` 마스킹.
-- **명시적 요청만 외부 통신**: 첫 로드·예시 열기·수동 편집·저장·내보내기·패키지는 외부 요청 0. AI 요청은 `generativelanguage.googleapis.com`으로만(Playwright E2E로 강제 검증).
+- **명시적 요청만 외부 통신**: 첫 로드·예시 열기·수동 편집·저장·내보내기·패키지는 외부 요청 0(폰트·예시 이미지 모두 로컬 번들, CDN 없음). AI 요청은 `generativelanguage.googleapis.com`으로만(Playwright E2E로 강제 검증).
 - **SVG 안전**: 모든 동적 값 XML serializer 이스케이프, 허용 raster data URL만 `href` 출력, `clipPath` id 정규화 — 기존 계약 유지.
 - **이미지 입력**: PNG/JPEG/WebP/GIF만, 12MB 이하, 최대 3200px로 축소 후 저장. 참고 이미지는 요청 시 1024px로 줄여 전송.
 
@@ -114,17 +127,18 @@ npm run verify     # typecheck + unit + build
 | 실모델 Live UAT (실제 Gemini API 키로 텍스트+이미지 생성) | **NOT RUN** | 이 환경에 BYOK 키 없음. 요청/응답 계약·엔진·UI 전체 경로는 Playwright 라우트 모의 전송(E2E 18개)·단위 테스트(71개)로 검증. **모의 테스트를 Live PASS로 표기하지 않음** |
 | 물리 iOS/Android 기기 실기(터치·한글 입력기) | **NOT RUN** | Playwright Chromium iPhone 13 지표(390×844·844×390) + touch 탭으로 검증 |
 | `main` 병합·Pages 교체·Release/태그 | **NOT RUN** | 별도 PO 승인 경계 |
-| SVG 뷰어별 글꼴 대체 | 한계 | `<text>`는 시스템 글꼴 스택 참조 — 뷰어에 따라 줄바꿈·자형 달라질 수 있음 |
+| 예시 사진 아트 | 자체 제작 정적 샘플 | 실제 Gemini Live 출력이 아님. 출처·처리 기록은 [docs/EXAMPLE_ASSETS.md](docs/EXAMPLE_ASSETS.md) |
+| SVG 뷰어별 글꼴 대체 | 한계 | `<text>`는 `font-family` 스택(`"Pretendard Variable", …`) 참조 — 뷰어에 따라 줄바꿈·자형 달라질 수 있음 |
 | PDF 벡터 | 한계 | PDF는 고해상도 래스터 포함(한글 글꼴 임베드 회피). 벡터는 SVG |
 | 생성 이미지 픽셀 내부 편집 | 한계 | 이미지 레이어는 이동/크기/자르기/교체/삭제 가능, 픽셀 내부 편집은 불가(위 §4) |
-| 3번째 이상 폰트(Noto Serif KR·Pretendard) 번들 | 한계 | 번들 글꼴은 `Noto Sans KR Variable`(OFL) 1종, 나머지는 시스템 폴백 |
+| 글꼴 번들 | 1종 | `Pretendard Variable`(OFL 1.1) 전체 한글 번들. `Noto Serif KR`·`Georgia` 등 라틴/세리프 레이어의 한글은 같은 번들 글꼴로 폴백 |
 
 ## 9. 검증·증거
 
 - 단위 테스트: `tests/unit/*.test.ts` — **71개** (Gemini 계약·플랜/편집 diff·보존/스키마/자산 무결성/SVG/출력 상한/패키지/IndexedDB)
 - E2E: `tests/e2e/u01`~`u08` (Playwright, desktop 1440×900 16개 + mobile 390×844 2개) — **18개**
-  - U01 첫 화면 · 설정 · 예시/최근, U02 대표 시나리오 3종(포스터·SNS 광고·제품 배너), U03 대화 수정→직접 편집→대화 수정→이미지 재생성→Undo/전체 재생성/참고 이미지, U04 직접 편집 패널, U05 저장·재개방·PNG/PDF/SVG·패키지, U06 모바일, U07 보안·키 격리·오류 보존, U08 예시·SVG 이스케이프·출력 상한
-- 상세 결과·증거 파일 경로는 [docs/QA_EVIDENCE.md](docs/QA_EVIDENCE.md). 원본 로그·스크린샷·대표 산출물은 작업 워크스페이스 `/workspace/work/pk27-r10-0002-evidence/`.
+  - U01 첫 화면(폰트 로딩·비율 칩/키 안내 없음 포함) · 설정 · 예시/최근, U02 대표 시나리오 3종(포스터·SNS 광고·제품 배너), U03 대화 수정→직접 편집→대화 수정→이미지 재생성→Undo/전체 재생성/참고 이미지, U04 직접 편집 패널, U05 저장·재개방·PNG/PDF/SVG·패키지, U06 모바일(예시 가로 잘림 0 포함), U07 보안·키 격리·오류 보존, U08 예시·SVG 이스케이프·출력 상한
+- 상세 결과·증거 파일 경로는 [docs/QA_EVIDENCE.md](docs/QA_EVIDENCE.md). 원본 로그·스크린샷·대표 산출물은 작업 워크스페이스 `/workspace/work/pk27-r10-0002-rev01-evidence/`.
 
 ## 10. Rollback · Pages UAT 인계
 
@@ -135,5 +149,6 @@ npm run verify     # typecheck + unit + build
 
 ## 11. 라이선스·고지
 
-- 서드파티 라이브러리·폰트 고지는 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), 폰트 라이선스 전문은 `docs/licenses/OFL-1.1-NotoSansKR.txt`.
+- 서드파티 라이브러리·폰트 고지는 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), Pretendard 라이선스 전문은 `docs/licenses/OFL-1.1-Pretendard.txt`.
+- 예시 사진 아트의 출처·라이선스: [docs/EXAMPLE_ASSETS.md](docs/EXAMPLE_ASSETS.md).
 - HD2Lab 공용 테마 자산 출처는 [docs/BRAND_PROVENANCE.md](docs/BRAND_PROVENANCE.md).

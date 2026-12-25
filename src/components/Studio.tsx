@@ -41,18 +41,9 @@ export function Studio() {
       <div className="studio-body">
         {!isMobile ? (
           <aside className="chat-panel" data-testid="chat-panel" aria-label="대화">
-            <div className="chat-panel-head">
-              <strong>대화</strong>
-              <span className="chat-panel-sub">고치고 싶은 내용을 말로 적어 보세요</span>
-            </div>
             <ChatThread messages={messages} variant="studio" />
             <div className="chat-composer-wrap">
-              <Composer
-                prefix="chat"
-                placeholder="예: 제목을 더 크게, 배경을 밝게, 4:5 비율로 바꿔줘"
-                submitLabel="보내기"
-                onSubmit={submitChat}
-              />
+              <Composer prefix="chat" placeholder="어떻게 바꿀까요?" submitLabel="보내기" onSubmit={submitChat} />
             </div>
           </aside>
         ) : null}
@@ -86,7 +77,7 @@ export function Studio() {
                 <Composer
                   prefix="chat"
                   compact
-                  placeholder="수정할 내용을 적어 주세요"
+                  placeholder="어떻게 바꿀까요?"
                   submitLabel="보내기"
                   onSubmit={submitChat}
                 />
@@ -117,12 +108,7 @@ export function Studio() {
             </div>
             <ChatThread messages={messages} variant="studio" />
             <div className="chat-composer-wrap">
-              <Composer
-                prefix="sheet"
-                placeholder="수정할 내용을 적어 주세요"
-                submitLabel="보내기"
-                onSubmit={submitChat}
-              />
+              <Composer prefix="sheet" placeholder="어떻게 바꿀까요?" submitLabel="보내기" onSubmit={submitChat} />
             </div>
           </div>
         </>

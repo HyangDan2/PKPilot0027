@@ -43,6 +43,24 @@ export function ratioById(id: string): (typeof RATIOS)[number] {
   return RATIOS.find((r) => r.id === id) ?? RATIOS[0];
 }
 
+/**
+ * REV01: the first screen no longer shows ratio chips — the artboard size is
+ * inferred from what the user writes (explicit 4:5 / 16:9 / 9:16 wins, then
+ * everyday words like 포스터·배너·스토리) and defaults to 1:1. It can still be
+ * changed later in chat or in Studio (크기 변경).
+ */
+export function inferRatioIdFromPrompt(text: string): RatioId {
+  const t = text.toLowerCase();
+  if (/4\s*[:：]\s*5|4x5/.test(t)) return 'portrait';
+  if (/16\s*[:：]\s*9|16x9/.test(t)) return 'wide';
+  if (/9\s*[:：]\s*16|9x16/.test(t)) return 'story';
+  if (/1\s*[:：]\s*1|1x1/.test(t)) return 'square';
+  if (/스토리|릴스|쇼츠|세로\.?영상/.test(t)) return 'story';
+  if (/배너|썸네일|와이드|가로|현수막|유튜브/.test(t)) return 'wide';
+  if (/포스터|전단|표지|리플릿|브로슈어|세로/.test(t)) return 'portrait';
+  return DEFAULT_RATIO_ID;
+}
+
 export function artboardForRatio(ratio: string): { width: number; height: number } | null {
   const match = RATIOS.find((r) => r.ratio === ratio);
   return match ? { width: match.width, height: match.height } : null;

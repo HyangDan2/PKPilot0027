@@ -64,9 +64,8 @@ for (const sc of SCENARIOS) {
     await openHome(page);
     await setApiKey(page, FAKE_KEY);
 
-    // ratio + optional reference attachment + prompt
-    await page.getByTestId(`ratio-${sc.ratio}`).click();
-    await expect(page.getByTestId(`ratio-${sc.ratio}`)).toHaveAttribute('aria-pressed', 'true');
+    // REV01: no ratio chips — the prompt wording picks the artboard (4:5 포스터 / 1:1 광고 / 16:9 배너)
+    await expect(page.locator('.ratio-chip')).toHaveCount(0);
     if (sc.withReference) {
       await page.getByTestId('home-attach-input').setInputFiles(path.join(FIXTURE_DIR, 'photo-240x120.png'));
       await expect(page.getByTestId('home-attachment')).toContainText('photo-240x120.png');

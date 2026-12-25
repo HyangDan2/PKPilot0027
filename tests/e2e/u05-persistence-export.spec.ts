@@ -4,6 +4,7 @@ import path from 'node:path';
 import { installGeminiMock } from './geminiMock';
 import {
   downloadTo,
+  importPackageViaSettings,
   layerNames,
   openExample,
   openHome,
@@ -30,7 +31,6 @@ test.describe('U05 — auto-save, reopen, chat persistence and one-click PNG/PDF
     await installGeminiMock(page);
     await openHome(page);
     await setApiKey(page, FAKE_KEY);
-    await page.getByTestId('ratio-portrait').click();
     await page.getByTestId('home-input').fill('겨울 향수 신제품 포스터를 우아하게 만들어줘');
     await page.getByTestId('home-send').click();
     const cards = page.getByTestId('draft-card');
@@ -152,10 +152,10 @@ test.describe('U05 — auto-save, reopen, chat persistence and one-click PNG/PDF
     expect(parsed.assets[0].dataUrl).toMatch(/^data:image\/jpeg;base64,/);
     expect(JSON.stringify(parsed)).not.toContain(FAKE_KEY);
 
-    // import the package on home → opens as a new project, original untouched
+    // import the package from Settings → opens as a new project, original untouched
     await page.getByTestId('home-button').click();
     await expect(page.getByTestId('home-screen')).toBeVisible();
-    await page.getByTestId('home-package-input').setInputFiles(pkg.path);
+    await importPackageViaSettings(page, pkg.path);
     await expect(page.getByTestId('studio')).toBeVisible({ timeout: 20000 });
     await expect(page.locator('[data-testid="canvas-host"] .canvas-container')).toBeVisible({ timeout: 25000 });
     await expect(page.locator('[data-testid="canvas-host"]')).toHaveAttribute('data-artboard-width', '1600');
@@ -173,8 +173,9 @@ test.describe('U05 — auto-save, reopen, chat persistence and one-click PNG/PDF
     fs.writeFileSync(badPath, JSON.stringify(bad));
     await page.getByTestId('home-button').click();
     await expect(page.getByTestId('home-screen')).toBeVisible();
-    await page.getByTestId('home-package-input').setInputFiles(badPath);
+    await importPackageViaSettings(page, badPath);
     await expect(page.getByTestId('toast')).toContainText('가져오지 못했어요');
+    await page.getByTestId('settings-dialog').getByTestId('settings-close').click();
     await expect(page.getByTestId('home-screen')).toBeVisible();
     projects = await readIdbProjects(page);
     expect(projects).toHaveLength(2);

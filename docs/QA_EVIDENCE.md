@@ -1,11 +1,157 @@
-# QA 증거 기록 — WO-PKP0027-R10-0002-REV00 (R1.0 AI-first 재설계)
+# QA 증거 기록 — PKPilot0027 R10-0002 REV01 (DESIGN FIRST / UX 최소화 교정)
+
+> 이 문서의 앞부분이 **REV01 최종 기록**입니다. REV00(2026-12-26) 기록은 문서 뒤쪽에 이력으로 보존되어 있으며, REV00의 증거 경로(`pk27-r10-0002-evidence/`)와 구 스크린샷은 REV01로 대체되었습니다.
+
+## REV01 — 메타
+
+- 작업 근거: `HyangDan2/PKPilot0027#3` 코멘트 `WO-PKP0027-R10-0002 REV01 — DESIGN FIRST / UX 최소화 교정 EXECUTE` (`issuecomment-8071271496`)
+- 브랜치: `feat/r10-ai-first-redesign` · Draft PR #4 (`base: main`, 기준 `f36f18deb323f616dfc5c3770efd81cd48ebdcf8`) — **DO NOT MERGE**
+- 실행일: 2026-12-26 (KST) · 앱 버전 `1.2.0-r10.rev01`
+- 환경: Node.js v22.16.0 · npm 10.9.2 · Vite 8.4.5 · TypeScript 5.9.3 · Vitest 5.1.2 · Playwright 1.65.1(헤드리스 Chromium 1259) · Linux 샌드박스
+  - 샌드박스 전용: `PLAYWRIGHT_BROWSERS_PATH=/workspace/.pw-browsers`, `LD_LIBRARY_PATH=/workspace/.browserlibs/usr/lib/x86_64-linux-gnu:/workspace/.pwlibs/root/usr/lib/x86_64-linux-gnu`, `PW_CHROMIUM=/workspace/.pw-browsers/chromium-1259/chrome-linux64/chrome`
+- 실행 로그: `/workspace/work/pk27-r10-0002-rev01-evidence/logs/{typecheck,unit,build,e2e,visual}.log`
+- 스크린샷: `/workspace/work/pk27-r10-0002-rev01-evidence/screenshots/` (40장) · 대표 산출물: `.../exports/`
+- 증거 등급: **PASS(실브라우저)** = 로컬 빌드 실제 실행 / **PASS(모의 전송)** = Gemini 엔드포인트로 가는 요청을 Playwright 라우트로 계약 형태 응답(엔진·파서·렌더러·UI 전체 경로 실제 실행) / **NOT RUN** = 미실행(정직 표기)
+
+## REV01 — 명령 결과
+
+| 항목 | 명령 | 결과 |
+| --- | --- | --- |
+| TypeScript | `npm run typecheck` (`tsc --noEmit`) | **PASS** (오류 0) |
+| 단위 테스트 | `npm run test` (`vitest run`) | **PASS — 8 files / 71 tests passed** |
+| 프로덕션 빌드 | `npm run build` | **PASS** (`dist/assets/PretendardVariable-*.woff2` 2,057.68 kB 1개 + JS/CSS) |
+| E2E | `npx playwright test` (`webServer: vite preview` 4179) | **PASS — 18 passed / 0 failed / 0 skipped** (desktop 16 + mobile 2) |
+| **실모델 Live UAT** | 실제 Gemini BYOK 키 | **NOT RUN** — 환경에 키 없음. 모의 전송을 Live PASS로 표기하지 않음 |
+| **물리 기기(iOS/Android) 실기** | 터치·한글 키보드 | **NOT RUN** — Chromium iPhone 13 지표 에뮬레이션만 |
+| **main 병합·Pages·Release** | — | **NOT RUN** — 별도 PO 승인 경계 |
+
+### REV01 E2E 18개 (모두 PASS)
+
+- U01 `u01-home.spec.ts` (3): 첫 화면(비율 칩 0·키 안내 0·**번들 Pretendard Variable 적용/로딩 검증**), 설정 대화상자(키 콜아웃·키 격리), 예시→스튜디오→최근 작업.
+- U02 `u02-generate.spec.ts` (3): 포스터 4:5 · SNS 광고 1:1 · 제품 배너 16:9 — **비율 칩 없이 프롬프트 문구로 아트보드 추론**, 모의 전송 → 초안 카드(개발 메타 없음) → 스튜디오 → PNG 2배 산출.
+- U03 `u03-conversational-edit.spec.ts` (2): 최소 diff 보존·직접 편집 보존·이미지 재생성·Undo/Redo, 전체 재생성 초안·참고 이미지 교체.
+- U04 `u04-manual-edit.spec.ts` (1): on-demand 편집 패널·드래그·정렬·그룹·잠금·복제·브랜드·크기 변경 복제본.
+- U05 `u05-persistence-export.spec.ts` (2): 자동 저장·새로고침 재개방·대화 복원·PNG/PDF/SVG 실파일·**설정으로 이동한 패키지 가져오기** 왕복·잘못된 패키지 거부.
+- U06 `u06-mobile.spec.ts` (2): 390×844 첫 화면(**예시 세로 목록 — 가로 스크롤·잘림 0**), 생성→스튜디오(하단 스택·확대/축소 비겹침)→채팅 시트→대화 수정→편집 시트→다운로드 시트→PNG 2160×2700→재개방. 844×390 가로 overflow 0.
+- U07 `u07-security.spec.ts` (3): 외부 요청 0·키 격리·헤더 전송·키 마스킹·오류 시 문서 보존·악성 응답 거부.
+- U08 `u08-examples-boundaries.spec.ts` (2): 예시 3종 완전 편집 가능(레이어 8개·사진 자산), SVG 이스케이프·출력 상한 사전 차단.
+
+## REV01 — 한글 폰트 결함: 원인 분석과 수정
+
+### 증상
+REV00 캡처(`u01-home-1440x900.png`, `u05-export-menu-1440x900.png`, `u06-home-mobile-390x844.png`)의 큰 한글 제목(예: “무엇을 만들까요?”, “겨울 한정판”)이 **비트맵/도트 폰트**로 렌더됨.
+
+### 원인 (실측 진단, 수정 전 빌드 대상)
+1. `src/main.tsx`가 `@fontsource-variable/noto-sans-kr/index.css`를 import하고, 그 패키지는 `@font-face { font-family: 'Noto Sans KR Variable' }`로 글꼴을 등록한다. 파일 124개 유니코드 서브셋 woff2가 `dist/`에 포함되어 있었다.
+2. 그러나 `src/styles/tokens.css`의 `--sans`는 `system-ui, -apple-system, …, "Pretendard", "Noto Sans KR", …`로 **`Noto Sans KR Variable`을 부르지 않았다.** `"Noto Sans KR"`이라는 패밀리는 등록된 적이 없어 브라우저가 시스템 폰트로 폴백했다.
+3. 샌드박스 Chromium의 `fc-match sans-serif` → `Liberation Sans`(한글 글리프 없음) → 한글은 `Unifont`(비트맵)로 폴백 → 도트 형태 렌더.
+4. 수정 전 프로브 실측: `getComputedStyle(.home-title).fontFamily = system-ui, -apple-system, …, "Noto Sans KR", …`(번들 패밀리 없음), `document.fonts.check('800 32px "Noto Sans KR"', '무엇을 만들까요?') === false`, `document.fonts.load('800 32px "Noto Sans KR"', …)` → 매칭 0건. 반면 `'Noto Sans KR Variable'`는 로드됨(Fabric 캔버스의 `fontStack()`만 이 이름을 사용 → PNG 내보내기 글자는 정상, DOM은 도트).
+5. 추가: REV00의 `FONT_STACKS`는 `Georgia`/`Arial`/`Noto Serif KR` 레이어의 한글 폴백을 시스템에 의존해서, 한글 글리프가 없는 라틴 글꼴 레이어(예: 대화 수정으로 `Georgia` 제목에 ‘겨울 한정판’ 입력)는 다시 비트맵으로 떨어졌다.
+
+### 수정
+- **Pretendard Variable 로컬 번들**: 공식 배포본 `web/variable/woff2/PretendardVariable.woff2`(2,057,688 B, 전체 한글 음절 + 라틴, 굵기 45–920 가변)을 `src/assets/fonts/PretendardVariable.woff2`로 변형 없이 복사. 라이선스 전문 `docs/licenses/OFL-1.1-Pretendard.txt`(SIL OFL 1.1). CDN 없음, Vite가 해시 자산으로 번들.
+- `src/styles/fonts.css`: `@font-face { font-family: "Pretendard Variable"; font-weight: 45 920; font-display: swap; src: url(...woff2) format("woff2-variations"), url(...woff2) format("woff2"); }`
+- `src/styles/tokens.css`: `--sans: "Pretendard Variable", Pretendard, "Noto Sans KR Variable", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, -apple-system, sans-serif;` (첫 이름이 @font-face 이름과 정확히 일치)
+- `src/domain/schema.ts` `FONT_STACKS`: `Noto Sans KR` 키 → `"Pretendard Variable"` 선두. `Georgia`/`Arial`/`Noto Serif KR` 스택에도 한글 폴백으로 `"Pretendard Variable"`을 바로 뒤에 배치 → 라틴·세리프 레이어의 한글도 번들 글꼴로 렌더.
+- `src/editor/fabricSync.ts` `ensureCanvasFonts()`: 실제 텍스트 레이어의 문자·굵기·스택으로 `document.fonts.load()` 호출 + `document.fonts.ready` 대기 후 Fabric 측정·래스터화(캔버스·PNG/PDF·썸네일·SVG 측정 모두 같은 경로).
+- `@fontsource-variable/noto-sans-kr` 제거(package.json/lock, import, 번들 124개 woff2 제거, `OFL-1.1-NotoSansKR.txt`·고지 정리). `dist/` 글꼴 파일 124개 → 1개(2.0 MB).
+- 회귀 가드: U01 E2E가 `getComputedStyle(.home-title).fontFamily`가 `"Pretendard Variable"`로 시작하고 `document.fonts.check('700 32px "Pretendard Variable"', '무엇을 만들까요?') === true`, `document.fonts`에 로드된 Pretendard Variable face가 1개 이상임을 검증. SVG 단위 테스트도 `font-family="&quot;Pretendard Variable&quot;, Pretendard…"` 확인으로 갱신.
+
+### 수정 후 실측 검증
+- 프로브: `.home-title` computed `font-family` = `"Pretendard Variable", Pretendard, …`, `font-size` 40px, `document.fonts.check` = **true**, 로드된 face = `Pretendard Variable 45 920 loaded`(1개), 네트워크 실패 0·콘솔 오류 0.
+- **DOM 확대 캡처** `screenshots/rev01-typography-dom-crop.png`(DPR 3, 제목+입력창): “무엇을 만들까요?”, “만들고 싶은 디자인을 한 줄로 적어 주세요…” 매끄러운 벡터 곡선, 도트 없음.
+- **캔버스 확대 캡처** `screenshots/rev01-typography-canvas-crop.png`(DPR 3, 예시 포스터 한글 부제·CTA·가격): 매끄러움 확인.
+- **내보내기 확대 캡처** `screenshots/rev01-typography-export-crop.png`(2배 PNG 2160×2700에서 1000×810 크롭): “겨울의 첫 빛을 담은 / 오 드 퍼퓸 / 지금 만나보기 / 50ml · ₩128,000” 벡터 선명.
+- 대화 수정으로 만든 한글 제목(Georgia 레이어, `u03-manual-edit-1440x900.png`·`u05-export-menu-1440x900.png`): “겨울 한정판”이 Pretendard로 매끄럽게 1줄 렌더(수정 전에는 도트 2줄).
+
+## REV01 — 디자인·UX 교정 내역
+
+| 영역 | 제거/이동 | 새 구조 |
+| --- | --- | --- |
+| 첫 화면 | 비율 칩 4개, 상시 API 키 안내 문구, 예시 카테고리 뱃지(pill), 홈 헤더 패키지 가져오기 아이콘, 보라 그라데이션 배경 | “무엇을 만들까요?”(26–40px/700) · 한 줄 컴포저(참고 이미지 아이콘 + `만들기`) · 예시 3종 · 조용한 최근 작업. 라이트 `#f6f6f8` / 다크 `#0d0f15` + `--stage` 중립 스테이지 |
+| 비율 | — | `inferRatioIdFromPrompt()`: `4:5·16:9·9:16·1:1` 명시 → 스토리/릴스, 배너/썸네일/가로, 포스터/표면/세로 → 기본 1:1. 채팅(`set_artboard`)·스튜디오 크기 변경 가능 |
+| 키 없음 | 홈 상시 안내 | `만들기` 클릭 시에만 설정 대화상자 + 상단 콜아웃 “AI로 만들려면 Gemini API 키를 한 번만 넣어 주세요” + 키 입력칸 autofocus, 홈 대화에 오류+`설정 열기` 링크 |
+| 스튜디오 헤더 | 아이콘만 나열 | 홈 · (브랜드) · 프로젝트 이름(내용 폭 자동) + `저장됨` · Undo/Redo · `편집` · 검은 `다운로드` 강조 버튼 · 테마 토글 · 설정. 모바일은 라벨 숨긴 34px 아이콘 |
+| 대화/초안 | `레이어 8 · 이미지 1 · 1080×1350`, 큰 보라 말풍선 | 사용자 말풍선=잉크, 어시스턴트=배경 없음+작은 ✦. 초안 카드=미리보기·이름·`이 시안으로 계속`만 |
+| 토스트 | 하단 중앙(캔버스·확대/축소·입력 가림) | 상단 크롬 밴드(데스크톱 top 9px, 모바일 헤더 아래 6px) 1줄 알약형. 모바일 캔버스·확대/축소(우하단)·입력(하단 스택)과 비겹침 (`u06-studio-mobile-390x844.png`) |
+| 다운로드 | 3항목+설명+노트 | `다운로드` 버튼 → PNG·PDF·SVG 형식 3개 + 마지막 저장(있을 때). 모바일은 bottom sheet |
+| 패키지·모델·브랜드 | 홈/기본 화면 | 설정 대화상자로 이동. 브랜드 키트는 편집 패널 `브랜드` 탭 유지 |
+| 모바일 예시 | 가로 캐러셀(2번째 카드 잘림) | 화면 폭에 맞춘 세로 카드 목록(썸네일 116px + 카테고리·비율·제목), 가로 scroll 0 |
+| 모바일 스튜디오 | 하단 오버레이(그라데이션)·상단 확대/축소(토스트와 충돌)·남은 공백 | 캔버스(flex) + 하단 스택(응답 스트립·남은 시안·입력) 일반 흐름, 확대/축소는 스테이지 우하단, 편집/다운로드/대화는 bottom sheet |
+| 편집 패널 | — | on-demand 유지. 중립 표면, 탭·추가 도구·속성 폼은 기존 엔진 그대로 |
+
+## REV01 — 예시 자산 출처·라이선스
+
+- `src/examples/assets/aurora-art.jpg` 1080×1350 · 101,731 B — AURORA 퍼퓸 포스터(4:5), 미드나잇 퍼플 스튜디오의 앰버 유리 퍼퓸 보틀 + 골드 캡.
+- `src/examples/assets/brew-art.jpg` 1080×1080 · 196,759 B — MORNING BREW 카페 광고(1:1), 크림 트래버틴 위 라떼 아트 오버헤드.
+- `src/examples/assets/buds-art.jpg` 1600×900 · 64,548 B — NOVA BUDS 제품 배너(16:9), 딥 네이비 스튜디오의 매트 차콜 무선 이어폰 + 케이스.
+- 생성: 2026-12-26 로컬 `images` 명령(HD2Lab 자체 제작, `work/pk27-r10-0002-rev01-evidence/raw-art/` 원본 → 비율 크롭·리사이즈·JPEG q85–86). 글자·로고·워터마크·제3자 브랜드·인물 없음.
+- **정직 표기**: 자체 제작 **정적 샘플 에셋**이며 **실제 Gemini BYOK(Live) 출력이 아님**. 상세: `docs/EXAMPLE_ASSETS.md`.
+- 각 예시는 사진 `image` 레이어 1개 + 편집 가능한 `text`/`shape` 레이어 7개, 총 **8개**(기존 테스트 계약 유지). 제목·부제·CTA·가격 모두 편집 가능.
+- 글꼴: Pretendard Variable(SIL OFL 1.1, `docs/licenses/OFL-1.1-Pretendard.txt`) — `THIRD_PARTY_NOTICES.md`·`docs/BRAND_PROVENANCE.md` 갱신.
+
+## REV01 — 스크린샷 (`screenshots/`, 40장, 전부 실제 빌드 실행 + 직접 시각 검수)
+
+- **라이트/다크 (신규)**: `rev01-home-light-1440x900.png`, `rev01-home-dark-1440x900.png`, `rev01-studio-light-1440x900.png`, `rev01-studio-dark-1440x900.png`, `rev01-home-mobile-light-390x844.png`, `rev01-home-mobile-dark-390x844.png`, `rev01-studio-mobile-light-390x844.png`, `rev01-studio-mobile-dark-390x844.png`
+- **키 없음 안내**: `rev01-missing-key-guide-1440x900.png`(설정 콜아웃), `rev01-missing-key-home-1440x900.png`(홈 대화 오류+설정 열기)
+- **한글 타이포 확대**: `rev01-typography-dom-crop.png`, `rev01-typography-canvas-crop.png`, `rev01-typography-export-crop.png`
+- **E2E 캡처 (PC 1440×900)**: `u01-home-1440x900.png`, `u01-home-recent-1440x900.png`, `u01-example-studio-1440x900.png`, `u02-{poster,sns-ad,product-banner}-{drafts,studio}-1440x900.png`, `u03-{manual-edit,after-edits,full-regeneration-drafts}-1440x900.png`, `u04-edit-panel-1440x900.png`, `u05-{export-menu,studio-reopened,home-after-reload}-1440x900.png`, `u08-example-{aurora-poster,morning-brew-sns,nova-buds-banner}-1440x900.png`
+- **E2E 캡처 (Mobile)**: `u06-home-mobile-390x844.png`, `u06-drafts-mobile-390x844.png`, `u06-studio-mobile-390x844.png`, `u06-chat-sheet-mobile-390x844.png`, `u06-edit-sheet-mobile-390x844.png`, `u06-download-sheet-mobile-390x844.png`, `u06-home-mobile-landscape-844x390.png`, `u06-studio-mobile-landscape-844x390.png`
+- **README 커밋 캡처**: `docs/screenshots-r10-home-desktop.png`, `docs/screenshots-r10-studio-desktop.png`, `docs/screenshots-r10-home-mobile.png`, `docs/screenshots-r10-studio-mobile.png`
+- 검수 중 발견해 수정한 것: 모바일 예시 가로 잘림(세로 목록 전환), 토스트 3줄 줄바꿈·헤더/캔버스 겹침(1줄·헤더 아래로 도킹, 문구 축약), 헤더 `저장됨` 간격(`field-sizing: content`), 최근 작업 썸네일이 자리표시자로 캐시되던 문제(에셋 로드 후 렌더), Georgia 레이어 한글 도트 폴백(스택 보완), MORNING BREW 가격 문구 겹침(문구·색·굵기 조정).
+
+## REV01 — 대표 산출물 (`exports/`, 실측)
+
+| 파일 | 크기(byte) | 실측 |
+| --- | --- | --- |
+| `example-aurora-poster.png` | 3,315,253 | 2160×2700 — 예시 포스터 2배 내보내기 |
+| `example-morning-brew.png` | 6,052,261 | 2160×2160 — 예시 SNS 광고 2배 |
+| `example-nova-buds.png` | 2,094,256 | 3200×1800 — 예시 제품 배너 2배 |
+| `u02-poster.png` | 3,261,686 | 2160×2700 — 모의 전송 포스터 시나리오 |
+| `u02-sns-ad.png` | 5,970,372 | 2160×2160 — 모의 전송 SNS 광고 |
+| `u02-product-banner.png` | 2,079,995 | 3200×1800 — 모의 전송 제품 배너 |
+| `u05-poster.png` | 3,260,607 | 2160×2700 — 대화 수정(‘겨울 한정판’) 반영 |
+| `u05-poster.pdf` | 2,873,478 | `%PDF-`, MediaBox `0 0 810 1012.5`, 이미지 포함 |
+| `u05-poster.svg` | 139,420 | `viewBox="0 0 1080 1350"`, 한글 `<text>/<tspan>` + `<image href="data:image/jpeg;base64,...">` |
+| `u06-poster-mobile.png` | 3,267,901 | 2160×2700 — 모바일 생성·편집 후 다운로드 |
+| `u05-nova-buds.hd2design.json` | 91,047 | 패키지 v1, 이미지 data URL 포함, API 키 없음 |
+| `u07-brew.svg` | 266,618 | 키 없이 수동 편집 후 SVG |
+| `u08-escaped.svg` | 266,308 | `<script>` 텍스트 이스케이프 확인 |
+
+## REV01 — PASS / FAIL / NOT RUN
+
+| 분류 | 항목 | 상태 |
+| --- | --- | --- |
+| 정적 | typecheck · build · 단위 테스트 71 | **PASS** |
+| 한글 폰트 | Pretendard Variable 로컬 번들, DOM/캔버스/캔버스 확대/2배 PNG 확대에서 도트 폴백 0, `document.fonts` 로딩 게이트 | **PASS** (실브라우저) |
+| 디자인 | 라이트·다크 PC/모바일 실제 캡처 직접 검수(중첩 카드·그라데이션 과용·장식 뱃지 제거) | **PASS** (실브라우저 시각 검수) |
+| 예시 3종 | 자체 제작 사진 아트 + 편집 가능한 레이어 8개씩, 2배 PNG 산출물 | **PASS** (실브라우저) |
+| 첫 화면/키 안내 | 비율 칩·상시 키 안내·개발 메타 없음, 키 없이 `만들기` 시 단일 설정 콜아웃 | **PASS** (실브라우저) |
+| 대표 시나리오 | 포스터·SNS 광고·제품 배너 모의 전송 생성·초안 카드·내보내기 | **PASS** (모의 전송) |
+| 대화 수정/직접 편집/저장/보안 | 기존 계약 + delta E2E 18개 | **PASS** (실브라우저 + 모의 전송) |
+| Mobile | 390×844·844×390 레이아웃·bottom sheet·예시 잘림 0·토스트 비겹침 | **PASS** (Chromium 에뮬레이션, **물리 실기 NOT RUN**) |
+| **실모델 Live UAT** | 실제 Gemini BYOK 키로 텍스트+이미지 생성 | **NOT RUN** (키 없음) |
+| **Pages 라이브 UAT / main 병합** | — | **NOT RUN** (PO 승인 전) |
+| 실패 | — | **FAIL 0** |
+
+## REV01 — 재현 스크립트
+
+- `work/pk27-r10-0002-rev01-evidence/scripts/probe-font.mjs` — 폰트 로딩/계산 스타일 프로브
+- `work/pk27-r10-0002-rev01-evidence/scripts/rev01-visual-evidence.mjs` — 라이트/다크·키 없음·타이포 확대·예시 2배 내보내기 캡처
+- `work/pk27-r10-0002-rev01-evidence/raw-art/` — 예시 사진 원본(가공 전)
+
+---
+
+## 이전 기록 — REV00 (WO-PKP0027-R10-0002-REV00 · R1.0 AI-first 재설계, 2026-12-26)
+
+> 아래는 REV00 제출 당시 기록입니다. REV01에서 위 항목들이 위 내용으로 교정·대체되었습니다.
 
 - 실행일: 2026-12-26 (KST)
 - 이슈/브랜치: `HyangDan2/PKPilot0027#3` · `feat/r10-ai-first-redesign` (Draft PR, `base: main`, 기준 `f36f18deb323f616dfc5c3770efd81cd48ebdcf8`)
 - 환경: Node.js v22.20.0 · npm 10.x · Vite 8.4.x · TypeScript 5.9.3 · Vitest 5.1.2 · Playwright 1.65.1(헤드리스 Chromium) · Linux 샌드박스
   - 샌드박스 전용: `PLAYWRIGHT_BROWSERS_PATH=/workspace/.pw-browsers`, `LD_LIBRARY_PATH=/workspace/.libs`
 - 실행 로그: `/workspace/work/pk27-r10-0002-evidence/logs/{typecheck,unit,build,e2e}.log`
-- 산출물: `/workspace/work/pk27-r10-0002-evidence/screenshots/` · `/workspace/work/pk27-r10-0002-evidence/exports/`
+- 산출물(REV00 당시, REV01로 대체됨): `/workspace/work/pk27-r10-0002-evidence/screenshots/` · `/workspace/work/pk27-r10-0002-evidence/exports/`
 - 증거 등급: **PASS(실브라우저)** = 로컬 빌드 실제 실행 / **PASS(모의 전송)** = 실제 Gemini 엔드포인트로 가는 요청을 Playwright 라우트로 계약 형태 응답(엔진·파서·렌더러·UI 전체 경로 실제 실행) / **NOT RUN** = 미실행(정직 표기)
 
 ## 1. 명령 결과 요약

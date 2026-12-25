@@ -10,6 +10,7 @@ export function SettingsDialog() {
   const fileRef = useRef<HTMLInputElement | null>(null);
   if (!state.settingsOpen) return null;
   const { ai, screen } = state;
+  const hasKey = Boolean(ai.apiKey.trim());
 
   return (
     <Modal
@@ -23,8 +24,15 @@ export function SettingsDialog() {
         </Button>
       }
     >
+      {!hasKey ? (
+        <div className="settings-callout" data-testid="settings-key-callout">
+          <strong>AI로 만들려면 Gemini API 키를 한 번만 넣어 주세요</strong>
+          <span>키는 이 브라우저에서만 쓰이고 프로젝트·파일·로그에는 저장되지 않아요.</span>
+        </div>
+      ) : null}
+
       <section className="settings-section">
-        <h3 className="panel-heading">AI 연결 · Google Gemini (BYOK)</h3>
+        <h3 className="panel-heading">AI 연결 · Gemini API 키</h3>
         <label className="field">
           <span className="field-label">Gemini API 키</span>
           <input
@@ -33,6 +41,7 @@ export function SettingsDialog() {
             placeholder="AIza…"
             autoComplete="off"
             spellCheck={false}
+            autoFocus={!hasKey}
             data-testid="ai-key-input"
             onChange={(e) => editorStore.setAiConfig({ apiKey: e.target.value })}
           />
@@ -48,7 +57,7 @@ export function SettingsDialog() {
         </label>
         <div className="settings-key-row">
           <span className="field-hint" data-testid="ai-key-status">
-            {ai.apiKey.trim()
+            {hasKey
               ? ai.sessionOnly
                 ? '이 탭 세션에만 보관 중 · 프로젝트·파일·로그에는 들어가지 않아요.'
                 : '메모리에만 보관 중 · 새로고침하면 지워져요.'

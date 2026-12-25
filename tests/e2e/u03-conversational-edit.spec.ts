@@ -33,7 +33,6 @@ async function settleSave(page: Page): Promise<void> {
 async function generatePosterAndPick(page: Page) {
   await openHome(page);
   await setApiKey(page, FAKE_KEY);
-  await page.getByTestId('ratio-portrait').click();
   await page.getByTestId('home-input').fill('겨울 향수 신제품 포스터를 우아하게 만들어줘');
   await page.getByTestId('home-send').click();
   const cards = page.getByTestId('draft-card');
