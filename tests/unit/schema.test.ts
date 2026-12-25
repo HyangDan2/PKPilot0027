@@ -3,7 +3,6 @@ import { createBlankDocument } from '../../src/domain/defaults';
 import {
   DesignDocumentSchema,
   DesignPackageSchema,
-  LayoutDraftSchema,
   normalizeHexColor,
   parseDocument,
   parsePackage,
@@ -70,7 +69,7 @@ describe('document schema (schemaVersion 1)', () => {
   });
 });
 
-describe('versioned package + layout draft schemas', () => {
+describe('versioned package schema', () => {
   it('rejects a package carrying a non-image data URL', () => {
     const pkg = {
       format: 'hd2lab.design-package',
@@ -94,13 +93,5 @@ describe('versioned package + layout draft schemas', () => {
     };
     expect(DesignPackageSchema.safeParse(pkg).success).toBe(false);
     expect(() => parsePackage(pkg)).toThrow();
-  });
-
-  it('layout draft requires layers and strict fields', () => {
-    expect(LayoutDraftSchema.safeParse({ layers: [] }).success).toBe(false);
-    expect(LayoutDraftSchema.safeParse({ layers: [{ type: 'text', text: 'hi', x: 0, y: 0, width: 10, height: 10, fontSize: 20 }] }).success).toBe(true);
-    expect(
-      LayoutDraftSchema.safeParse({ layers: [{ type: 'text', text: 'hi', x: 0, y: 0, width: 10, height: 10, fontSize: 20, html: '<b>x</b>' }] }).success,
-    ).toBe(false);
   });
 });

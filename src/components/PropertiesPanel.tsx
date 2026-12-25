@@ -126,12 +126,11 @@ function ArtboardProps() {
         testId="artboard-bg"
         hexTestId="artboard-bg-hex"
       />
-      <Button icon="resize" variant="secondary" onClick={() => editorStore.openDialog('resize')}>
+      <Button icon="resize" variant="secondary" onClick={() => editorStore.openResize()}>
         크기 변경(복제본 만들기)
       </Button>
       <p className="prop-hint">
-        비율(16:9 · 1:1 · 4:5 · 사용자 지정)을 바꿀 때는 원본을 보존하는 복제본을 만듭니다. 레이어를
-        클릭하면 속성과 레이어 도구가 나타납니다.
+        비율을 바꾸고 싶다면 채팅에 "4:5 비율로 바꿔줘"처럼 말하거나, 원본을 보존하는 복제본을 만드세요.
       </p>
     </div>
   );

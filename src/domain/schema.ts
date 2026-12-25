@@ -12,7 +12,7 @@ export const SCHEMA_VERSION = 1 as const;
 export const PACKAGE_FORMAT = 'hd2lab.design-package' as const;
 export const PACKAGE_VERSION = 1 as const;
 export const APP_NAME = 'HD2Lab AI Design Studio';
-export const APP_VERSION = '1.0.0-r10.mvp';
+export const APP_VERSION = '1.1.0-r10.redesign';
 export const DB_NAME = 'hd2-design-studio';
 
 export const ARTBOARD_MIN = 16;
@@ -55,7 +55,6 @@ export const IMAGE_MIMES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'
 export type ImageMime = (typeof IMAGE_MIMES)[number];
 
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
-const HEX_COLOR_LOOSE = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 const ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 
 export const ColorSchema = z.string().regex(HEX_COLOR, 'color must be #RRGGBB');
@@ -379,77 +378,8 @@ export function isImageLayer(layer: Layer): layer is ImageLayer {
 }
 
 /* ------------------------------------------------------------------ */
-/* AI layout draft contract (what the LLM is asked to return)          */
+/* Shared validation helpers                                           */
 /* ------------------------------------------------------------------ */
-
-const LooseColorSchema = z
-  .string()
-  .regex(HEX_COLOR_LOOSE, 'color must be #RGB or #RRGGBB')
-  .transform((value) => normalizeHexColor(value));
-
-const DraftBase = {
-  name: z.string().max(60).optional(),
-  x: z.number().finite().min(-100000).max(100000),
-  y: z.number().finite().min(-100000).max(100000),
-  width: z.number().finite().min(1).max(100000),
-  height: z.number().finite().min(1).max(100000),
-  rotation: z.number().finite().min(-360).max(360).optional(),
-  opacity: z.number().finite().min(0).max(1).optional(),
-};
-
-export const DraftTextLayerSchema = z
-  .object({
-    ...DraftBase,
-    type: z.literal('text'),
-    text: z.string().min(1).max(600),
-    fontSize: z.number().finite().min(6).max(400),
-    fontWeight: FontWeightSchema.optional(),
-    color: LooseColorSchema.optional(),
-    fontFamily: z.string().max(40).optional(),
-    textAlign: z.enum(TEXT_ALIGNS).optional(),
-    lineHeight: z.number().finite().min(0.8).max(2.5).optional(),
-    letterSpacing: z.number().finite().min(0).max(20).optional(),
-  })
-  .strict();
-
-export const DraftShapeLayerSchema = z
-  .object({
-    ...DraftBase,
-    type: z.literal('shape'),
-    shape: z.enum(SHAPE_KINDS),
-    fill: z.union([LooseColorSchema, z.literal('transparent')]).optional(),
-    stroke: z.union([LooseColorSchema, z.literal('transparent')]).optional(),
-    strokeWidth: z.number().finite().min(0).max(40).optional(),
-    cornerRadius: z.number().finite().min(0).max(400).optional(),
-  })
-  .strict();
-
-export const DraftImageLayerSchema = z
-  .object({
-    ...DraftBase,
-    type: z.literal('image'),
-  })
-  .strict();
-
-export const DraftLayerSchema = z.discriminatedUnion('type', [
-  DraftTextLayerSchema,
-  DraftShapeLayerSchema,
-  DraftImageLayerSchema,
-]);
-
-export const LayoutDraftSchema = z
-  .object({
-    title: z.string().max(80).optional(),
-    background: LooseColorSchema.optional(),
-    layers: z.array(DraftLayerSchema).min(1).max(40),
-  })
-  .strict();
-
-export type DraftTextLayer = z.infer<typeof DraftTextLayerSchema>;
-export type DraftShapeLayer = z.infer<typeof DraftShapeLayerSchema>;
-export type DraftImageLayer = z.infer<typeof DraftImageLayerSchema>;
-export type DraftLayer = z.infer<typeof DraftLayerSchema>;
-export type LayoutDraft = z.infer<typeof LayoutDraftSchema>;
 
 /** Expand #RGB to #RRGGBB; returns null when the value is not a hex color. */
 export function normalizeHexColor(value: string): string | null {

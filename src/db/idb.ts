@@ -115,6 +115,11 @@ export async function setKv(key: string, value: unknown): Promise<void> {
   await db.put('kv', { key, value });
 }
 
+export async function deleteKv(key: string): Promise<void> {
+  const db = await getDb();
+  await db.delete('kv', key);
+}
+
 /**
  * Write an imported package atomically across projects/assets/brandKits.
  * If any put fails the transaction aborts, so previously stored data stays intact.

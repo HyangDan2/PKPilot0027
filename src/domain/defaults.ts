@@ -26,6 +26,42 @@ export const RATIO_PRESETS = [
   { id: '4:5', label: '4:5 세로', width: 1080, height: 1350 },
 ] as const;
 
+/** AI-first first-screen aspect ratio picker (one tap, no settings form). */
+export const RATIOS = [
+  { id: 'square', label: '1:1', name: '정사각', width: 1080, height: 1080, ratio: '1:1', gemini: '1:1' },
+  { id: 'portrait', label: '4:5', name: '세로', width: 1080, height: 1350, ratio: '4:5', gemini: '4:5' },
+  { id: 'wide', label: '16:9', name: '가로', width: 1600, height: 900, ratio: '16:9', gemini: '16:9' },
+  { id: 'story', label: '9:16', name: '스토리', width: 1080, height: 1920, ratio: '9:16', gemini: '9:16' },
+] as const;
+
+export type RatioId = (typeof RATIOS)[number]['id'];
+export const RATIO_KEYS = ['1:1', '4:5', '16:9', '9:16'] as const;
+export type RatioKey = (typeof RATIO_KEYS)[number];
+export const DEFAULT_RATIO_ID: RatioId = 'square';
+
+export function ratioById(id: string): (typeof RATIOS)[number] {
+  return RATIOS.find((r) => r.id === id) ?? RATIOS[0];
+}
+
+export function artboardForRatio(ratio: string): { width: number; height: number } | null {
+  const match = RATIOS.find((r) => r.ratio === ratio);
+  return match ? { width: match.width, height: match.height } : null;
+}
+
+export function ratioIdForArtboard(width: number, height: number): RatioId {
+  const target = width / height;
+  let best: RatioId = 'square';
+  let bestDiff = Infinity;
+  for (const r of RATIOS) {
+    const diff = Math.abs(r.width / r.height - target);
+    if (diff < bestDiff) {
+      bestDiff = diff;
+      best = r.id;
+    }
+  }
+  return best;
+}
+
 export const DEFAULT_BRAND_COLORS = ['#6B4CD6', '#1D192B', '#FAFAFD', '#A78BFA', '#E8E4F2'];
 
 export const COLOR_SWATCHES = [

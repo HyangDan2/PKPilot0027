@@ -1,18 +1,17 @@
-import { buildMockDraft } from '../ai/mock';
-import { draftToLayers, parseDraft } from '../ai/parse';
-import { buildGenerationPrompt } from '../ai/prompt';
+import { editDesign, generateDesigns, type EditResult, type GeneratedDraft, type GenerationResult } from '../ai/engine';
 import {
-  AiError,
-  callModel,
   describeAiError,
-  providerInfo,
-  type AiSettings,
-  type ProviderId,
-} from '../ai/providers';
+  AiError,
+  DEFAULT_IMAGE_MODEL,
+  DEFAULT_TEXT_MODEL,
+  type GeminiConfig,
+} from '../ai/gemini';
 import {
   closeDb,
   deleteBrandKitRecord,
+  deleteKv,
   deleteProjectRecord,
+  getKv,
   isIndexedDbAvailable,
   loadWorkspace,
   putAssetRecord,
@@ -21,7 +20,7 @@ import {
   setKv,
   writeImportPlan,
 } from '../db/idb';
-import { createBlankDocument, createBrandKit, createDefaultBrandKit } from '../domain/defaults';
+import { createBlankDocument, createBrandKit, createDefaultBrandKit, ratioById, type RatioId } from '../domain/defaults';
 import {
   addLayer,
   alignLayers,
@@ -34,7 +33,6 @@ import {
   createTextLayer,
   duplicateLayers,
   groupLayers,
-  normalizeAngle,
   removeLayers,
   reorderLayer,
   resizeCopy,
@@ -56,49 +54,26 @@ import {
   type AssetRecord,
   type BrandKit,
   type DesignDocument,
-  type Layer,
-  type LayoutDraft,
   type ProjectRecord,
   type ShapeKind,
 } from '../domain/schema';
-import { downloadBlob, exportPdf, exportPng, exportSvg, safeFileName } from '../editor/exporters';
-import { renderDocumentPreview } from '../editor/preview';
+import { evaluateExportBudget, downloadBlob, exportPdf, exportPng, exportSvg, safeFileName } from '../editor/exporters';
+import { measureImageDataUrl } from '../editor/imageMeta';
+import { findExample } from '../examples';
 
-export type RightTab = 'props' | 'layers' | 'brand' | 'ai';
+export type Screen = 'home' | 'studio';
+export type EditTab = 'layers' | 'props' | 'brand';
 export type ToastKind = 'ok' | 'error' | 'info';
+export type ExportFormat = 'png' | 'pdf' | 'svg';
+
 export interface Toast {
   id: number;
   kind: ToastKind;
   text: string;
 }
 
-export interface AiPreview {
-  draft: LayoutDraft;
-  layers: Layer[];
-  background: string | null;
-  mode: 'artboard' | 'selection';
-  selectedIds: string[];
-  title: string;
-  imageDataUrl: string;
-}
-
-export interface AiState {
-  provider: ProviderId;
-  model: string;
-  baseUrl: string;
-  apiKey: string;
-  sessionOnly: boolean;
-  prompt: string;
-  purpose: string;
-  mode: 'artboard' | 'selection';
-  status: 'idle' | 'loading' | 'preview' | 'error';
-  error: string | null;
-  preview: AiPreview | null;
-  lastRun: { at: string; provider: ProviderId; live: boolean; layerCount: number } | null;
-}
-
 export interface ExportResultInfo {
-  format: 'png' | 'svg' | 'pdf';
+  format: ExportFormat;
   filename: string;
   bytes: number;
   width: number;
@@ -107,16 +82,58 @@ export interface ExportResultInfo {
   warnings: string[];
 }
 
-export interface DialogState {
-  projects: boolean;
-  export: boolean;
-  resize: boolean;
-  newProject: boolean;
+export interface ChatAttachment {
+  assetId: string;
+  name: string;
+}
+
+export interface ChatDraftCard {
+  id: string;
+  label: string;
+  previewDataUrl: string | null;
+  layerCount: number;
+  imageCount: number;
+  ratioLabel: string;
+  applied?: boolean;
+}
+
+export interface ChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  text: string;
+  at: string;
+  kind?: 'text' | 'edit' | 'drafts' | 'error';
+  attachmentNames?: string[];
+  drafts?: ChatDraftCard[];
+  pending?: boolean;
+  needsKey?: boolean;
+}
+
+/** Docs for draft cards awaiting the user's pick (assets live in the assets store). */
+export interface DraftPayload {
+  doc: DesignDocument;
+}
+
+export interface AiState {
+  apiKey: string;
+  sessionOnly: boolean;
+  textModel: string;
+  imageModel: string;
+  busy: boolean;
+  stage: string | null;
+  error: string | null;
+  needsKey: boolean;
+  attachment: ChatAttachment | null;
+  homeChat: ChatMessage[];
+  chat: ChatMessage[];
+  homeDrafts: Record<string, DraftPayload>;
+  chatDrafts: Record<string, DraftPayload>;
 }
 
 export interface EditorState {
   ready: boolean;
   fatalError: string | null;
+  screen: Screen;
   doc: DesignDocument;
   docRev: number;
   docSource: 'ui' | 'canvas';
@@ -130,10 +147,12 @@ export interface EditorState {
   saveError: string | null;
   zoom: number;
   zoomMode: 'fit' | 'manual';
-  leftOpen: boolean;
-  rightOpen: boolean;
-  rightTab: RightTab;
-  dialogs: DialogState;
+  editPanelOpen: boolean;
+  editTab: EditTab;
+  mobileChatOpen: boolean;
+  exportMenuOpen: boolean;
+  settingsOpen: boolean;
+  resizeOpen: boolean;
   toast: Toast | null;
   ai: AiState;
   exporting: boolean;
@@ -141,13 +160,25 @@ export interface EditorState {
 }
 
 const SESSION_KEY = 'hd2-design-ai-session';
+const MODELS_KEY = 'hd2-design-ai-models';
+const CHAT_KEY = (projectId: string): string => `chat:${projectId}`;
+const MAX_CHAT_MESSAGES = 60;
+
+interface StoredChat {
+  messages: ChatMessage[];
+  drafts: Record<string, DraftPayload>;
+}
+
+function placeholderDoc(): DesignDocument {
+  return createBlankDocument({ name: '새 디자인', width: 1080, height: 1080, withStarter: false });
+}
 
 function initialState(): EditorState {
-  const doc = createBlankDocument({ name: '새 디자인', width: 1080, height: 1080, withStarter: false });
   return {
     ready: false,
     fatalError: null,
-    doc,
+    screen: 'home',
+    doc: placeholderDoc(),
     docRev: 0,
     docSource: 'ui',
     selection: [],
@@ -160,63 +191,76 @@ function initialState(): EditorState {
     saveError: null,
     zoom: 1,
     zoomMode: 'fit',
-    leftOpen: false,
-    rightOpen: false,
-    rightTab: 'props',
-    dialogs: { projects: false, export: false, resize: false, newProject: false },
+    editPanelOpen: false,
+    editTab: 'layers',
+    mobileChatOpen: false,
+    exportMenuOpen: false,
+    settingsOpen: false,
+    resizeOpen: false,
     toast: null,
     ai: {
-      provider: 'mock',
-      model: providerInfo('mock').defaultModel,
-      baseUrl: '',
       apiKey: '',
       sessionOnly: false,
-      prompt: '',
-      purpose: '',
-      mode: 'artboard',
-      status: 'idle',
+      textModel: DEFAULT_TEXT_MODEL,
+      imageModel: DEFAULT_IMAGE_MODEL,
+      busy: false,
+      stage: null,
       error: null,
-      preview: null,
-      lastRun: null,
+      needsKey: false,
+      attachment: null,
+      homeChat: [],
+      chat: [],
+      homeDrafts: {},
+      chatDrafts: {},
     },
     exporting: false,
     lastExport: null,
   };
 }
 
-function readSessionAi(): Partial<AiState> | null {
+function readSessionAi(): { apiKey: string; sessionOnly: boolean } | null {
   try {
     const raw = sessionStorage.getItem(SESSION_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as { provider?: ProviderId; model?: string; baseUrl?: string; apiKey?: string };
-    if (!parsed || typeof parsed.apiKey !== 'string') return null;
-    const provider = (parsed.provider && ['mock', 'openai', 'anthropic', 'gemini', 'compatible'].includes(parsed.provider)
-      ? parsed.provider
-      : 'mock') as ProviderId;
+    const parsed = JSON.parse(raw) as { apiKey?: string };
+    if (!parsed || typeof parsed.apiKey !== 'string' || !parsed.apiKey) return null;
+    return { apiKey: parsed.apiKey, sessionOnly: true };
+  } catch {
+    return null;
+  }
+}
+
+function writeSessionAi(apiKey: string, sessionOnly: boolean): void {
+  try {
+    if (sessionOnly && apiKey) {
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify({ apiKey, sessionOnly: true }));
+    } else {
+      sessionStorage.removeItem(SESSION_KEY);
+    }
+  } catch {
+    /* sessionStorage unavailable — key stays in memory only */
+  }
+}
+
+function readSavedModels(): { textModel: string; imageModel: string } | null {
+  try {
+    const raw = localStorage.getItem(MODELS_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { textModel?: string; imageModel?: string };
     return {
-      provider,
-      model: parsed.model ?? providerInfo(provider).defaultModel,
-      baseUrl: parsed.baseUrl ?? '',
-      apiKey: parsed.apiKey,
-      sessionOnly: true,
+      textModel: typeof parsed.textModel === 'string' && parsed.textModel.trim() ? parsed.textModel.trim() : DEFAULT_TEXT_MODEL,
+      imageModel: typeof parsed.imageModel === 'string' && parsed.imageModel.trim() ? parsed.imageModel.trim() : DEFAULT_IMAGE_MODEL,
     };
   } catch {
     return null;
   }
 }
 
-function writeSessionAi(ai: AiState): void {
+function writeSavedModels(textModel: string, imageModel: string): void {
   try {
-    if (ai.sessionOnly && ai.provider !== 'mock' && ai.apiKey) {
-      sessionStorage.setItem(
-        SESSION_KEY,
-        JSON.stringify({ provider: ai.provider, model: ai.model, baseUrl: ai.baseUrl, apiKey: ai.apiKey }),
-      );
-    } else {
-      sessionStorage.removeItem(SESSION_KEY);
-    }
+    localStorage.setItem(MODELS_KEY, JSON.stringify({ textModel, imageModel }));
   } catch {
-    /* sessionStorage unavailable — key stays in memory only */
+    /* ignore storage errors */
   }
 }
 
@@ -234,7 +278,7 @@ export function readFileAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(new Error('파일을 읽지 못했습니다.'));
+    reader.onerror = () => reject(new Error('파일을 읽지 못했어요.'));
     reader.readAsDataURL(file);
   });
 }
@@ -243,12 +287,12 @@ async function downscaleDataUrl(dataUrl: string, maxDim: number): Promise<{ data
   const img = await new Promise<HTMLImageElement>((resolve, reject) => {
     const el = new Image();
     el.onload = () => resolve(el);
-    el.onerror = () => reject(new Error('이미지를 해석하지 못했습니다.'));
+    el.onerror = () => reject(new Error('이미지를 읽지 못했어요.'));
     el.src = dataUrl;
   });
   const nw = img.naturalWidth || img.width;
   const nh = img.naturalHeight || img.height;
-  if (!nw || !nh) throw new Error('이미지 크기를 확인하지 못했습니다.');
+  if (!nw || !nh) throw new Error('이미지 크기를 확인하지 못했어요.');
   const scale = Math.min(1, maxDim / Math.max(nw, nh));
   if (scale >= 1) return { dataUrl, width: nw, height: nh };
   const w = Math.max(1, Math.round(nw * scale));
@@ -257,9 +301,58 @@ async function downscaleDataUrl(dataUrl: string, maxDim: number): Promise<{ data
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('이미지를 축소하지 못했습니다.');
+  if (!ctx) throw new Error('이미지를 축소하지 못했어요.');
   ctx.drawImage(img, 0, 0, w, h);
   return { dataUrl: canvas.toDataURL('image/png'), width: w, height: h };
+}
+
+/** Render a small PNG preview of a document for chat draft cards / recent project cards. */
+export async function renderThumbnail(
+  doc: DesignDocument,
+  assets: Record<string, AssetRecord>,
+  maxDim = 640,
+): Promise<string | null> {
+  try {
+    const maxSide = Math.max(doc.artboard.width, doc.artboard.height);
+    const scale = Math.min(1, maxDim / maxSide);
+    const res = await exportPng(doc, assets, scale);
+    return res.dataUrl;
+  } catch {
+    return null;
+  }
+}
+
+function newMessage(role: ChatMessage['role'], text: string, extra: Partial<ChatMessage> = {}): ChatMessage {
+  return { id: uid('m'), role, text, at: nowIso(), kind: 'text', ...extra };
+}
+
+function replaceMessage(list: ChatMessage[], id: string, next: ChatMessage): ChatMessage[] {
+  return list.map((m) => (m.id === id ? next : m));
+}
+
+function sanitizeMessagesForSave(messages: ChatMessage[]): ChatMessage[] {
+  const trimmed = messages.slice(-MAX_CHAT_MESSAGES).filter((m) => !m.pending);
+  const previewCutoff = trimmed.length - 10;
+  return trimmed.map((m, index) => {
+    if (!m.drafts) return m;
+    return {
+      ...m,
+      drafts: m.drafts.map((d) => ({
+        ...d,
+        previewDataUrl: index >= previewCutoff ? d.previewDataUrl : null,
+      })),
+    };
+  });
+}
+
+function collectPendingDraftIds(messages: ChatMessage[]): Set<string> {
+  const ids = new Set<string>();
+  for (const m of messages) {
+    for (const d of m.drafts ?? []) {
+      if (!d.applied) ids.add(d.id);
+    }
+  }
+  return ids;
 }
 
 export class EditorStore {
@@ -290,7 +383,7 @@ export class EditorStore {
     this.set({ ai: { ...this.state.ai, ...patch } });
   }
 
-  toast(kind: ToastKind, text: string, ms = 4600): void {
+  toast(kind: ToastKind, text: string, ms = 4200): void {
     const id = ++this.toastSeq;
     this.set({ toast: { id, kind, text } });
     if (this.toastTimer) clearTimeout(this.toastTimer);
@@ -314,67 +407,58 @@ export class EditorStore {
 
   private async doInit(): Promise<void> {
     const sessionAi = readSessionAi();
-    if (sessionAi) this.setAi(sessionAi);
+    const models = readSavedModels();
+    const aiPatch: Partial<AiState> = {};
+    if (models) {
+      aiPatch.textModel = models.textModel;
+      aiPatch.imageModel = models.imageModel;
+    }
+    if (sessionAi) {
+      aiPatch.apiKey = sessionAi.apiKey;
+      aiPatch.sessionOnly = true;
+    }
+    if (Object.keys(aiPatch).length) this.setAi(aiPatch);
 
     if (!isIndexedDbAvailable()) {
-      // Still usable in memory, but tell the user honestly that saving will fail.
       const kit = createDefaultBrandKit();
-      const doc = createBlankDocument({ name: '첫 디자인', width: 1080, height: 1080, brandKitId: kit.id, brand: kit });
       this.set({
         ready: true,
-        fatalError: '이 브라우저에서는 IndexedDB를 사용할 수 없어 자동 저장이 동작하지 않습니다.',
-        doc,
+        fatalError: '이 브라우저에서는 자동 저장을 쓸 수 없어요. 작업은 이번 화면을 닫으면 사라져요.',
         brandKits: [kit],
-        projects: [{ id: doc.id, name: doc.name, doc, createdAt: doc.createdAt, updatedAt: doc.updatedAt }],
         saveState: 'error',
-        saveError: 'IndexedDB를 사용할 수 없습니다.',
+        saveError: 'IndexedDB를 사용할 수 없어요.',
+        screen: 'home',
       });
-      this.toast('error', 'IndexedDB를 사용할 수 없어 이번 세션 편집은 저장되지 않습니다.', 7000);
       return;
     }
 
     try {
       const snap = await loadWorkspace();
       let brandKits = snap.brandKits;
-      let projects = snap.projects;
       const assets: Record<string, AssetRecord> = {};
-      // Stored assets pass the same strict raster schema as imported packages;
-      // anything that does not is left out of memory instead of being rendered.
       for (const a of snap.assets) {
         const checked = AssetSchema.safeParse(a);
         if (checked.success) assets[checked.data.id] = checked.data;
       }
-
       if (!brandKits.length) {
         const kit = createDefaultBrandKit();
         await putBrandKitRecord(kit);
         brandKits = [kit];
       }
+      const projects = snap.projects
+        .map((p) => {
+          try {
+            return { ...p, doc: parseDocument(p.doc) };
+          } catch {
+            return null;
+          }
+        })
+        .filter((p): p is ProjectRecord => Boolean(p))
+        .sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
 
-      let current: ProjectRecord | undefined;
-      const lastId = snap.kv['lastProjectId'];
-      if (typeof lastId === 'string') current = projects.find((p) => p.id === lastId);
-      if (!current) current = projects[0];
-      if (!current) {
-        const kit = brandKits[0];
-        const doc = createBlankDocument({
-          name: '첫 디자인',
-          width: 1080,
-          height: 1080,
-          brandKitId: kit.id,
-          brand: kit,
-        });
-        current = { id: doc.id, name: doc.name, doc, createdAt: doc.createdAt, updatedAt: doc.updatedAt };
-        await putProject(current);
-        projects = [current];
-      }
-
-      const doc = parseDocument(current.doc);
       this.set({
         ready: true,
-        doc,
-        docRev: this.state.docRev + 1,
-        docSource: 'ui',
+        screen: 'home',
         projects,
         assets,
         assetsRev: this.state.assetsRev + 1,
@@ -382,16 +466,15 @@ export class EditorStore {
         saveState: 'saved',
         saveError: null,
       });
-      await setKv('lastProjectId', doc.id).catch(() => undefined);
     } catch (error) {
       const message = error instanceof Error ? error.message : '알 수 없는 오류';
       this.set({
         ready: true,
-        fatalError: `저장된 작업을 불러오지 못했습니다: ${message}`,
+        screen: 'home',
+        fatalError: `저장된 작업을 불러오지 못했어요: ${message}`,
         saveState: 'error',
         saveError: message,
       });
-      this.toast('error', `저장된 작업을 불러오지 못했습니다: ${message}`, 7000);
     }
   }
 
@@ -435,7 +518,7 @@ export class EditorStore {
 
   private scheduleSave(): void {
     if (!isIndexedDbAvailable()) {
-      this.set({ saveState: 'error', saveError: 'IndexedDB를 사용할 수 없습니다.' });
+      this.set({ saveState: 'error', saveError: 'IndexedDB를 사용할 수 없어요.' });
       return;
     }
     this.set({ saveState: 'saving', saveError: null });
@@ -443,11 +526,16 @@ export class EditorStore {
     this.saveTimer = setTimeout(() => {
       this.saveTimer = null;
       void this.persistNow();
-    }, 350);
+    }, 320);
   }
 
   async persistNow(): Promise<boolean> {
+    if (this.saveTimer) {
+      clearTimeout(this.saveTimer);
+      this.saveTimer = null;
+    }
     const s = this.state;
+    if (s.screen !== 'studio' && !s.projects.some((p) => p.id === s.doc.id)) return false;
     const doc = s.doc;
     const record: ProjectRecord = {
       id: doc.id,
@@ -467,7 +555,7 @@ export class EditorStore {
     } catch (error) {
       const message = error instanceof Error ? error.message : '알 수 없는 오류';
       this.set({ saveState: 'error', saveError: message });
-      this.toast('error', `자동 저장에 실패했습니다. 기존에 저장된 프로젝트는 유지됩니다. (${message})`, 7000);
+      this.toast('error', `자동 저장에 실패했어요. 이전에 저장된 프로젝트는 그대로 있어요. (${message})`, 7000);
       return false;
     }
   }
@@ -567,21 +655,21 @@ export class EditorStore {
     const layer = createTextLayer(this.state.doc, { brand: this.getActiveBrandKit() });
     this.updateDoc((d) => addLayer(d, layer));
     this.setSelection([layer.id]);
-    this.set({ rightOpen: true, rightTab: 'props' });
+    this.set({ editPanelOpen: true, editTab: 'props' });
   }
 
   addShapeLayer(shape: ShapeKind): void {
     const layer = createShapeLayer(this.state.doc, shape, { brand: this.getActiveBrandKit() });
     this.updateDoc((d) => addLayer(d, layer));
     this.setSelection([layer.id]);
-    this.set({ rightOpen: true, rightTab: 'props' });
+    this.set({ editPanelOpen: true, editTab: 'props' });
   }
 
   addImageSlot(): void {
     const layer = createImageSlotLayer(this.state.doc);
     this.updateDoc((d) => addLayer(d, layer));
     this.setSelection([layer.id]);
-    this.set({ rightOpen: true, rightTab: 'props' });
+    this.set({ editPanelOpen: true, editTab: 'props' });
   }
 
   deleteSelected(): void {
@@ -591,7 +679,7 @@ export class EditorStore {
       return layer && !layer.locked;
     });
     if (!ids.length) {
-      if (s.selection.length) this.toast('info', '잠긴 레이어는 삭제할 수 없습니다. 먼저 잠금을 해제해 주세요.');
+      if (s.selection.length) this.toast('info', '잠긴 레이어는 삭제할 수 없어요. 먼저 잠금을 풀어 주세요.');
       return;
     }
     this.updateDoc((d) => removeLayers(d, ids));
@@ -608,7 +696,7 @@ export class EditorStore {
       return created.length > 0;
     });
     if (!created.length) {
-      this.toast('info', `레이어는 최대 ${MAX_LAYERS}개까지 추가할 수 있습니다.`);
+      this.toast('info', `레이어는 최대 ${MAX_LAYERS}개까지 추가할 수 있어요.`);
       return;
     }
     this.setSelection(created);
@@ -671,7 +759,7 @@ export class EditorStore {
   groupSelected(): void {
     const s = this.state;
     if (s.selection.length < 2) {
-      this.toast('info', '그룹으로 묶을 레이어를 2개 이상 선택해 주세요.');
+      this.toast('info', '그룹으로 묶을 레이어를 2개 이상 골라 주세요.');
       return;
     }
     let gid: string | null = null;
@@ -679,7 +767,7 @@ export class EditorStore {
       gid = groupLayers(d, s.selection);
       return gid !== null;
     });
-    if (gid) this.toast('ok', '선택한 레이어를 그룹으로 묶었습니다.');
+    if (gid) this.toast('ok', '선택한 레이어를 그룹으로 묶었어요.');
   }
 
   ungroupSelected(): void {
@@ -715,21 +803,21 @@ export class EditorStore {
     const kit = this.state.brandKits.find((k) => k.id === kitId);
     if (!kit) return;
     this.updateDoc((d) => applyBrandKitToArtboard(d, kit, 2));
-    this.toast('ok', `브랜드 키트 "${kit.name}"을(를) 적용했습니다.`);
+    this.toast('ok', `브랜드 키트 "${kit.name}"을(를) 적용했어요.`);
   }
 
   insertBrandLogo(kitId: string): void {
     const kit = this.state.brandKits.find((k) => k.id === kitId);
     if (!kit) return;
     if (!kit.logoAssetId) {
-      this.toast('info', '이 브랜드 키트에는 로고가 없습니다. 브랜드 탭에서 로고를 등록해 주세요.');
+      this.toast('info', '이 브랜드 키트에는 로고가 없어요. 로고를 먼저 등록해 주세요.');
       return;
     }
     const layer = brandLogoLayer(this.state.doc, kit, this.state.assets[kit.logoAssetId]);
     if (!layer) return;
     this.updateDoc((d) => addLayer(d, layer));
     this.setSelection([layer.id]);
-    this.toast('ok', '브랜드 로고를 캔버스에 추가했습니다.');
+    this.toast('ok', '브랜드 로고를 추가했어요.');
   }
 
   applyBrandColorToSelection(color: string): void {
@@ -770,10 +858,10 @@ export class EditorStore {
 
   async importImageFile(file: File): Promise<AssetRecord> {
     if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
-      throw new Error('PNG·JPEG·WebP·GIF 이미지만 사용할 수 있습니다.');
+      throw new Error('PNG·JPEG·WebP·GIF 이미지만 쓸 수 있어요.');
     }
     if (file.size > MAX_FILE_BYTES) {
-      throw new Error('이미지 파일은 12MB 이하만 사용할 수 있습니다.');
+      throw new Error('이미지 파일은 12MB 이하만 쓸 수 있어요.');
     }
     const raw = await readFileAsDataUrl(file);
     const shrunk = await downscaleDataUrl(raw, MAX_IMAGE_DIMENSION);
@@ -788,9 +876,9 @@ export class EditorStore {
       size: shrunk.dataUrl.length,
       createdAt: nowIso(),
     };
-    if (asset.size > MAX_ASSET_BYTES) throw new Error('이미지가 너무 큽니다. 더 작은 이미지를 사용해 주세요.');
+    if (asset.size > MAX_ASSET_BYTES) throw new Error('이미지가 너무 커요. 더 작은 이미지를 써 주세요.');
     const checked = AssetSchema.safeParse(asset);
-    if (!checked.success) throw new Error('이미지 데이터가 허용된 래스터 형식(PNG·JPEG·WebP·GIF)에 맞지 않습니다.');
+    if (!checked.success) throw new Error('허용된 이미지 형식(PNG·JPEG·WebP·GIF)에 맞지 않아요.');
     await putAssetRecord(checked.data);
     this.set({
       assets: { ...this.state.assets, [checked.data.id]: checked.data },
@@ -824,10 +912,10 @@ export class EditorStore {
       });
       this.updateDoc((d) => addLayer(d, layer));
       this.setSelection([layer.id]);
-      this.set({ rightOpen: true, rightTab: 'props' });
-      this.toast('ok', `이미지 "${asset.name}"을(를) 추가했습니다.`);
+      this.set({ editPanelOpen: true, editTab: 'props' });
+      this.toast('ok', `이미지 "${asset.name}"을(를) 추가했어요.`);
     } catch (error) {
-      this.toast('error', `이미지를 추가하지 못했습니다: ${error instanceof Error ? error.message : '오류'}`);
+      this.toast('error', `이미지를 추가하지 못했어요: ${error instanceof Error ? error.message : '오류'}`);
     }
   }
 
@@ -841,9 +929,9 @@ export class EditorStore {
         layer.crop = { x: 0, y: 0, w: 1, h: 1 };
         return true;
       });
-      this.toast('ok', `이미지를 "${asset.name}"(으)로 교체했습니다.`);
+      this.toast('ok', `이미지를 "${asset.name}"(으)로 바꿨어요.`);
     } catch (error) {
-      this.toast('error', `이미지를 교체하지 못했습니다: ${error instanceof Error ? error.message : '오류'}`);
+      this.toast('error', `이미지를 바꾸지 못했어요: ${error instanceof Error ? error.message : '오류'}`);
     }
   }
 
@@ -851,9 +939,9 @@ export class EditorStore {
     try {
       const asset = await this.importImageFile(file);
       await this.updateBrandKit(kitId, { logoAssetId: asset.id });
-      this.toast('ok', `브랜드 로고 "${asset.name}"을(를) 등록했습니다.`);
+      this.toast('ok', `브랜드 로고 "${asset.name}"을(를) 등록했어요.`);
     } catch (error) {
-      this.toast('error', `로고를 등록하지 못했습니다: ${error instanceof Error ? error.message : '오류'}`);
+      this.toast('error', `로고를 등록하지 못했어요: ${error instanceof Error ? error.message : '오류'}`);
     }
   }
 
@@ -869,40 +957,39 @@ export class EditorStore {
     this.set({ projects });
   }
 
-  async newProject(input: { name: string; width: number; height: number; withStarter?: boolean }): Promise<void> {
-    const kit = this.getActiveBrandKit() ?? this.state.brandKits[0] ?? null;
-    const doc = createBlankDocument({
-      name: input.name,
-      width: input.width,
-      height: input.height,
-      withStarter: input.withStarter !== false,
-      brandKitId: kit?.id ?? null,
-      brand: kit,
-    });
+  private async loadStoredChat(projectId: string): Promise<StoredChat> {
     try {
-      await this.saveProjectRecord({
-        id: doc.id,
-        name: doc.name,
-        doc,
-        createdAt: doc.createdAt,
-        updatedAt: doc.updatedAt,
-      });
-      await setKv('lastProjectId', doc.id).catch(() => undefined);
-      this.lastCoalesce = null;
-      this.set({
-        doc,
-        docRev: this.state.docRev + 1,
-        docSource: 'ui',
-        selection: [],
-        history: { past: [], future: [] },
-        saveState: 'saved',
-        saveError: null,
-        zoomMode: 'fit',
-        dialogs: { ...this.state.dialogs, newProject: false, projects: false },
-      });
-      this.toast('ok', `새 프로젝트 "${doc.name}"을(를) 만들었습니다.`);
-    } catch (error) {
-      this.toast('error', `프로젝트를 저장하지 못했습니다: ${error instanceof Error ? error.message : '오류'}`);
+      const raw = await getKv<StoredChat | null>(CHAT_KEY(projectId), null);
+      if (!raw || !Array.isArray(raw.messages)) return { messages: [], drafts: {} };
+      const messages = raw.messages.filter((m) => m && typeof m.id === 'string' && !m.pending);
+      const drafts: Record<string, DraftPayload> = {};
+      if (raw.drafts && typeof raw.drafts === 'object') {
+        for (const [id, payload] of Object.entries(raw.drafts)) {
+          try {
+            drafts[id] = { doc: parseDocument(payload.doc) };
+          } catch {
+            /* ignore a corrupt draft */
+          }
+        }
+      }
+      return { messages, drafts };
+    } catch {
+      return { messages: [], drafts: {} };
+    }
+  }
+
+  private async persistChat(projectId: string, messages: ChatMessage[], drafts: Record<string, DraftPayload>): Promise<void> {
+    if (!isIndexedDbAvailable()) return;
+    const trimmed = sanitizeMessagesForSave(messages);
+    const keep = collectPendingDraftIds(trimmed);
+    const keptDrafts: Record<string, DraftPayload> = {};
+    for (const id of keep) {
+      if (drafts[id]) keptDrafts[id] = drafts[id];
+    }
+    try {
+      await setKv(CHAT_KEY(projectId), { messages: trimmed, drafts: keptDrafts } satisfies StoredChat);
+    } catch {
+      /* chat persistence is best-effort; the design itself is saved separately */
     }
   }
 
@@ -916,8 +1003,11 @@ export class EditorStore {
         await this.persistNow();
       }
       const loaded = parseDocument(record.doc);
+      const stored = await this.loadStoredChat(id);
       this.lastCoalesce = null;
+      this.abortController?.abort();
       this.set({
+        screen: 'studio',
         doc: loaded,
         docRev: this.state.docRev + 1,
         docSource: 'ui',
@@ -926,12 +1016,55 @@ export class EditorStore {
         saveState: 'saved',
         saveError: null,
         zoomMode: 'fit',
-        dialogs: { ...this.state.dialogs, projects: false },
+        editPanelOpen: false,
+        editTab: 'layers',
+        mobileChatOpen: false,
+        exportMenuOpen: false,
+        settingsOpen: false,
+      });
+      this.setAi({
+        chat: stored.messages,
+        chatDrafts: stored.drafts,
+        busy: false,
+        stage: null,
+        error: null,
+        needsKey: false,
+        attachment: null,
       });
       await setKv('lastProjectId', loaded.id).catch(() => undefined);
     } catch (error) {
-      this.toast('error', `프로젝트를 열지 못했습니다: ${error instanceof Error ? error.message : '오류'}`);
+      this.toast('error', `프로젝트를 열지 못했어요: ${error instanceof Error ? error.message : '오류'}`);
     }
+  }
+
+  goHome(): void {
+    this.abortController?.abort();
+    this.abortController = null;
+    if (this.saveTimer) {
+      clearTimeout(this.saveTimer);
+      this.saveTimer = null;
+      void this.persistNow();
+    }
+    this.lastCoalesce = null;
+    this.set({
+      screen: 'home',
+      selection: [],
+      editPanelOpen: false,
+      mobileChatOpen: false,
+      exportMenuOpen: false,
+      settingsOpen: false,
+      resizeOpen: false,
+      zoomMode: 'fit',
+    });
+    this.setAi({
+      homeChat: [],
+      homeDrafts: {},
+      busy: false,
+      stage: null,
+      error: null,
+      needsKey: false,
+      attachment: null,
+    });
   }
 
   async duplicateProject(id?: string): Promise<void> {
@@ -949,6 +1082,7 @@ export class EditorStore {
       await setKv('lastProjectId', copy.id).catch(() => undefined);
       this.lastCoalesce = null;
       this.set({
+        screen: 'studio',
         doc: copy,
         docRev: this.state.docRev + 1,
         docSource: 'ui',
@@ -956,40 +1090,78 @@ export class EditorStore {
         history: { past: [], future: [] },
         saveState: 'saved',
         zoomMode: 'fit',
-        dialogs: { ...this.state.dialogs, projects: false },
+        editPanelOpen: false,
+        mobileChatOpen: false,
       });
-      this.toast('ok', `복제본 "${copy.name}"을(를) 열었습니다. 원본은 그대로 보존됩니다.`);
+      this.setAi({ chat: [], chatDrafts: {}, error: null, needsKey: false, attachment: null });
+      this.toast('ok', `복제본 "${copy.name}"을(를) 열었어요. 원본은 그대로 있어요.`);
     } catch (error) {
-      this.toast('error', `프로젝트를 복제하지 못했습니다: ${error instanceof Error ? error.message : '오류'}`);
+      this.toast('error', `프로젝트를 복제하지 못했어요: ${error instanceof Error ? error.message : '오류'}`);
     }
   }
 
   async deleteProject(id: string): Promise<void> {
-    if (this.state.projects.length <= 1) {
-      this.toast('info', '마지막 프로젝트는 삭제할 수 없습니다.');
-      return;
-    }
     try {
       await deleteProjectRecord(id);
+      await deleteKv(CHAT_KEY(id)).catch(() => undefined);
       const remaining = this.state.projects.filter((p) => p.id !== id);
       this.set({ projects: remaining });
-      if (this.state.doc.id === id) {
-        const next = remaining[0];
-        const loaded = parseDocument(next.doc);
-        this.lastCoalesce = null;
-        this.set({
-          doc: loaded,
-          docRev: this.state.docRev + 1,
-          docSource: 'ui',
-          selection: [],
-          history: { past: [], future: [] },
-          zoomMode: 'fit',
-        });
-        await setKv('lastProjectId', loaded.id).catch(() => undefined);
+      if (this.state.screen === 'studio' && this.state.doc.id === id) {
+        this.goHome();
       }
-      this.toast('ok', '프로젝트를 삭제했습니다.');
+      this.toast('ok', '프로젝트를 삭제했어요.');
     } catch (error) {
-      this.toast('error', `프로젝트를 삭제하지 못했습니다: ${error instanceof Error ? error.message : '오류'}`);
+      this.toast('error', `프로젝트를 삭제하지 못했어요: ${error instanceof Error ? error.message : '오류'}`);
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Examples                                                            */
+  /* ------------------------------------------------------------------ */
+
+  async openExample(exampleId: string): Promise<void> {
+    const example = findExample(exampleId);
+    if (!example) return;
+    try {
+      if (isIndexedDbAvailable()) {
+        await putAssetRecord(example.asset);
+      }
+      const now = nowIso();
+      const doc = cloneDoc(example.doc);
+      doc.id = uid('proj');
+      doc.name = example.title;
+      doc.createdAt = now;
+      doc.updatedAt = now;
+      for (const layer of doc.layers) layer.id = uid('l');
+      const record: ProjectRecord = { id: doc.id, name: doc.name, doc, createdAt: now, updatedAt: now };
+      await this.saveProjectRecord(record);
+      const welcome = newMessage('assistant', '예시 디자인으로 시작했어요. 바꾸고 싶은 부분을 아래에 편하게 적어 보세요.', {
+        kind: 'text',
+      });
+      this.lastCoalesce = null;
+      this.set({
+        screen: 'studio',
+        doc,
+        docRev: this.state.docRev + 1,
+        docSource: 'ui',
+        selection: [],
+        history: { past: [], future: [] },
+        assets: { ...this.state.assets, [example.asset.id]: example.asset },
+        assetsRev: this.state.assetsRev + 1,
+        saveState: 'saved',
+        saveError: null,
+        zoomMode: 'fit',
+        editPanelOpen: false,
+        editTab: 'layers',
+        mobileChatOpen: false,
+        exportMenuOpen: false,
+        settingsOpen: false,
+      });
+      this.setAi({ chat: [welcome], chatDrafts: {}, busy: false, stage: null, error: null, needsKey: false, attachment: null });
+      await setKv('lastProjectId', doc.id).catch(() => undefined);
+      await this.persistChat(doc.id, [welcome], {});
+    } catch (error) {
+      this.toast('error', `예시를 열지 못했어요: ${error instanceof Error ? error.message : '오류'}`);
     }
   }
 
@@ -1021,14 +1193,12 @@ export class EditorStore {
         history: { past: [], future: [] },
         saveState: 'saved',
         zoomMode: 'fit',
-        dialogs: { ...this.state.dialogs, resize: false },
+        resizeOpen: false,
       });
-      this.toast(
-        'ok',
-        `복제본(${doc.artboard.width}×${doc.artboard.height})을 만들었습니다. 원본은 그대로 보존됩니다.`,
-      );
+      this.setAi({ chat: [], chatDrafts: {} });
+      this.toast('ok', `복제본(${doc.artboard.width}×${doc.artboard.height})을 만들었어요. 원본은 그대로 있어요.`);
     } catch (error) {
-      this.toast('error', `복사본을 저장하지 못했습니다: ${error instanceof Error ? error.message : '오류'}`);
+      this.toast('error', `복사본을 저장하지 못했어요: ${error instanceof Error ? error.message : '오류'}`);
     }
   }
 
@@ -1036,11 +1206,22 @@ export class EditorStore {
   /* Export / package                                                    */
   /* ------------------------------------------------------------------ */
 
-  async runExport(format: 'png' | 'svg' | 'pdf', scale: number): Promise<void> {
+  private defaultScaleFor(format: ExportFormat): number {
+    const doc = this.state.doc;
+    if (format === 'svg') return 1;
+    const preferred = 2;
+    if (evaluateExportBudget(doc, preferred).allowed) return preferred;
+    if (evaluateExportBudget(doc, 1).allowed) return 1;
+    return preferred;
+  }
+
+  async runExport(format: ExportFormat, scaleOverride?: number): Promise<void> {
     if (this.state.exporting) return;
-    this.set({ exporting: true });
+    if (this.state.screen !== 'studio') return;
+    this.set({ exporting: true, exportMenuOpen: false });
     const doc = this.state.doc;
     const assets = this.state.assets;
+    const scale = scaleOverride ?? this.defaultScaleFor(format);
     try {
       if (format === 'png') {
         const res = await exportPng(doc, assets, scale);
@@ -1056,7 +1237,7 @@ export class EditorStore {
           warnings: [],
         };
         this.set({ lastExport: info });
-        this.toast('ok', `PNG 내보내기 완료 — ${filename} (${res.width}×${res.height} px, ${Math.round(res.blob.size / 1024)} KB)`);
+        this.toast('ok', `PNG 저장 완료 — ${filename} (${Math.round(res.blob.size / 1024)} KB)`);
       } else if (format === 'svg') {
         const res = exportSvg(doc, assets);
         const blob = new Blob([res.svg], { type: 'image/svg+xml;charset=utf-8' });
@@ -1074,7 +1255,7 @@ export class EditorStore {
         this.set({ lastExport: info });
         this.toast(
           'ok',
-          `SVG 내보내기 완료 — ${filename} (${Math.round(blob.size / 1024)} KB)${res.warnings.length ? ` · 참고 ${res.warnings.length}건` : ''}`,
+          `SVG 저장 완료 — ${filename} (${Math.round(blob.size / 1024)} KB)${res.warnings.length ? ` · 참고 ${res.warnings.length}건` : ''}`,
         );
       } else {
         const res = await exportPdf(doc, assets, scale);
@@ -1087,15 +1268,15 @@ export class EditorStore {
           width: doc.artboard.width,
           height: doc.artboard.height,
           detail: `${res.widthPt}×${res.heightPt} pt (${res.orientation}) · ${scale}x 래스터`,
-          warnings: ['PDF는 글꼴·이미지를 고해상도 래스터로 포함합니다. 벡터가 필요하면 SVG를 사용하세요.'],
+          warnings: ['PDF는 글꼴·이미지를 고해상도 래스터로 포함해요. 벡터가 필요하면 SVG를 써 주세요.'],
         };
         this.set({ lastExport: info });
-        this.toast('ok', `PDF 내보내기 완료 — ${filename} (${res.widthPt}×${res.heightPt} pt, ${Math.round(res.blob.size / 1024)} KB)`);
+        this.toast('ok', `PDF 저장 완료 — ${filename} (${Math.round(res.blob.size / 1024)} KB)`);
       }
     } catch (error) {
       this.toast(
         'error',
-        `내보내기에 실패했습니다: ${error instanceof Error ? error.message : '오류'} — 원본 디자인은 그대로 유지됩니다.`,
+        `내보내지 못했어요: ${error instanceof Error ? error.message : '오류'} — 원본 디자인은 그대로예요.`,
         7000,
       );
     } finally {
@@ -1104,6 +1285,7 @@ export class EditorStore {
   }
 
   exportPackage(): void {
+    if (this.state.screen !== 'studio') return;
     try {
       const pkg = buildPackage(this.state.doc, this.state.brandKits, this.state.assets);
       const blob = new Blob([packageToJson(pkg)], { type: 'application/json' });
@@ -1111,21 +1293,17 @@ export class EditorStore {
       downloadBlob(blob, filename);
       this.toast(
         'ok',
-        `프로젝트 패키지를 내보냈습니다 — ${filename} (자산 ${pkg.assets.length}개, ${Math.round(blob.size / 1024)} KB)`,
+        `프로젝트 파일을 저장했어요 — ${filename} (이미지 ${pkg.assets.length}개, ${Math.round(blob.size / 1024)} KB)`,
       );
     } catch (error) {
-      this.toast('error', `패키지를 내보내지 못했습니다: ${error instanceof Error ? error.message : '오류'}`);
+      this.toast('error', `프로젝트 파일을 저장하지 못했어요: ${error instanceof Error ? error.message : '오류'}`);
     }
   }
 
   async importPackageFile(file: File): Promise<void> {
     try {
       const text = await file.text();
-      // 1) Synchronous strict schema: format/version/document, asset data URL
-      //    structure, canonical base64, MIME magic and byte ceiling.
       const pkg = parsePackageText(text);
-      // 2) Real raster decode of every embedded image BEFORE any write. A bad
-      //    package must never touch existing projects/assets/brand kits.
       await verifyPackageAssets(pkg);
       const existing = {
         projects: this.state.projects,
@@ -1133,7 +1311,6 @@ export class EditorStore {
         brandKits: this.state.brandKits,
       };
       const plan = planPackageImport(pkg, existing);
-      // 3) Single IndexedDB transaction; aborts as a whole on failure.
       await writeImportPlan(plan);
       const assets = { ...this.state.assets };
       for (const a of plan.assets) assets[a.id] = a;
@@ -1150,7 +1327,8 @@ export class EditorStore {
         assets,
         assetsRev: this.state.assetsRev + 1,
         brandKits,
-        doc: plan.project.doc,
+        screen: 'studio',
+        doc: parseDocument(plan.project.doc),
         docRev: this.state.docRev + 1,
         docSource: 'ui',
         selection: [],
@@ -1158,13 +1336,17 @@ export class EditorStore {
         saveState: 'saved',
         saveError: null,
         zoomMode: 'fit',
+        editPanelOpen: false,
+        mobileChatOpen: false,
+        settingsOpen: false,
       });
+      this.setAi({ chat: [], chatDrafts: {}, busy: false, error: null, needsKey: false, attachment: null });
       await setKv('lastProjectId', plan.project.id).catch(() => undefined);
-      this.toast('ok', `패키지에서 프로젝트 "${plan.project.name}"을(를) 가져왔습니다.`);
+      this.toast('ok', `프로젝트 파일에서 "${plan.project.name}"을(를) 열었어요.`);
     } catch (error) {
       this.toast(
         'error',
-        `패키지를 가져오지 못했습니다: ${error instanceof Error ? error.message : '오류'} — 기존 데이터는 그대로 유지됩니다.`,
+        `프로젝트 파일을 가져오지 못했어요: ${error instanceof Error ? error.message : '오류'} — 기존 데이터는 그대로예요.`,
         7000,
       );
     }
@@ -1194,166 +1376,408 @@ export class EditorStore {
     this.set({ zoomMode: 'fit' });
   }
 
-  setPanel(patch: Partial<Pick<EditorState, 'leftOpen' | 'rightOpen' | 'rightTab'>>): void {
-    this.set(patch);
+  openEditPanel(tab: EditTab = 'layers'): void {
+    this.set({ editPanelOpen: true, editTab: tab, mobileChatOpen: false, exportMenuOpen: false });
   }
 
-  openDialog(name: keyof DialogState): void {
-    this.set({ dialogs: { ...this.state.dialogs, [name]: true } });
+  closeEditPanel(): void {
+    this.set({ editPanelOpen: false });
   }
 
-  closeDialog(name: keyof DialogState): void {
-    this.set({ dialogs: { ...this.state.dialogs, [name]: false } });
+  setEditTab(tab: EditTab): void {
+    this.set({ editTab: tab });
+  }
+
+  setMobileChatOpen(open: boolean): void {
+    this.set({ mobileChatOpen: open, exportMenuOpen: false });
+  }
+
+  setExportMenuOpen(open: boolean): void {
+    this.set({ exportMenuOpen: open, mobileChatOpen: false });
+  }
+
+  openSettings(): void {
+    this.set({ settingsOpen: true, exportMenuOpen: false, mobileChatOpen: false });
+  }
+
+  closeSettings(): void {
+    this.set({ settingsOpen: false });
+  }
+
+  openResize(): void {
+    this.set({ resizeOpen: true, exportMenuOpen: false, mobileChatOpen: false });
+  }
+
+  closeResize(): void {
+    this.set({ resizeOpen: false });
   }
 
   /* ------------------------------------------------------------------ */
   /* AI (BYOK)                                                           */
   /* ------------------------------------------------------------------ */
 
-  setAiConfig(patch: Partial<Pick<AiState, 'provider' | 'model' | 'baseUrl' | 'apiKey' | 'sessionOnly' | 'prompt' | 'purpose' | 'mode'>>): void {
+  setAiConfig(
+    patch: Partial<Pick<AiState, 'apiKey' | 'sessionOnly' | 'textModel' | 'imageModel'>>,
+  ): void {
     const next: AiState = { ...this.state.ai, ...patch };
-    if (patch.provider && patch.provider !== this.state.ai.provider) {
-      next.model = providerInfo(patch.provider).defaultModel;
-      next.baseUrl = patch.provider === 'compatible' ? this.state.ai.baseUrl : '';
-      next.error = null;
-    }
     this.setAi(next);
-    writeSessionAi(next);
+    writeSessionAi(next.apiKey, next.sessionOnly);
+    if (patch.textModel !== undefined || patch.imageModel !== undefined) {
+      writeSavedModels(next.textModel, next.imageModel);
+    }
+    if ((patch.apiKey !== undefined && patch.apiKey.trim()) || patch.textModel || patch.imageModel) {
+      this.setAi({ error: null, needsKey: false });
+    }
   }
 
-  aiClearError(): void {
-    this.setAi({ error: null, status: this.state.ai.status === 'error' ? 'idle' : this.state.ai.status });
+  clearApiKey(): void {
+    this.setAi({ apiKey: '', error: null, needsKey: false });
+    writeSessionAi('', false);
   }
 
-  aiCancelRequest(): void {
+  private geminiConfig(): GeminiConfig {
+    const ai = this.state.ai;
+    return {
+      apiKey: ai.apiKey.trim(),
+      textModel: ai.textModel.trim() || DEFAULT_TEXT_MODEL,
+      imageModel: ai.imageModel.trim() || DEFAULT_IMAGE_MODEL,
+    };
+  }
+
+  async attachReference(file: File): Promise<void> {
+    try {
+      const asset = await this.importImageFile(file);
+      this.setAi({ attachment: { assetId: asset.id, name: asset.name }, error: null });
+    } catch (error) {
+      this.toast('error', error instanceof Error ? error.message : '이미지를 붙이지 못했어요.');
+    }
+  }
+
+  clearAttachment(): void {
+    this.setAi({ attachment: null });
+  }
+
+  cancelGeneration(): void {
     this.abortController?.abort();
   }
 
-  aiCancelPreview(): void {
-    this.setAi({ preview: null, status: 'idle', error: null });
+  private pushKeyRequired(target: 'home' | 'chat'): void {
+    const msg = newMessage(
+      'assistant',
+      'AI로 만들려면 설정에서 Gemini API 키를 한 번만 넣어 주세요. 키는 이 브라우저 밖으로 나가지 않아요.',
+      { kind: 'error', needsKey: true },
+    );
+    if (target === 'home') this.setAi({ homeChat: [...this.state.ai.homeChat, msg], error: msg.text, needsKey: true });
+    else this.setAi({ chat: [...this.state.ai.chat, msg], error: msg.text, needsKey: true });
+    this.set({ settingsOpen: true });
   }
 
-  async aiGenerate(): Promise<void> {
+  private async saveAssetsToStore(assets: AssetRecord[]): Promise<void> {
+    if (!assets.length) return;
+    if (isIndexedDbAvailable()) {
+      for (const a of assets) {
+        try {
+          await putAssetRecord(a);
+        } catch {
+          /* keep going: the in-memory asset still renders this session */
+        }
+      }
+    }
+    const merged = { ...this.state.assets };
+    for (const a of assets) merged[a.id] = a;
+    this.set({ assets: merged, assetsRev: this.state.assetsRev + 1 });
+  }
+
+  private async buildDraftCards(
+    drafts: GeneratedDraft[],
+  ): Promise<{ cards: ChatDraftCard[]; payloads: Record<string, DraftPayload> }> {
+    const cards: ChatDraftCard[] = [];
+    const payloads: Record<string, DraftPayload> = {};
+    for (const d of drafts) {
+      const preview = await renderThumbnail(d.doc, this.state.assets, 640);
+      const imageCount = d.doc.layers.filter((l) => l.type === 'image' && (l as { assetId?: string | null }).assetId).length;
+      cards.push({
+        id: d.id,
+        label: d.label,
+        previewDataUrl: preview,
+        layerCount: d.doc.layers.length,
+        imageCount,
+        ratioLabel: `${d.doc.artboard.width}×${d.doc.artboard.height}`,
+      });
+      payloads[d.id] = { doc: d.doc };
+    }
+    return { cards, payloads };
+  }
+
+  /* ---- home generation ---- */
+
+  async generateFromHome(prompt: string, ratioId: RatioId): Promise<void> {
     const s = this.state;
-    const ai = s.ai;
-    if (ai.status === 'loading') return;
-    const prompt = ai.prompt.trim();
-    if (!prompt) {
-      this.setAi({ error: '프롬프트를 입력해 주세요.', status: 'error' });
+    const text = prompt.trim();
+    if (!text || s.ai.busy) return;
+
+    const userMsg = newMessage('user', text, {
+      attachmentNames: s.ai.attachment ? [s.ai.attachment.name] : undefined,
+    });
+    if (!s.ai.apiKey.trim()) {
+      this.setAi({ homeChat: [...s.ai.homeChat, userMsg] });
+      this.pushKeyRequired('home');
       return;
     }
-    const info = providerInfo(ai.provider);
-    const doc = s.doc;
-    const brandKit = this.getActiveBrandKit();
-    const selectedLayers = doc.layers.filter((l) => s.selection.includes(l.id));
-    const mode: 'artboard' | 'selection' = ai.mode === 'selection' && selectedLayers.length > 0 ? 'selection' : 'artboard';
-    const input = {
-      prompt,
-      purpose: ai.purpose,
-      mode,
-      artboard: { width: doc.artboard.width, height: doc.artboard.height },
-      brandKit,
-      selectedLayers,
-    };
 
+    const attachment = s.ai.attachment ? s.assets[s.ai.attachment.assetId] ?? null : null;
+    const ratio = ratioById(ratioId);
+    const pending = newMessage('assistant', '디자인을 구상하고 있어요…', { pending: true, kind: 'text' });
     this.abortController = new AbortController();
     const signal = this.abortController.signal;
-    this.setAi({ status: 'loading', error: null, preview: null });
+    this.setAi({
+      homeChat: [...s.ai.homeChat, userMsg, pending],
+      attachment: null,
+      busy: true,
+      stage: '디자인 방향을 구상하는 중',
+      error: null,
+      needsKey: false,
+    });
 
     try {
-      let raw: unknown;
-      if (ai.provider === 'mock') {
-        raw = buildMockDraft(input);
-      } else {
-        const { system, user } = buildGenerationPrompt(input);
-        const settings: AiSettings = {
-          provider: ai.provider,
-          model: ai.model,
-          baseUrl: ai.baseUrl,
-          apiKey: ai.apiKey,
-        };
-        raw = await callModel(settings, { system, user, signal });
-      }
-
-      const draft = parseDraft(raw);
-      const layers = draftToLayers(draft, doc, brandKit);
-      if (!layers.length) {
-        throw new AiError('schema', '초안에 반영할 수 있는 레이어가 없습니다.');
-      }
-
-      // Build the hypothetical next document only for a preview image — the live
-      // document is untouched until the user presses "적용".
-      const previewDoc = cloneDoc(doc);
-      if (mode === 'artboard') {
-        previewDoc.layers = layers.map((l) => structuredClone(l));
-        if (draft.background) previewDoc.artboard.background = draft.background;
-      } else {
-        const selectedSet = new Set(s.selection);
-        const firstIndex = previewDoc.layers.findIndex((l) => selectedSet.has(l.id));
-        previewDoc.layers = previewDoc.layers.filter((l) => !selectedSet.has(l.id));
-        const insertAt = firstIndex < 0 ? previewDoc.layers.length : Math.min(firstIndex, previewDoc.layers.length);
-        previewDoc.layers.splice(insertAt, 0, ...layers.map((l) => structuredClone(l)));
-      }
-      const imageDataUrl = await renderDocumentPreview(previewDoc, s.assets);
-
-      this.setAi({
-        status: 'preview',
-        error: null,
-        preview: {
-          draft,
-          layers,
-          background: mode === 'artboard' ? (draft.background ?? null) : null,
-          mode,
-          selectedIds: mode === 'selection' ? s.selection.slice() : [],
-          title: draft.title?.trim() || 'AI 초안',
-          imageDataUrl,
+      const result: GenerationResult = await generateDesigns(
+        {
+          prompt: text,
+          artboard: { width: ratio.width, height: ratio.height },
+          reference: attachment,
+          name: ratio.name,
         },
+        {
+          config: this.geminiConfig(),
+          signal,
+          decodeImage: measureImageDataUrl,
+          onProgress: (_stage, detail) => this.setAi({ stage: detail ?? '만드는 중' }),
+        },
+      );
+      await this.saveAssetsToStore(result.drafts.flatMap((d) => d.assets));
+      const { cards, payloads } = await this.buildDraftCards(result.drafts);
+      const assistant = newMessage('assistant', result.direction, { kind: 'drafts', drafts: cards });
+      const fresh = this.state.ai.homeChat;
+      this.setAi({
+        homeChat: replaceMessage(fresh, pending.id, assistant),
+        homeDrafts: { ...this.state.ai.homeDrafts, ...payloads },
+        busy: false,
+        stage: null,
+        error: null,
       });
-      this.set({ rightOpen: true, rightTab: 'ai' });
     } catch (error) {
-      if (error instanceof AiError && error.code === 'aborted') {
-        this.setAi({ status: 'idle', error: null });
-        this.toast('info', '생성을 취소했습니다. 기존 디자인은 그대로 유지됩니다.');
-      } else {
-        const message = describeAiError(error);
-        this.setAi({ status: 'error', error: message, preview: null });
-        this.toast('error', `AI 초안 생성 실패: ${message}`, 7000);
-      }
+      const aborted = error instanceof AiError && error.code === 'aborted';
+      const message = aborted ? '생성을 취소했어요.' : describeAiError(error);
+      const needsKey = error instanceof AiError && (error.code === 'config' || error.code === 'auth');
+      const failed = newMessage('assistant', message, { kind: 'error', needsKey });
+      this.setAi({
+        homeChat: replaceMessage(this.state.ai.homeChat, pending.id, failed),
+        busy: false,
+        stage: null,
+        error: message,
+        needsKey,
+      });
     } finally {
       this.abortController = null;
-      void info;
     }
   }
 
-  aiApplyPreview(): void {
+  /* ---- studio chat edit ---- */
+
+  async sendChat(textInput: string): Promise<void> {
     const s = this.state;
-    const preview = s.ai.preview;
-    if (!preview) return;
-    this.updateDoc(
+    if (s.screen !== 'studio' || s.ai.busy) return;
+    const attachment = s.ai.attachment ? s.assets[s.ai.attachment.assetId] ?? null : null;
+    const text = textInput.trim() || (attachment ? '첨부한 이미지를 디자인에 활용해 주세요.' : '');
+    if (!text) return;
+
+    const userMsg = newMessage('user', text, {
+      attachmentNames: attachment ? [attachment.name] : undefined,
+    });
+    if (!s.ai.apiKey.trim()) {
+      this.setAi({ chat: [...s.ai.chat, userMsg] });
+      this.pushKeyRequired('chat');
+      return;
+    }
+
+    const history = s.ai.chat
+      .filter((m) => !m.pending && !m.needsKey && (m.kind === 'text' || m.kind === 'edit') && m.text.trim())
+      .slice(-8)
+      .map((m) => ({ role: m.role, text: m.text }));
+    const pending = newMessage('assistant', '수정하고 있어요…', { pending: true, kind: 'text' });
+    this.abortController = new AbortController();
+    const signal = this.abortController.signal;
+    this.setAi({
+      chat: [...s.ai.chat, userMsg, pending],
+      attachment: null,
+      busy: true,
+      stage: '수정 방향을 정리하는 중',
+      error: null,
+      needsKey: false,
+    });
+
+    const projectId = s.doc.id;
+    try {
+      const result: EditResult = await editDesign(
+        {
+          instruction: text,
+          doc: s.doc,
+          selection: s.selection,
+          reference: attachment,
+          brandKit: this.getActiveBrandKit(),
+          history,
+        },
+        {
+          config: this.geminiConfig(),
+          signal,
+          decodeImage: measureImageDataUrl,
+          onProgress: (_stage, detail) => this.setAi({ stage: detail ?? '만드는 중' }),
+        },
+      );
+
+      if (result.scope === 'full' && result.drafts?.length) {
+        await this.saveAssetsToStore(result.drafts.flatMap((d) => d.assets));
+        const { cards, payloads } = await this.buildDraftCards(result.drafts);
+        const assistant = newMessage('assistant', result.direction, { kind: 'drafts', drafts: cards });
+        const nextChat = replaceMessage(this.state.ai.chat, pending.id, assistant);
+        this.setAi({
+          chat: nextChat,
+          chatDrafts: { ...this.state.ai.chatDrafts, ...payloads },
+          busy: false,
+          stage: null,
+          error: null,
+        });
+        this.toast('info', '새 시안을 만들었어요. 마음에 드는 시안을 골라 주세요.');
+        await this.persistChat(projectId, nextChat, { ...this.state.ai.chatDrafts });
+        return;
+      }
+
+      await this.saveAssetsToStore(result.assets);
+      let changed = false;
+      if (result.doc) {
+        changed = this.updateDoc(
+          (draft) => {
+            if (result.applied === 0) return false;
+            draft.layers = result.doc!.layers;
+            draft.artboard = result.doc!.artboard;
+            return true;
+          },
+          { history: true, source: 'ui' },
+        );
+      }
+      const assistant = newMessage('assistant', result.direction, { kind: 'edit' });
+      const nextChat = replaceMessage(this.state.ai.chat, pending.id, assistant);
+      this.setAi({ chat: nextChat, busy: false, stage: null, error: null });
+      if (changed) await this.persistNow();
+      await this.persistChat(projectId, nextChat, this.state.ai.chatDrafts);
+      if (!changed && result.applied === 0 && result.skipped > 0) {
+        this.toast('info', '바꿀 수 있는 레이어를 찾지 못했어요. 잠금 여부를 확인해 주세요.');
+      }
+    } catch (error) {
+      const aborted = error instanceof AiError && error.code === 'aborted';
+      const message = aborted ? '수정을 취소했어요. 디자인은 그대로예요.' : describeAiError(error);
+      const needsKey = error instanceof AiError && (error.code === 'config' || error.code === 'auth');
+      const failed = newMessage('assistant', message, { kind: 'error', needsKey });
+      const nextChat = replaceMessage(this.state.ai.chat, pending.id, failed);
+      this.setAi({ chat: nextChat, busy: false, stage: null, error: message, needsKey });
+      await this.persistChat(projectId, nextChat, this.state.ai.chatDrafts);
+    } finally {
+      this.abortController = null;
+    }
+  }
+
+  /** Apply a draft card picked by the user (from home session or studio chat). */
+  async pickDraft(draftId: string): Promise<void> {
+    const s = this.state;
+    const fromHome = s.screen === 'home';
+    const payloadMap = fromHome ? s.ai.homeDrafts : s.ai.chatDrafts;
+    const messages = fromHome ? s.ai.homeChat : s.ai.chat;
+    const payload = payloadMap[draftId];
+    if (!payload) {
+      this.toast('info', '이 시안의 데이터가 남아 있지 않아요. 다시 만들어 주세요.');
+      return;
+    }
+    let draftDoc: DesignDocument;
+    try {
+      draftDoc = parseDocument(payload.doc);
+    } catch {
+      this.toast('error', '시안 데이터를 읽지 못했어요. 다시 만들어 주세요.');
+      return;
+    }
+    const markApplied = (list: ChatMessage[]): ChatMessage[] =>
+      list.map((m) =>
+        m.drafts ? { ...m, drafts: m.drafts.map((d) => (d.id === draftId ? { ...d, applied: true } : d)) } : m,
+      );
+
+    if (fromHome) {
+      const now = nowIso();
+      const record: ProjectRecord = {
+        id: draftDoc.id,
+        name: draftDoc.name,
+        doc: draftDoc,
+        createdAt: draftDoc.createdAt,
+        updatedAt: now,
+      };
+      try {
+        if (isIndexedDbAvailable()) await putProject(record);
+      } catch {
+        /* still continue in memory */
+      }
+      const nextChat = markApplied(messages);
+      const remainingDrafts: Record<string, DraftPayload> = { ...payloadMap };
+      delete remainingDrafts[draftId];
+      const projects = [record, ...s.projects.filter((p) => p.id !== record.id)].sort((a, b) =>
+        a.updatedAt < b.updatedAt ? 1 : -1,
+      );
+      this.lastCoalesce = null;
+      this.set({
+        screen: 'studio',
+        doc: draftDoc,
+        docRev: s.docRev + 1,
+        docSource: 'ui',
+        selection: [],
+        history: { past: [], future: [] },
+        projects,
+        saveState: isIndexedDbAvailable() ? 'saved' : 'error',
+        saveError: null,
+        zoomMode: 'fit',
+        editPanelOpen: false,
+        editTab: 'layers',
+        mobileChatOpen: false,
+        exportMenuOpen: false,
+      });
+      this.setAi({
+        homeChat: [],
+        homeDrafts: {},
+        chat: nextChat,
+        chatDrafts: remainingDrafts,
+        error: null,
+        needsKey: false,
+        attachment: null,
+      });
+      await setKv('lastProjectId', draftDoc.id).catch(() => undefined);
+      await this.persistChat(draftDoc.id, nextChat, remainingDrafts);
+      this.toast('ok', '시안을 열었어요. 채팅으로 고치거나 직접 편집할 수 있어요.');
+      return;
+    }
+
+    // studio: replace the current design (one undoable step)
+    const nextChat = markApplied(messages);
+    const remainingDrafts: Record<string, DraftPayload> = { ...payloadMap };
+    delete remainingDrafts[draftId];
+    const changed = this.updateDoc(
       (draft) => {
-        if (preview.mode === 'artboard') {
-          draft.layers = preview.layers.map((l) => structuredClone(l));
-          if (preview.background) draft.artboard.background = preview.background;
-        } else {
-          const selectedSet = new Set(preview.selectedIds);
-          const firstIndex = draft.layers.findIndex((l) => selectedSet.has(l.id));
-          draft.layers = draft.layers.filter((l) => !selectedSet.has(l.id));
-          const insertAt = firstIndex < 0 ? draft.layers.length : Math.min(firstIndex, draft.layers.length);
-          draft.layers.splice(insertAt, 0, ...preview.layers.map((l) => structuredClone(l)));
-        }
+        draft.layers = draftDoc.layers;
+        draft.artboard = draftDoc.artboard;
         return true;
       },
       { history: true, source: 'ui' },
     );
-    const info = providerInfo(s.ai.provider);
-    this.setSelection(preview.layers.map((l) => l.id).slice(0, MAX_LAYERS));
-    this.setAi({
-      status: 'idle',
-      error: null,
-      preview: null,
-      lastRun: { at: nowIso(), provider: s.ai.provider, live: info.live, layerCount: preview.layers.length },
-    });
-    this.toast('ok', 'AI 초안을 적용했습니다. Undo(Ctrl+Z)로 이전 상태를 되돌릴 수 있습니다.');
+    this.setAi({ chat: nextChat, chatDrafts: remainingDrafts, error: null, needsKey: false });
+    this.setSelection([]);
+    if (changed) await this.persistNow();
+    await this.persistChat(s.doc.id, nextChat, remainingDrafts);
+    this.toast('ok', '시안을 적용했어요. Undo로 이전 디자인을 되돌릴 수 있어요.');
   }
 
   /* ------------------------------------------------------------------ */
@@ -1368,6 +1792,7 @@ export class EditorStore {
     await closeDb();
     try {
       sessionStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem(MODELS_KEY);
     } catch {
       /* ignore */
     }
@@ -1379,7 +1804,3 @@ export class EditorStore {
 }
 
 export const editorStore = new EditorStore();
-
-export function normalizeRotation(angle: number): number {
-  return normalizeAngle(angle);
-}

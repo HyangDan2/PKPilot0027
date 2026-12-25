@@ -1,9 +1,9 @@
 {
   "name": "hd2lab-ai-design-studio",
   "private": true,
-  "version": "1.0.0-r10.mvp",
+  "version": "1.1.0-r10.redesign",
   "type": "module",
-  "description": "HD2Lab AI Design Studio — browser-local BYOK design workbench (PKPilot0027 R1.0 MVP)",
+  "description": "HD2Lab AI Design Studio — AI-first browser-local BYOK design app (PKPilot0027 R1.0 redesign)",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

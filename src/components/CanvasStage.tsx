@@ -238,8 +238,12 @@ export function CanvasStage() {
       if (!rect.width || !rect.height) return;
       const aw = snapshot.doc.artboard.width;
       const ah = snapshot.doc.artboard.height;
-      const pad = window.innerWidth < 1024 ? 32 : 80;
-      const fit = Math.min((rect.width - pad) / aw, (rect.height - pad) / ah);
+      const mobile = window.innerWidth < 1024;
+      const short = window.innerHeight < 520;
+      const pad = mobile ? (short ? 16 : 28) : 72;
+      // mobile keeps a fixed composer at the bottom of the stage
+      const bottomInset = mobile ? (short ? 96 : 150) : 0;
+      const fit = Math.min((rect.width - pad) / aw, (rect.height - pad - bottomInset) / ah);
       editorStore.applyFitZoom(Math.max(0.05, Math.min(4, fit)));
     };
     const observer = new ResizeObserver(computeFit);
