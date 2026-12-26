@@ -22,34 +22,6 @@ function luminance(rgb: number[]): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-function hexToRgb(hex: string): [number, number, number] {
-  const h = hex.replace('#', '');
-  const n = parseInt(h.length === 3 ? h.split('').map((c) => c + c).join('') : h, 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
-
-function relLum(hex: string): number {
-  const ch = (v: number) => {
-    const s = v / 255;
-    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-  };
-  const [r, g, b] = hexToRgb(hex);
-  return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b);
-}
-
-function contrast(a: string, b: string): number {
-  const l1 = relLum(a);
-  const l2 = relLum(b);
-  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
-}
-
-function blend(fg: string, bg: string, alpha: number): string {
-  const f = hexToRgb(fg);
-  const b = hexToRgb(bg);
-  const mix = f.map((v, i) => Math.round(v * alpha + b[i] * (1 - alpha)));
-  return `#${mix.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
-}
-
 async function activeProject(page: Page, name: string) {
   const rows = await readIdbProjects(page);
   const hits = rows.filter((r) => r.name === name);
@@ -164,7 +136,7 @@ test.describe('U17 — REV06 product advancement (content library · AI engine �
     );
   });
 
-  test('reusable asset library: 314 assets, Korean search + category filter, insert on canvas as editable image layer, replace selected layer', async ({ page }) => {
+  test('reusable asset library: 364 assets (REV07 photos + charts), Korean search + category filter, insert on canvas as editable image layer, replace selected layer', async ({ page }) => {
     const tracker = trackPage(page);
     await openExample(page, 'aurora-poster');
     await openEditTab(page, 'layers');
@@ -175,10 +147,10 @@ test.describe('U17 — REV06 product advancement (content library · AI engine �
     // default uploaded-assets tab still works alongside the bundled library tab
     await expect(page.getByTestId('assets-tab-mine')).toHaveAttribute('aria-selected', 'true');
     await page.getByTestId('assets-tab-library').click();
-    await expect(page.getByTestId('library-count')).toContainText('314');
+    await expect(page.getByTestId('library-count')).toContainText('364');
     await expect(page.locator('[data-testid="library-card"]').first()).toBeVisible();
 
-    await page.getByTestId('library-search').fill('커피');
+    await page.getByTestId('library-search').fill('라떼');
     await expect(page.locator('[data-testid="library-card"][data-library-key="art-brew"]')).toBeVisible();
     await page.getByTestId('library-cat-photo').click();
     await expect(page.locator('[data-testid="library-card"]')).toHaveCount(1);
@@ -277,26 +249,71 @@ test.describe('U17 — REV06 product advancement (content library · AI engine �
     expect(collapsed.overlap).toBe(0);
   });
 
-  test('AURORA subtitle "오 드 퍼퓸" contrast is crisp on an editable dark scrim layer; layout review dialog opens cleanly', async ({ page }) => {
+  test('AURORA poster: REV07 removes the boxy scrim over the bottle — subtitle sits in open negative space with WCAG-verified contrast against the real artwork pixels', async ({ page }) => {
     trackPage(page);
     await openExample(page, 'aurora-poster');
     await waitSaved(page);
     const doc = await activeProject(page, 'AURORA 퍼퓸 포스터');
+    const sub = doc.layers.find((l: any) => l.type === 'text' && l.text === '겨울의 첫 빛을 담은');
     const subType = doc.layers.find((l: any) => l.type === 'text' && l.text === '오 드 퍼퓸');
-    const scrim = doc.layers.find((l: any) => l.type === 'shape' && l.name === '부제 스크림');
-    expect(subType, 'editable subtitle layer stays text').toBeTruthy();
+    expect(sub, 'editable subtitle layer stays text').toBeTruthy();
+    expect(subType, 'editable type line stays text').toBeTruthy();
     expect(doc.layers.find((l: any) => l.type === 'image')).toBeTruthy(); // background art still underneath as its own layer
-    expect(scrim, 'editable dark scrim layer behind subtitle').toBeTruthy();
+    // the REV06 dark rounded rectangle is gone — no boxy scrim covers the hero bottle
+    expect(doc.layers.some((l: any) => l.type === 'shape' && l.name === '부제 스크림')).toBe(false);
+    // no large opaque panel sits behind the subtitle (the thin gold rule is a 64×4 line, not a scrim)
+    expect(doc.layers.some((l: any) => l.type === 'shape' && l.opacity >= 0.5 && l.width > 80 && l.height > 20 && l.x < 520 && l.y > 500 && l.y < 760)).toBe(false);
+    expect(sub.color).toBe('#FFF8EE');
+    expect(sub.fontWeight).toBeGreaterThanOrEqual(600);
     expect(subType.color).toBe('#FFF3E2');
     expect(subType.fontWeight).toBe(700);
-    expect(scrim.fill).toBe('#0F0918');
-    expect(scrim.opacity).toBeGreaterThanOrEqual(0.8);
-    // worst case: scrim composited over a pure white pixel still gives AAA-level contrast
-    const worstBg = blend(scrim.fill, '#FFFFFF', scrim.opacity);
-    expect(contrast(subType.color, worstBg)).toBeGreaterThanOrEqual(10);
-    // typical background from the poster's dark studio shadow
-    const typicalBg = blend(scrim.fill, '#574545', scrim.opacity);
-    expect(contrast(subType.color, typicalBg)).toBeGreaterThanOrEqual(12);
+    // the subtitle column stays left of the hero bottle (bottle edge ≈ x 505 in aurora.jpg)
+    expect(sub.x + sub.width).toBeLessThanOrEqual(500);
+    expect(subType.x + subType.width).toBeLessThanOrEqual(500);
+
+    // real artwork pixels behind both text boxes → minimum WCAG contrast ratio ≥ 4.5:1 (no scrim needed)
+    const art = await page.evaluate(async () => {
+      const img = new Image();
+      img.src = '/templates/art/aurora.jpg';
+      await img.decode();
+      const c = document.createElement('canvas');
+      c.width = img.naturalWidth;
+      c.height = img.naturalHeight;
+      const ctx = c.getContext('2d')!;
+      ctx.drawImage(img, 0, 0);
+      const data = ctx.getImageData(0, 0, c.width, c.height).data;
+      const rel = (r: number, g: number, b: number) => {
+        const f = (v: number) => {
+          const s = v / 255;
+          return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+        };
+        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+      };
+      const fgL = (h: string) => rel(parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16));
+      const minInBox = (x: number, y: number, w: number, h: number, fg: string) => {
+        const f = fgL(fg);
+        let min = 99;
+        for (let yy = y; yy < y + h; yy += 2) {
+          for (let xx = x; xx < x + w; xx += 2) {
+            const i = (yy * c.width + xx) * 4;
+            const L = rel(data[i], data[i + 1], data[i + 2]);
+            const ratio = (Math.max(f, L) + 0.05) / (Math.min(f, L) + 0.05);
+            if (ratio < min) min = ratio;
+          }
+        }
+        return min;
+      };
+      return {
+        width: c.width,
+        height: c.height,
+        subMin: minInBox(84, 628, 400, 54, '#FFF8EE'),
+        typeMin: minInBox(86, 688, 400, 38, '#FFF3E2'),
+      };
+    });
+    expect(art.width).toBe(1080);
+    expect(art.height).toBe(1350);
+    expect(art.subMin, 'subtitle min contrast against artwork pixels').toBeGreaterThanOrEqual(4.5);
+    expect(art.typeMin, 'type line min contrast against artwork pixels').toBeGreaterThanOrEqual(4.5);
 
     // layout review dialog from the Studio more menu
     await openMoreMenu(page);

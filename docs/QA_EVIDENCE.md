@@ -714,3 +714,69 @@ REV00 캡처(`u01-home-1440x900.png`, `u05-export-menu-1440x900.png`, `u06-home-
 - `ProjectsDialog` 훅 순서 위반(열 때마다 흰 화면) → 훅을 조기 반환 앞으로 이동.
 - 모바일 다이얼로그를 엣지-투-엣지 하단 시트로 통일(폭 390), 페이지 스트립이 편집 패널과 겹치지 않게 줄바꿈, 선택 바를 페이지 스트립 아래로 이동.
 - 문서의 옛 예시 문구 표(`REV02-1`)에서 치환 전 지명·인명 원문을 폐기 표기로 마스킹(PII 규칙).
+
+---
+
+## REV06 → REV07 — R2.0 콘텐츠 품질 · 생성 경험 강화 (PKPilot0027#5) — 2026-12-27 · 브랜치 `feat/rev06-product-advancement` · Draft PR #7 (DO NOT MERGE)
+
+증거 폴더: `/workspace/work/pk27-rev07-evidence/` — `before/`·`after/`(각 38장 + 보충), `metrics/before.json`·`metrics/after.json`, `exports/`(실제 내보내기 산출물), `screenshots/`(E2E 실화면), `logs/`, `raw-photos/`(30장 원본 PNG + 콘택트 시트), `contact-sheet-rev07-upgraded-templates-decks.jpg`.
+
+### 검증 표
+
+| 항목 | 결과 | 근거 |
+| --- | --- | --- |
+| `npm run typecheck` (`tsc --noEmit`) | **PASS** (0 errors) | `logs/typecheck.log` |
+| `npm run test` (Vitest) | **PASS 18 files / 144 tests** (신규 `tests/unit/rev07Quality.test.ts` 15개: KŌRI 캔들 의미·AURORA 스크림 제거·덱 4종 신규 슬라이드·critique 계약) | `logs/unit.log` |
+| `npm run build` | **PASS** (Vite 8, 4.0s) | `logs/build.log` |
+| `npx playwright test` (단일 워커, 청크 실행) | **PASS 18 files / 53 tests** (데스크톱 50 · 모바일 3 — 신규 `u18-rev07-quality.spec.ts` 7개 포함, 기존 u01/u04/u17 기대값 갱신) | `logs/e2e-*.log` |
+| PII grep 감사 | **0 matches** — repo + evidence 300파일 · 14패턴(금지 지명 4·대문자 로마자 4·실명/핸들/전화/이메일/회사) + 기존 단위 가드 `r11R30PiiGuard` 통과 | `logs/pii-audit.txt` |
+| 실 편집→저장→새로고침→내보내기 왕복 | 런치 덱 4번 슬라이드 `요약 문구` 텍스트 수정 → 저장 → 페이지 새로고침 → 프로젝트 다시 열기 → 텍스트 유지 확인 → 5페이지 PDF + 3200×1800 PNG 내보내기 | `u18` · `exports/u18-rev07-deck-launch-5p.pdf` · `exports/u18-rev07-deck-launch-flowchart.png` |
+| **Live BYOK Gemini** | **NOT RUN** — 실 API 키 없음. 생성 파이프라인·자가 점검·도구 라운드·변형 적용은 전부 결정론적 합성 전송(단위 `fetchImpl` 목 + E2E `geminiMock`)으로만 검증 | `tests/unit/rev07Quality.test.ts` · `tests/e2e/u18` |
+| **물리 iOS/Android 실기** | **NOT RUN** — Chromium 390×844(터치) 지표만 | `u18` mobile compact test · `u06`/`u13` |
+| **PO/오너 승인 · 머지** | **NOT RUN** — Draft PR #7 유지, `main`·Pages·Releases·`.github/workflows/` 미변경 | 브랜치 상태 |
+
+### Step 1 — 실제 아트워크 품질
+
+**의미 정합 감사(REV06 템플릿 전수 + 기존 카탈로그 스팟체크)**
+
+| 템플릿 | REV06 이전(문제) | REV07 이후(수정) |
+| --- | --- | --- |
+| KŌRI 포스터·SNS·상세 광고 (3종) | 캔들 사진 + `50ml · EAU DE PARFUM` · `₩98,000` 혼용 | 캔들 사진에 맞춰 **220g 소이 캔들 · 45시간 연소 · SOY WAX CANDLE · ₩58,000** + 캔들 케어 문구(첫 연소 2시간·심지 5mm) |
+| KŌRI 브랜드 제안 덱 (5p) | `50ml`·`프래그런스`·세럼 언급 잔존 | `고요함을 담은 소이 캔들` · `미니 캔들 재구매` · `캔들 전용 박스와 리본` · `220g·90g 동시 테스트` |
+| 카탈로그 메타 (KŌRI) | 프롬프트·키워드·스타일이 향수/EDP | 캔들·소이 캔들 키워드/프롬프트로 교체 (`향수` 키워드 제거) |
+| NOIR 사운드바 광고 | 추상 그래픽이 사운드바 자리에 | 신규 `rev07-soundbar` 실사진(월넛 콘솔 위 사운드바) |
+| 스피커 스펙 상세 | 추상 그래픽 | 신규 `rev07-speaker-sphere` 스피어 스피커 실사진 |
+| STUDIO MORU 덱 공간 쇼케이스(신규) | — | `빛이 머무는 거실, 한남` 문구에 맞는 신규 `rev07-interior-living` 채광 좋은 거실 사진 + 하단 명암 패널 + 페이지 번호 다크 크림슨 |
+
+- **AURORA 포스터**: `부제 스크림` 둥근 사각형(#0F0918 0.82, 486×146 @ 64,594 — 병 가장자리 침범) 삭제 → 부제·타입 라인을 왼쪽 여백(x 84–484, 병 시작 ≈ x 505)으로 정리. 실제 `aurora.jpg` 화소로 박스 내 최소 WCAG 대비 **5.60:1(부제 #FFF8EE) / 5.81:1(타입 라인 #FFF3E2) ≥ 4.5 AA** (E2E `u17` 실측). 모든 글자·도형·배경 사진은 개별 편집 레이어 유지.
+- **라이브러리 314 → 364종**: 신규 HD2Lab 오리지널 50종 — 산업 사진 30종(8개 산업군, 서로 다른 30개 피사체·30개 해시, webp 짧은 변 800px) + `차트` 선반 12종(800² 투명 PNG) + 아이콘 8종. 제3자 스톡·워터마크·글자·로고 0, 색 바꾼 복제 0. `docs/EXAMPLE_ASSETS.md` §11·`docs/licenses/CC0-1.0-HD2Lab-REV07.txt`에 파일별 SHA-256 기록.
+- **멀티페이지 덱 34 → 38슬라이드**: 피치덱 `경쟁 비교`(비교표 4행×4열, 모든 셀 텍스트 레이어) · 런치덱 `런치 플로우`(단계 박스 4 + 판단 노드 + YES/NO 분기선 + 핵심 지표 바) · 연간리포트 `대표의 편지`(에디토리얼 2단 편지 + 서명) · 모루 포트폴리오 `공간 쇼케이스`(풀블리드 사진 + 명암 패널) — 전부 개별 편집 레이어.
+
+### Step 2 — 모바일·PC 에셋 선택 단순화 (before → after 실측)
+
+| 지표 | before | after |
+| --- | --- | --- |
+| 모바일 228px 컴팩트 시트 — 화면 안에 실제 보이는 에셋 카드 | **0장** (첫 카드 top 895, 패널 바닥 844 밖) | **4장** (첫 카드 top 747–836, 썸네일 4개 즉시 노출) |
+| 모바일 컴팩트 — 첫 썸네일 보임 | false | **true** |
+| 모바일 컴팩트 — 헤더 구성 | 탭 + 검색 + 3줄 칩 | **한 줄 툴바**(분류 셀렉트 + 슬림 검색) · 칩은 펼침 시 노출 |
+| 모바일 캔버스 겹침 (compact / expanded) | 0 / 0 px | **0 / 0 px** (drawerH 228 / 540) |
+| 추가·교체 후 모바일 동작 | 에셋 탭이 편집 패널에 남음 | **컴팩트 시트 자동 닫힘 → 캔버스 복귀** (펼침 상태는 유지) |
+| PC 카드 높이 | 160 px | **115–119 px** (4열 밀도↑, 화면당 12 → 15장) |
+| PC 카드 메타 텍스트(해상도·분류 반복) | 있음 | **없음** (툴팁·aria-label로 이전) |
+| PC 카드 버튼 문구 | `캔버스에 추가` (긴 텍스트) | **아이콘 `+`(툴팁/aria-label)** + 선택 이미지 컨텍스트 시 `교체` 배지·버튼 |
+| 선택 이미지 교체 라벨 | `선택 이미지 교체` | **`교체`** (힌트 바: “선택한 이미지 배경 아트 · 썸네일을 누르면 이 레이어가 교체돼요”) |
+| 라이브러리 총계 | 314 | **364** (`차트` 선반 추가) |
+
+### Step 3 — AI 자가 점검·개선 계약 (선택)
+
+- `src/ai/critique.ts`: 선택적 `generate → render → observe → refine` — ① 실제 문서 렌더 프리뷰(Fabric PNG 720px, 모델에 이미지 첨부) ② 결정론적 계측(`reviewDocumentLayout` 레이아웃/대비/PPI + 글꼴 로드 체크 `browserFontCheck`) ③ 모델은 미학·의미·구성·목적만 판단(`verdict keep|refine`, `critique`, `issues`) ④ 필요 시 `toolCalls`(`search_library`, `search_fonts` 최대 4회) → 실제 라이브러리·OFL 글꼴 검색 결과를 한 번의 후속 호출로 전달 ⑤ `operations`는 기존 편집 플랜 적용기로 최소 수정(`update_layer`, `add_layer`, `use_library_asset`, `regenerate_image` 등).
+- **예산**: 기본 꺼짐. 켜면 초안당 텍스트 호출 최대 2회(검사 + 도구 후속 1회), 이미지 재생성 최대 1회, 라운드 1회. `keep` 판정은 정상 답(0건 수정). 하드코딩 좌표·강제 재작성·시나리오 상수 없음 — 모델이 준 연산만 적용. 취소(`AbortSignal`)·오류 시 완성된 초안을 그대로 반환. 토큰 사용량(`usageMetadata`)·호출 수를 `CritiqueBudgetReport`로 기록.
+- **UI**: 홈 작성란 아래 `AI 자가 점검·개선` 스위치(`auto-refine-toggle`, localStorage 유지) + 설정 `생성 품질` 체크박스. 결과는 어시스턴트 말풍선에 `AI 자가 점검: 유지 — …` 또는 `AI 자가 점검: N건 다듬음 (…)`로 표시. 진행 상태 `stage`에 ‘AI 자가 점검 중’.
+- **캠페인 절약 유지**: 공유 아트디렉션 캠페인(15→3 호출) 경로는 그대로이며 자가 점검 기본 꺼짐에서 텍스트 1 + 이미지 1(단일 초안) 등 기존 호출 수 불변(E2E `u18`에서 OFF 시 critique 요청 0건 실측).
+- **PDF 정직성**: 내보내기 PDF 선택 시 `export-pdf-note`로 “현재 페이지를 고해상도 래스터로 담음(한글 글꼴 임베드 없음) · 편집 가능한 벡터는 SVG(현재 페이지) · 실제 텍스트·벡터 PDF는 향후 로드맵”을 명시.
+
+### PASS / FAIL / NOT RUN
+
+- **PASS**: 위 검증 표 전체 항목(typecheck·unit 144·build·E2E 53·PII 0·왕복 편집/저장/내보내기·before/after 지표).
+- **NOT RUN**: Live BYOK Gemini(실 키 없음 — 합성 전송으로 계약만 검증), 물리 iOS/Android 실기, PO 승인·`main` 머지·Pages/Releases 배포(경계상 미수행).
+- **남은 한계**: ① PDF는 여전히 래스터(향후 실제 텍스트/벡터 PDF) ② 자가 점검은 라운드 1회·텍스트 2회 상한 ③ 라이브러리 사진 30종은 AI 이미지 도구로 HD2Lab용 생성(제3자 스톡 아님) ④ 기존 카탈로그의 `aura-fragrance-sns` 등 초기 템플릿 일부는 여전히 기존 아트 세트를 재사용(AURORA 계열은 기존 향수 사진·문구가 서로 일치).

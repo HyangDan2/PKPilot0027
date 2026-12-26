@@ -222,7 +222,7 @@ test.describe('U01 — gallery-first home (PC)', () => {
     const names = await layerNames(page);
     expect(names).toContain('제목');
     expect(names).toContain('배경 아트');
-    expect(names.length).toBe(11);
+    expect(names.length).toBe(10); // REV07: scrim box removed → 10 editable layers
     await page.getByTestId('close-edit').click();
     await saveShot(page, 'u01-template-studio-1440x900.png');
 
