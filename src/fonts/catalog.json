@@ -1,0 +1,2049 @@
+[
+  {
+    "id": "pretendard",
+    "family": "Pretendard",
+    "fontFace": "Pretendard Variable",
+    "category": "sans",
+    "languages": [
+      "ko",
+      "latin"
+    ],
+    "weights": [
+      [
+        45,
+        920
+      ]
+    ],
+    "variable": true,
+    "files": [
+      {
+        "file": "PretendardVariable.woff2",
+        "weight": null,
+        "variable": true,
+        "path": "src/assets/fonts/PretendardVariable.woff2",
+        "bytes": 2057688,
+        "sha256": "9599f12fd42fc0bce1cd50b47a0c022e108d7aa64dd0d1bb0ed44f3282d900b4"
+      }
+    ],
+    "source": "https://github.com/orioncactus/pretendard",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-Pretendard.txt",
+    "subset": "hangul+latin",
+    "bundled": true,
+    "legacy": true,
+    "stack": "\"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif"
+  },
+  {
+    "id": "noto-serif-kr",
+    "family": "Noto Serif KR",
+    "fontFace": "Noto Serif KR",
+    "category": "serif",
+    "languages": [
+      "ko",
+      "latin"
+    ],
+    "weights": [
+      [
+        200,
+        900
+      ]
+    ],
+    "variable": true,
+    "files": [
+      {
+        "file": "NotoSerifKR-Variable.woff2",
+        "weight": null,
+        "variable": true,
+        "path": "src/assets/fonts/NotoSerifKR-Variable.woff2",
+        "bytes": 1809952,
+        "sha256": "cb2243c9cbefec097351b3df9c4cc4f64cc1df9695e5926156828f560da1e159"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/notoserifkr",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-NotoSerifKR.txt",
+    "subset": "hangul+latin",
+    "bundled": true,
+    "legacy": true,
+    "stack": "\"Noto Serif KR\", \"Gowun Batang\", \"AppleMyungjo\", Georgia, \"Pretendard Variable\", Pretendard, serif"
+  },
+  {
+    "id": "gowun-batang",
+    "family": "Gowun Batang",
+    "fontFace": "Gowun Batang",
+    "category": "serif",
+    "languages": [
+      "ko",
+      "latin"
+    ],
+    "weights": [
+      400,
+      700
+    ],
+    "variable": false,
+    "files": [
+      {
+        "file": "GowunBatang-Regular.woff2",
+        "weight": 400,
+        "variable": false,
+        "path": "src/assets/fonts/GowunBatang-Regular.woff2",
+        "bytes": 477016,
+        "sha256": "f319e3a4d12008afc0e88e056fe47ca8c803c8551729c24c0536e6729fce31f8"
+      },
+      {
+        "file": "GowunBatang-Bold.woff2",
+        "weight": 700,
+        "variable": false,
+        "path": "src/assets/fonts/GowunBatang-Bold.woff2",
+        "bytes": 433488,
+        "sha256": "5c7e06e8eb9b019974683a708831aac28e48051dbfbbf78e765988b817fb668e"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/gowunbatang",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-GowunBatang.txt",
+    "subset": "hangul+latin",
+    "bundled": true,
+    "legacy": true,
+    "stack": "\"Gowun Batang\", \"Noto Serif KR\", Georgia, \"Pretendard Variable\", Pretendard, serif"
+  },
+  {
+    "id": "black-han-sans",
+    "family": "Black Han Sans",
+    "fontFace": "Black Han Sans",
+    "category": "display",
+    "languages": [
+      "ko",
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "files": [
+      {
+        "file": "BlackHanSans-Regular.woff2",
+        "weight": 400,
+        "variable": false,
+        "path": "src/assets/fonts/BlackHanSans-Regular.woff2",
+        "bytes": 89848,
+        "sha256": "2d5e969695db4f3e1b36d44af18941424d642beb9dc609e9de29ff40fcb61fe5"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/blackhansans",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-BlackHanSans.txt",
+    "subset": "hangul+latin",
+    "bundled": true,
+    "legacy": true,
+    "stack": "\"Black Han Sans\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", sans-serif"
+  },
+  {
+    "id": "nanum-pen-script",
+    "family": "Nanum Pen Script",
+    "fontFace": "Nanum Pen Script",
+    "category": "hand",
+    "languages": [
+      "ko",
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "files": [
+      {
+        "file": "NanumPenScript-Regular.woff2",
+        "weight": 400,
+        "variable": false,
+        "path": "src/assets/fonts/NanumPenScript-Regular.woff2",
+        "bytes": 459704,
+        "sha256": "f12abda8c1972d10ba40b30df02f7dbfa29549090f98c8679167765b285a05a6"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/nanumpenscript",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-NanumPenScript.txt",
+    "subset": "hangul+latin",
+    "bundled": true,
+    "legacy": true,
+    "stack": "\"Nanum Pen Script\", \"Gowun Batang\", \"Pretendard Variable\", Pretendard, sans-serif"
+  },
+  {
+    "id": "playfair-display",
+    "family": "Playfair Display",
+    "fontFace": "Playfair Display",
+    "category": "serif",
+    "languages": [
+      "latin"
+    ],
+    "weights": [
+      [
+        400,
+        900
+      ]
+    ],
+    "variable": true,
+    "files": [
+      {
+        "file": "PlayfairDisplay-Variable.woff2",
+        "weight": null,
+        "variable": true,
+        "path": "src/assets/fonts/PlayfairDisplay-Variable.woff2",
+        "bytes": 50100,
+        "sha256": "8e3aed7710a60ae03cdae40b1e01f554bbab8f922980086e6fd99d3e4dfd2580"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/playfairdisplay",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-PlayfairDisplay.txt",
+    "subset": "latin",
+    "bundled": true,
+    "legacy": true,
+    "stack": "\"Playfair Display\", \"Noto Serif KR\", \"Gowun Batang\", Georgia, serif"
+  },
+  {
+    "id": "bebas-neue",
+    "family": "Bebas Neue",
+    "fontFace": "Bebas Neue",
+    "category": "display",
+    "languages": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "files": [
+      {
+        "file": "BebasNeue-Regular.woff2",
+        "weight": 400,
+        "variable": false,
+        "path": "src/assets/fonts/BebasNeue-Regular.woff2",
+        "bytes": 7852,
+        "sha256": "bdd20c3adefc1a0230f7943e157e7c057bb1806a142f7e38fe8bf86ff60881c3"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/bebasneue",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-BebasNeue.txt",
+    "subset": "latin",
+    "bundled": true,
+    "legacy": true,
+    "stack": "\"Bebas Neue\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", sans-serif"
+  },
+  {
+    "id": "space-grotesk",
+    "family": "Space Grotesk",
+    "fontFace": "Space Grotesk",
+    "category": "sans",
+    "languages": [
+      "latin"
+    ],
+    "weights": [
+      [
+        300,
+        700
+      ]
+    ],
+    "variable": true,
+    "files": [
+      {
+        "file": "SpaceGrotesk-Variable.woff2",
+        "weight": null,
+        "variable": true,
+        "path": "src/assets/fonts/SpaceGrotesk-Variable.woff2",
+        "bytes": 26436,
+        "sha256": "f9ff1ff5fd55b7289d4f0c9b65024c3452bbc037c989d5bc39dd2a4b906ab9e4"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/spacegrotesk",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-SpaceGrotesk.txt",
+    "subset": "latin",
+    "bundled": true,
+    "legacy": true,
+    "stack": "\"Space Grotesk\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", sans-serif"
+  },
+  {
+    "id": "nanumgothic",
+    "family": "Nanum Gothic",
+    "fontFace": "Nanum Gothic",
+    "category": "sans",
+    "languages": [
+      "ko",
+      "latin"
+    ],
+    "weights": [
+      400,
+      700
+    ],
+    "variable": false,
+    "files": [
+      {
+        "file": "NanumGothic400.woff2",
+        "weight": 400,
+        "variable": false,
+        "path": "src/assets/fonts/NanumGothic400.woff2",
+        "bytes": 346152,
+        "sha256": "d987a11b56086b94a86f3b00e5303c904d860aa10fd6d4065e584d587043643c",
+        "sourceFile": "NanumGothic-Regular.ttf"
+      },
+      {
+        "file": "NanumGothic700.woff2",
+        "weight": 700,
+        "variable": false,
+        "path": "src/assets/fonts/NanumGothic700.woff2",
+        "bytes": 422484,
+        "sha256": "ea1ec5ad6a1b69dc2e84f3611fb567fa9bed51ab9ea1713e00cda044fc229c48",
+        "sourceFile": "NanumGothic-Bold.ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/nanumgothic",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-NanumGothic.txt",
+    "subset": "hangul+latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Nanum Gothic\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif"
+  },
+  {
+    "id": "nanummyeongjo",
+    "family": "Nanum Myeongjo",
+    "fontFace": "Nanum Myeongjo",
+    "category": "serif",
+    "languages": [
+      "ko",
+      "latin"
+    ],
+    "weights": [
+      400,
+      700
+    ],
+    "variable": false,
+    "files": [
+      {
+        "file": "NanumMyeongjo400.woff2",
+        "weight": 400,
+        "variable": false,
+        "path": "src/assets/fonts/NanumMyeongjo400.woff2",
+        "bytes": 504772,
+        "sha256": "c5d70a51e550df850c9afc0203b1239f99f2ed4cb8474fa8276adf705339d1e8",
+        "sourceFile": "NanumMyeongjo-Regular.ttf"
+      },
+      {
+        "file": "NanumMyeongjo700.woff2",
+        "weight": 700,
+        "variable": false,
+        "path": "src/assets/fonts/NanumMyeongjo700.woff2",
+        "bytes": 578364,
+        "sha256": "12337071b5a9c26556cbaaf742492792465bc00fab18489b0dcbf778fe6cbf33",
+        "sourceFile": "NanumMyeongjo-Bold.ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/nanummyeongjo",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-NanumMyeongjo.txt",
+    "subset": "hangul+latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Nanum Myeongjo\", \"Noto Serif KR\", \"Gowun Batang\", Georgia, \"Pretendard Variable\", Pretendard, serif"
+  },
+  {
+    "id": "nanumbrushscript",
+    "family": "Nanum Brush Script",
+    "fontFace": "Nanum Brush Script",
+    "category": "hand",
+    "languages": [
+      "ko",
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "files": [
+      {
+        "file": "NanumBrushScript400.woff2",
+        "weight": 400,
+        "variable": false,
+        "path": "src/assets/fonts/NanumBrushScript400.woff2",
+        "bytes": 570436,
+        "sha256": "017e052cd967ff4014db60b6ef258a66b07e52b7ae8f8703247f639eaaa07a99",
+        "sourceFile": "NanumBrushScript-Regular.ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/nanumbrushscript",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-NanumBrushScript.txt",
+    "subset": "hangul+latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Nanum Brush Script\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif"
+  },
+  {
+    "id": "dohyeon",
+    "family": "Do Hyeon",
+    "fontFace": "Do Hyeon",
+    "category": "display",
+    "languages": [
+      "ko",
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "files": [
+      {
+        "file": "DoHyeon400.woff2",
+        "weight": 400,
+        "variable": false,
+        "path": "src/assets/fonts/DoHyeon400.woff2",
+        "bytes": 174788,
+        "sha256": "3871b11c2df76a1ca9dc68f6b4f36196e8778de8acaaef70132421a5722f7b41",
+        "sourceFile": "DoHyeon-Regular.ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/dohyeon",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-DoHyeon.txt",
+    "subset": "hangul+latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Do Hyeon\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif"
+  },
+  {
+    "id": "jua",
+    "family": "Jua",
+    "fontFace": "Jua",
+    "category": "display",
+    "languages": [
+      "ko",
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "files": [
+      {
+        "file": "Jua400.woff2",
+        "weight": 400,
+        "variable": false,
+        "path": "src/assets/fonts/Jua400.woff2",
+        "bytes": 363604,
+        "sha256": "b97a89ef61339459a0250fe126f58ae8c92dec7654163b6664db74b9fe088d8a",
+        "sourceFile": "Jua-Regular.ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/jua",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-Jua.txt",
+    "subset": "hangul+latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Jua\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif"
+  },
+  {
+    "id": "gaegu",
+    "family": "Gaegu",
+    "fontFace": "Gaegu",
+    "category": "hand",
+    "languages": [
+      "ko",
+      "latin"
+    ],
+    "weights": [
+      400,
+      700
+    ],
+    "variable": false,
+    "files": [
+      {
+        "file": "Gaegu400.woff2",
+        "weight": 400,
+        "variable": false,
+        "path": "src/assets/fonts/Gaegu400.woff2",
+        "bytes": 290168,
+        "sha256": "747d57f6e9fe0312f2a79be43e515159ccf9292347932cb6acdb4cda95c5a7da",
+        "sourceFile": "Gaegu-Regular.ttf"
+      },
+      {
+        "file": "Gaegu700.woff2",
+        "weight": 700,
+        "variable": false,
+        "path": "src/assets/fonts/Gaegu700.woff2",
+        "bytes": 484824,
+        "sha256": "456316dc0853e09f7242dd863be9bf49eec10d93bffc21f626e562fe4bd251b6",
+        "sourceFile": "Gaegu-Bold.ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/gaegu",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-Gaegu.txt",
+    "subset": "hangul+latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Gaegu\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif"
+  },
+  {
+    "id": "himelody",
+    "family": "Hi Melody",
+    "fontFace": "Hi Melody",
+    "category": "hand",
+    "languages": [
+      "ko",
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "files": [
+      {
+        "file": "HiMelody400.woff2",
+        "weight": 400,
+        "variable": false,
+        "path": "src/assets/fonts/HiMelody400.woff2",
+        "bytes": 807248,
+        "sha256": "428697df2af942436c19014aa74b93a47c4ca0aaf3b4e0024d2b0fc7f623a959",
+        "sourceFile": "HiMelody-Regular.ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/himelody",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-HiMelody.txt",
+    "subset": "hangul+latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Hi Melody\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif"
+  },
+  {
+    "id": "gowundodum",
+    "family": "Gowun Dodum",
+    "fontFace": "Gowun Dodum",
+    "category": "sans",
+    "languages": [
+      "ko",
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "files": [
+      {
+        "file": "GowunDodum400.woff2",
+        "weight": 400,
+        "variable": false,
+        "path": "src/assets/fonts/GowunDodum400.woff2",
+        "bytes": 391044,
+        "sha256": "64cd80c5250471a88e045ea3f60ea3708deaea0991abde15a659bdf9e4469ffb",
+        "sourceFile": "GowunDodum-Regular.ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/gowundodum",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-GowunDodum.txt",
+    "subset": "hangul+latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Gowun Dodum\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif"
+  },
+  {
+    "id": "songmyung",
+    "family": "Song Myung",
+    "fontFace": "Song Myung",
+    "category": "serif",
+    "languages": [
+      "ko",
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "files": [
+      {
+        "file": "SongMyung400.woff2",
+        "weight": 400,
+        "variable": false,
+        "path": "src/assets/fonts/SongMyung400.woff2",
+        "bytes": 303892,
+        "sha256": "519db6b4ae7b4f067dae3b0d14b93ac539935da379db6f670d50310e7b8c054c",
+        "sourceFile": "SongMyung-Regular.ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/songmyung",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-SongMyung.txt",
+    "subset": "hangul+latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Song Myung\", \"Noto Serif KR\", \"Gowun Batang\", Georgia, \"Pretendard Variable\", Pretendard, serif"
+  },
+  {
+    "id": "yeonsung",
+    "family": "Yeon Sung",
+    "fontFace": "Yeon Sung",
+    "category": "hand",
+    "languages": [
+      "ko",
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "files": [
+      {
+        "file": "YeonSung400.woff2",
+        "weight": 400,
+        "variable": false,
+        "path": "src/assets/fonts/YeonSung400.woff2",
+        "bytes": 501108,
+        "sha256": "5f4dfa7ec38e0f3311989345774b50cc4e81ee0d3ea62ea922af2cb21c7805dc",
+        "sourceFile": "YeonSung-Regular.ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/yeonsung",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-YeonSung.txt",
+    "subset": "hangul+latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Yeon Sung\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif"
+  },
+  {
+    "id": "poorstory",
+    "family": "Poor Story",
+    "fontFace": "Poor Story",
+    "category": "display",
+    "languages": [
+      "ko",
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "files": [
+      {
+        "file": "PoorStory400.woff2",
+        "weight": 400,
+        "variable": false,
+        "path": "src/assets/fonts/PoorStory400.woff2",
+        "bytes": 407916,
+        "sha256": "0b8a4629668aae2c4a0e767f88e01ad87c31743684097fe7e75aa8c6a7642501",
+        "sourceFile": "PoorStory-Regular.ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/poorstory",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-PoorStory.txt",
+    "subset": "hangul+latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Poor Story\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif"
+  },
+  {
+    "id": "dongle",
+    "family": "Dongle",
+    "fontFace": "Dongle",
+    "category": "display",
+    "languages": [
+      "ko",
+      "latin"
+    ],
+    "weights": [
+      400,
+      700
+    ],
+    "variable": false,
+    "files": [
+      {
+        "file": "Dongle400.woff2",
+        "weight": 400,
+        "variable": false,
+        "path": "src/assets/fonts/Dongle400.woff2",
+        "bytes": 190692,
+        "sha256": "01d186a4b650f7f823b151e4313223564c525eb20327ed50bffb77ca768600dc",
+        "sourceFile": "Dongle-Regular.ttf"
+      },
+      {
+        "file": "Dongle700.woff2",
+        "weight": 700,
+        "variable": false,
+        "path": "src/assets/fonts/Dongle700.woff2",
+        "bytes": 192908,
+        "sha256": "4998b4a9f94d46195b414626081e42412036ff0508a845409ceed60c66bff02f",
+        "sourceFile": "Dongle-Bold.ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/dongle",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-Dongle.txt",
+    "subset": "hangul+latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Dongle\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif"
+  },
+  {
+    "id": "hahmlet",
+    "family": "Hahmlet",
+    "fontFace": "Hahmlet",
+    "category": "serif",
+    "languages": [
+      "ko",
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": true,
+    "files": [
+      {
+        "file": "HahmletVariable.woff2",
+        "weight": 400,
+        "variable": true,
+        "path": "src/assets/fonts/HahmletVariable.woff2",
+        "bytes": 641840,
+        "sha256": "1f13ee07da3babd38a52e6cbebbf5a2b6d7c3209fcc467a6109d956aaada3fe7",
+        "sourceFile": "Hahmlet[wght].ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/hahmlet",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-Hahmlet.txt",
+    "subset": "hangul+latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Hahmlet\", \"Noto Serif KR\", \"Gowun Batang\", Georgia, \"Pretendard Variable\", Pretendard, serif"
+  },
+  {
+    "id": "ibmplexsanskr",
+    "family": "IBM Plex Sans KR",
+    "fontFace": "IBM Plex Sans KR",
+    "category": "sans",
+    "languages": [
+      "ko",
+      "latin"
+    ],
+    "weights": [
+      400,
+      700
+    ],
+    "variable": false,
+    "files": [
+      {
+        "file": "IBMPlexSansKR400.woff2",
+        "weight": 400,
+        "variable": false,
+        "path": "src/assets/fonts/IBMPlexSansKR400.woff2",
+        "bytes": 526020,
+        "sha256": "b931780fef64da48c9aabd51410784c76fb067c0dc28c222946599a66a6f827d",
+        "sourceFile": "IBMPlexSansKR-Regular.ttf"
+      },
+      {
+        "file": "IBMPlexSansKR700.woff2",
+        "weight": 700,
+        "variable": false,
+        "path": "src/assets/fonts/IBMPlexSansKR700.woff2",
+        "bytes": 505360,
+        "sha256": "8f90a98aee659ec7e49861c20bba9d8a1b4033203b369f6a4250b479b44cd44d",
+        "sourceFile": "IBMPlexSansKR-Bold.ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/ibmplexsanskr",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-IBMPlexSansKR.txt",
+    "subset": "hangul+latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"IBM Plex Sans KR\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif"
+  },
+  {
+    "id": "gothica1",
+    "family": "Gothic A1",
+    "fontFace": "Gothic A1",
+    "category": "sans",
+    "languages": [
+      "ko",
+      "latin"
+    ],
+    "weights": [
+      400,
+      700
+    ],
+    "variable": false,
+    "files": [
+      {
+        "file": "GothicA1400.woff2",
+        "weight": 400,
+        "variable": false,
+        "path": "src/assets/fonts/GothicA1400.woff2",
+        "bytes": 253732,
+        "sha256": "47a51ddf02c5758eff17360db01210a33c2b36927bd050a6a97ef48d2913da05",
+        "sourceFile": "GothicA1-Regular.ttf"
+      },
+      {
+        "file": "GothicA1700.woff2",
+        "weight": 700,
+        "variable": false,
+        "path": "src/assets/fonts/GothicA1700.woff2",
+        "bytes": 260924,
+        "sha256": "b5813947ca08d3b610383a008e064026d11b0f896de43282a8764b0131174dc9",
+        "sourceFile": "GothicA1-Bold.ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/gothica1",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-GothicA1.txt",
+    "subset": "hangul+latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Gothic A1\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif"
+  },
+  {
+    "id": "gugi",
+    "family": "Gugi",
+    "fontFace": "Gugi",
+    "category": "display",
+    "languages": [
+      "ko",
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "files": [
+      {
+        "file": "Gugi400.woff2",
+        "weight": 400,
+        "variable": false,
+        "path": "src/assets/fonts/Gugi400.woff2",
+        "bytes": 176304,
+        "sha256": "ea787968760729f4109a8cf8e58727bd2ee8241e9daaa493e1eb75472e8a73c0",
+        "sourceFile": "Gugi-Regular.ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/gugi",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-Gugi.txt",
+    "subset": "hangul+latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Gugi\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif"
+  },
+  {
+    "id": "bagelfatone",
+    "family": "Bagel Fat One",
+    "fontFace": "Bagel Fat One",
+    "category": "display",
+    "languages": [
+      "ko",
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "files": [
+      {
+        "file": "BagelFatOne400.woff2",
+        "weight": 400,
+        "variable": false,
+        "path": "src/assets/fonts/BagelFatOne400.woff2",
+        "bytes": 426084,
+        "sha256": "0e84cd60aa8ea7336b3fafa40e05cd820384148eaaf6aafbffe2f3a49186a92e",
+        "sourceFile": "BagelFatOne-Regular.ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/bagelfatone",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-BagelFatOne.txt",
+    "subset": "hangul+latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Bagel Fat One\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif"
+  },
+  {
+    "id": "sunflower",
+    "family": "Sunflower",
+    "fontFace": "Sunflower",
+    "category": "sans",
+    "languages": [
+      "ko",
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "files": [
+      {
+        "file": "Sunflower700.woff2",
+        "weight": 400,
+        "variable": false,
+        "path": "src/assets/fonts/Sunflower700.woff2",
+        "bytes": 131876,
+        "sha256": "eece7bf746b4482e0d05d2665e6353993e890a6f4eedec6aa2c33f94c5f46ec0",
+        "sourceFile": "Sunflower-Bold.ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/sunflower",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-Sunflower.txt",
+    "subset": "hangul+latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Sunflower\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif"
+  },
+  {
+    "id": "nanumgothiccoding",
+    "family": "Nanum Gothic Coding",
+    "fontFace": "Nanum Gothic Coding",
+    "category": "mono",
+    "languages": [
+      "ko",
+      "latin"
+    ],
+    "weights": [
+      400,
+      700
+    ],
+    "variable": false,
+    "files": [
+      {
+        "file": "NanumGothicCoding400.woff2",
+        "weight": 400,
+        "variable": false,
+        "path": "src/assets/fonts/NanumGothicCoding400.woff2",
+        "bytes": 528360,
+        "sha256": "2ecab0bc3c4e0f427a1c8b5c475060ebd856a4b20ca88ab4eb8cf4e5571f2e25",
+        "sourceFile": "NanumGothicCoding-Regular.ttf"
+      },
+      {
+        "file": "NanumGothicCoding700.woff2",
+        "weight": 700,
+        "variable": false,
+        "path": "src/assets/fonts/NanumGothicCoding700.woff2",
+        "bytes": 541888,
+        "sha256": "8aff1aafa3bfc70476f4a4c789fd1a70ffb3b16b9f9bf9bd2ce973027457eb68",
+        "sourceFile": "NanumGothicCoding-Bold.ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/nanumgothiccoding",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-NanumGothicCoding.txt",
+    "subset": "hangul+latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Nanum Gothic Coding\", ui-monospace, SFMono-Regular, \"Pretendard Variable\", Pretendard, monospace"
+  },
+  {
+    "id": "eastseadokdo",
+    "family": "East Sea Dokdo",
+    "fontFace": "East Sea Dokdo",
+    "category": "hand",
+    "languages": [
+      "ko",
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "files": [
+      {
+        "file": "EastSeaDokdo400.woff2",
+        "weight": 400,
+        "variable": false,
+        "path": "src/assets/fonts/EastSeaDokdo400.woff2",
+        "bytes": 237348,
+        "sha256": "597875769cb45861299ffe2a9f8cd8a3d2dcf53a7b1ab90b13477c94fc061ad8",
+        "sourceFile": "EastSeaDokdo-Regular.ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/eastseadokdo",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-EastSeaDokdo.txt",
+    "subset": "hangul+latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"East Sea Dokdo\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif"
+  },
+  {
+    "id": "kiranghaerang",
+    "family": "Kirang Haerang",
+    "fontFace": "Kirang Haerang",
+    "category": "display",
+    "languages": [
+      "ko",
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "files": [
+      {
+        "file": "KirangHaerang400.woff2",
+        "weight": 400,
+        "variable": false,
+        "path": "src/assets/fonts/KirangHaerang400.woff2",
+        "bytes": 775500,
+        "sha256": "d055f6c082dc7ed5d7a57b530ad96863377e22726b36cbcfdff30c0cbacf4397",
+        "sourceFile": "KirangHaerang-Regular.ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/kiranghaerang",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-KirangHaerang.txt",
+    "subset": "hangul+latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Kirang Haerang\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif"
+  },
+  {
+    "id": "blackandwhitepicture",
+    "family": "Black And White Picture",
+    "fontFace": "Black And White Picture",
+    "category": "display",
+    "languages": [
+      "ko",
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "files": [
+      {
+        "file": "BlackAndWhitePicture900.woff2",
+        "weight": 400,
+        "variable": false,
+        "path": "src/assets/fonts/BlackAndWhitePicture900.woff2",
+        "bytes": 439472,
+        "sha256": "1ababad0104493627090e80bb5fd1f9db3bf493020425abbdbbccacd135ef7ca",
+        "sourceFile": "BlackAndWhitePicture-Regular.ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/blackandwhitepicture",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-BlackAndWhitePicture.txt",
+    "subset": "hangul+latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Black And White Picture\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif"
+  },
+  {
+    "id": "inter",
+    "family": "Inter",
+    "fontFace": "Inter",
+    "category": "sans",
+    "languages": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": true,
+    "files": [
+      {
+        "file": "InterVariable.woff2",
+        "weight": 400,
+        "variable": true,
+        "path": "src/assets/fonts/InterVariable.woff2",
+        "bytes": 102796,
+        "sha256": "240ae16aa25413c29197f8c0e452514355425ed330435af799303b0d34a16143",
+        "sourceFile": "Inter[opsz,wght].ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/inter",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-Inter.txt",
+    "subset": "latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Inter\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", sans-serif"
+  },
+  {
+    "id": "dmserifdisplay",
+    "family": "DM Serif Display",
+    "fontFace": "DM Serif Display",
+    "category": "serif",
+    "languages": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "files": [
+      {
+        "file": "DMSerifDisplay400.woff2",
+        "weight": 400,
+        "variable": false,
+        "path": "src/assets/fonts/DMSerifDisplay400.woff2",
+        "bytes": 24056,
+        "sha256": "d5bc1a6c0c215ad282d300d9e036100b3b7c138e82539fa1cbb25c40a97df018",
+        "sourceFile": "DMSerifDisplay-Regular.ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/dmserifdisplay",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-DMSerifDisplay.txt",
+    "subset": "latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"DM Serif Display\", \"Noto Serif KR\", \"Gowun Batang\", Georgia, \"Pretendard Variable\", Pretendard, serif"
+  },
+  {
+    "id": "cormorantgaramond",
+    "family": "Cormorant Garamond",
+    "fontFace": "Cormorant Garamond",
+    "category": "serif",
+    "languages": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": true,
+    "files": [
+      {
+        "file": "CormorantGaramondVariable.woff2",
+        "weight": 400,
+        "variable": true,
+        "path": "src/assets/fonts/CormorantGaramondVariable.woff2",
+        "bytes": 63144,
+        "sha256": "c8fb57c4e29c540ee0c2e45cdcd12ac4dc0f0aefc8bd45295de2d850c3ddef56",
+        "sourceFile": "CormorantGaramond[wght].ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/cormorantgaramond",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-CormorantGaramond.txt",
+    "subset": "latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Cormorant Garamond\", \"Noto Serif KR\", \"Gowun Batang\", Georgia, \"Pretendard Variable\", Pretendard, serif"
+  },
+  {
+    "id": "librebaskerville",
+    "family": "Libre Baskerville",
+    "fontFace": "Libre Baskerville",
+    "category": "serif",
+    "languages": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": true,
+    "files": [
+      {
+        "file": "LibreBaskervilleVariable.woff2",
+        "weight": 400,
+        "variable": true,
+        "path": "src/assets/fonts/LibreBaskervilleVariable.woff2",
+        "bytes": 34100,
+        "sha256": "984f826113402a8affdd94e3b93360a689b2b30906381c0bde92b0a6be676a95",
+        "sourceFile": "LibreBaskerville[wght].ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/librebaskerville",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-LibreBaskerville.txt",
+    "subset": "latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Libre Baskerville\", \"Noto Serif KR\", \"Gowun Batang\", Georgia, \"Pretendard Variable\", Pretendard, serif"
+  },
+  {
+    "id": "oswald",
+    "family": "Oswald",
+    "fontFace": "Oswald",
+    "category": "display",
+    "languages": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": true,
+    "files": [
+      {
+        "file": "OswaldVariable.woff2",
+        "weight": 400,
+        "variable": true,
+        "path": "src/assets/fonts/OswaldVariable.woff2",
+        "bytes": 26344,
+        "sha256": "bb4f54a4a04fede9d82fb0abf5fa09879c03704fb908896380716785c034ae32",
+        "sourceFile": "Oswald[wght].ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/oswald",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-Oswald.txt",
+    "subset": "latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Oswald\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", sans-serif"
+  },
+  {
+    "id": "raleway",
+    "family": "Raleway",
+    "fontFace": "Raleway",
+    "category": "sans",
+    "languages": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": true,
+    "files": [
+      {
+        "file": "RalewayVariable.woff2",
+        "weight": 400,
+        "variable": true,
+        "path": "src/assets/fonts/RalewayVariable.woff2",
+        "bytes": 60320,
+        "sha256": "d9e83749a786089493fc021f9160c3b56e2bfc8628bf233930d92da40099f019",
+        "sourceFile": "Raleway[wght].ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/raleway",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-Raleway.txt",
+    "subset": "latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Raleway\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", sans-serif"
+  },
+  {
+    "id": "poppins",
+    "family": "Poppins",
+    "fontFace": "Poppins",
+    "category": "sans",
+    "languages": [
+      "latin"
+    ],
+    "weights": [
+      400,
+      700
+    ],
+    "variable": false,
+    "files": [
+      {
+        "file": "Poppins400.woff2",
+        "weight": 400,
+        "variable": false,
+        "path": "src/assets/fonts/Poppins400.woff2",
+        "bytes": 8648,
+        "sha256": "7b178fcd57167233a6958de0d248b2757e87e142972a5718c366a1824dbb1755",
+        "sourceFile": "Poppins-Regular.ttf"
+      },
+      {
+        "file": "Poppins700.woff2",
+        "weight": 700,
+        "variable": false,
+        "path": "src/assets/fonts/Poppins700.woff2",
+        "bytes": 8568,
+        "sha256": "3478cf4e83a69033c93066a0328f2c80f70ee08d2225e468c6e815875ee92c0a",
+        "sourceFile": "Poppins-Bold.ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/poppins",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-Poppins.txt",
+    "subset": "latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Poppins\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", sans-serif"
+  },
+  {
+    "id": "montserrat",
+    "family": "Montserrat",
+    "fontFace": "Montserrat",
+    "category": "sans",
+    "languages": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": true,
+    "files": [
+      {
+        "file": "MontserratVariable.woff2",
+        "weight": 400,
+        "variable": true,
+        "path": "src/assets/fonts/MontserratVariable.woff2",
+        "bytes": 54520,
+        "sha256": "af779b7983d9539d8f6ed5ac39d0214f5c6c6d089077bb4bf1f30c3ce54f43a0",
+        "sourceFile": "Montserrat[wght].ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/montserrat",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-Montserrat.txt",
+    "subset": "latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Montserrat\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", sans-serif"
+  },
+  {
+    "id": "lora",
+    "family": "Lora",
+    "fontFace": "Lora",
+    "category": "serif",
+    "languages": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": true,
+    "files": [
+      {
+        "file": "LoraVariable.woff2",
+        "weight": 400,
+        "variable": true,
+        "path": "src/assets/fonts/LoraVariable.woff2",
+        "bytes": 35044,
+        "sha256": "cd704e16074fd7dad63dbd9859bdbf77f42fc1d23685b9a39ec10a317518b29d",
+        "sourceFile": "Lora[wght].ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/lora",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-Lora.txt",
+    "subset": "latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Lora\", \"Noto Serif KR\", \"Gowun Batang\", Georgia, \"Pretendard Variable\", Pretendard, serif"
+  },
+  {
+    "id": "merriweather",
+    "family": "Merriweather",
+    "fontFace": "Merriweather",
+    "category": "serif",
+    "languages": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": true,
+    "files": [
+      {
+        "file": "MerriweatherVariable.woff2",
+        "weight": 400,
+        "variable": true,
+        "path": "src/assets/fonts/MerriweatherVariable.woff2",
+        "bytes": 741488,
+        "sha256": "d2290ce6137e66f9270e2816cc5441c63d32a9cd89df5365fd3fd26de0a94b19",
+        "sourceFile": "Merriweather[opsz,wdth,wght].ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/merriweather",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-Merriweather.txt",
+    "subset": "latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Merriweather\", \"Noto Serif KR\", \"Gowun Batang\", Georgia, \"Pretendard Variable\", Pretendard, serif"
+  },
+  {
+    "id": "archivoblack",
+    "family": "Archivo Black",
+    "fontFace": "Archivo Black",
+    "category": "display",
+    "languages": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "files": [
+      {
+        "file": "ArchivoBlack900.woff2",
+        "weight": 400,
+        "variable": false,
+        "path": "src/assets/fonts/ArchivoBlack900.woff2",
+        "bytes": 18540,
+        "sha256": "f119b5ebc9af855f0ad10a11bd61e22754c8e96a48423889737e1b54ed73a7b2",
+        "sourceFile": "ArchivoBlack-Regular.ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/archivoblack",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-ArchivoBlack.txt",
+    "subset": "latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Archivo Black\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", sans-serif"
+  },
+  {
+    "id": "anton",
+    "family": "Anton",
+    "fontFace": "Anton",
+    "category": "display",
+    "languages": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "files": [
+      {
+        "file": "Anton400.woff2",
+        "weight": 400,
+        "variable": false,
+        "path": "src/assets/fonts/Anton400.woff2",
+        "bytes": 20416,
+        "sha256": "49738434fda047095b349317729e53e781750d3d1819e73885e786bb0c39d6d3",
+        "sourceFile": "Anton-Regular.ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/anton",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-Anton.txt",
+    "subset": "latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Anton\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", sans-serif"
+  },
+  {
+    "id": "fraunces",
+    "family": "Fraunces",
+    "fontFace": "Fraunces",
+    "category": "serif",
+    "languages": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": true,
+    "files": [
+      {
+        "file": "FrauncesVariable.woff2",
+        "weight": 400,
+        "variable": true,
+        "path": "src/assets/fonts/FrauncesVariable.woff2",
+        "bytes": 119992,
+        "sha256": "0b12825f8cb667b37176490be420f4548c1876cb63ff3ac0e317eb29ea51146f",
+        "sourceFile": "Fraunces[SOFT,WONK,opsz,wght].ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/fraunces",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-Fraunces.txt",
+    "subset": "latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Fraunces\", \"Noto Serif KR\", \"Gowun Batang\", Georgia, \"Pretendard Variable\", Pretendard, serif"
+  },
+  {
+    "id": "bodonimoda",
+    "family": "Bodoni Moda",
+    "fontFace": "Bodoni Moda",
+    "category": "serif",
+    "languages": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": true,
+    "files": [
+      {
+        "file": "BodoniModaVariable.woff2",
+        "weight": 400,
+        "variable": true,
+        "path": "src/assets/fonts/BodoniModaVariable.woff2",
+        "bytes": 55400,
+        "sha256": "450814ad405c446c4a09898bfadcff4fed212c541f9fe953a1687d05510a5ee5",
+        "sourceFile": "BodoniModa[opsz,wght].ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/bodonimoda",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-BodoniModa.txt",
+    "subset": "latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Bodoni Moda\", \"Noto Serif KR\", \"Gowun Batang\", Georgia, \"Pretendard Variable\", Pretendard, serif"
+  },
+  {
+    "id": "syne",
+    "family": "Syne",
+    "fontFace": "Syne",
+    "category": "display",
+    "languages": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": true,
+    "files": [
+      {
+        "file": "SyneVariable.woff2",
+        "weight": 400,
+        "variable": true,
+        "path": "src/assets/fonts/SyneVariable.woff2",
+        "bytes": 37604,
+        "sha256": "7b4d0e7d38510e26c3ae08883165f50ae3a08959b3080f96d5bd4d0b7dd091b1",
+        "sourceFile": "Syne[wght].ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/syne",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-Syne.txt",
+    "subset": "latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Syne\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", sans-serif"
+  },
+  {
+    "id": "unbounded",
+    "family": "Unbounded",
+    "fontFace": "Unbounded",
+    "category": "display",
+    "languages": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": true,
+    "files": [
+      {
+        "file": "UnboundedVariable.woff2",
+        "weight": 400,
+        "variable": true,
+        "path": "src/assets/fonts/UnboundedVariable.woff2",
+        "bytes": 61756,
+        "sha256": "f53396b533a9e5c0fef1fc16bf5188074a83c24192032fd3e19d96e4f738e48b",
+        "sourceFile": "Unbounded[wght].ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/unbounded",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-Unbounded.txt",
+    "subset": "latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Unbounded\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", sans-serif"
+  },
+  {
+    "id": "manrope",
+    "family": "Manrope",
+    "fontFace": "Manrope",
+    "category": "sans",
+    "languages": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": true,
+    "files": [
+      {
+        "file": "ManropeVariable.woff2",
+        "weight": 400,
+        "variable": true,
+        "path": "src/assets/fonts/ManropeVariable.woff2",
+        "bytes": 23916,
+        "sha256": "f9db46a45ee56e03746db4f3359c1a5b12d8b6e99b988b560248af919eb1ce5f",
+        "sourceFile": "Manrope[wght].ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/manrope",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-Manrope.txt",
+    "subset": "latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Manrope\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", sans-serif"
+  },
+  {
+    "id": "sora",
+    "family": "Sora",
+    "fontFace": "Sora",
+    "category": "sans",
+    "languages": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": true,
+    "files": [
+      {
+        "file": "SoraVariable.woff2",
+        "weight": 400,
+        "variable": true,
+        "path": "src/assets/fonts/SoraVariable.woff2",
+        "bytes": 35268,
+        "sha256": "f39c4bc259a78af25019b3335ba8b400611fc7d5bcb314f83e1b3372005dc7f1",
+        "sourceFile": "Sora[wght].ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/sora",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-Sora.txt",
+    "subset": "latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Sora\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", sans-serif"
+  },
+  {
+    "id": "jetbrainsmono",
+    "family": "JetBrains Mono",
+    "fontFace": "JetBrains Mono",
+    "category": "mono",
+    "languages": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": true,
+    "files": [
+      {
+        "file": "JetBrainsMonoVariable.woff2",
+        "weight": 400,
+        "variable": true,
+        "path": "src/assets/fonts/JetBrainsMonoVariable.woff2",
+        "bytes": 39872,
+        "sha256": "4fee7f5d3457b61afc23b23807d668c037f4fbf82fc6ee86a7f5ca09dc9e4273",
+        "sourceFile": "JetBrainsMono[wght].ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/jetbrainsmono",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-JetBrainsMono.txt",
+    "subset": "latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, \"Pretendard Variable\", Pretendard, monospace"
+  },
+  {
+    "id": "cinzel",
+    "family": "Cinzel",
+    "fontFace": "Cinzel",
+    "category": "serif",
+    "languages": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": true,
+    "files": [
+      {
+        "file": "CinzelVariable.woff2",
+        "weight": 400,
+        "variable": true,
+        "path": "src/assets/fonts/CinzelVariable.woff2",
+        "bytes": 34744,
+        "sha256": "844358baf5e29e991b99bf864afc803bdba1a39e90d85f33387532e63b23cc94",
+        "sourceFile": "Cinzel[wght].ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/cinzel",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-Cinzel.txt",
+    "subset": "latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Cinzel\", \"Noto Serif KR\", \"Gowun Batang\", Georgia, \"Pretendard Variable\", Pretendard, serif"
+  },
+  {
+    "id": "abrilfatface",
+    "family": "Abril Fatface",
+    "fontFace": "Abril Fatface",
+    "category": "display",
+    "languages": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "files": [
+      {
+        "file": "AbrilFatface400.woff2",
+        "weight": 400,
+        "variable": false,
+        "path": "src/assets/fonts/AbrilFatface400.woff2",
+        "bytes": 13200,
+        "sha256": "18c020a832558e7c3f7a697b497af34baea2b893222b5cc03d418988cf6dbd9f",
+        "sourceFile": "AbrilFatface-Regular.ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/abrilfatface",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-AbrilFatface.txt",
+    "subset": "latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Abril Fatface\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", sans-serif"
+  },
+  {
+    "id": "alfaslabone",
+    "family": "Alfa Slab One",
+    "fontFace": "Alfa Slab One",
+    "category": "display",
+    "languages": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "files": [
+      {
+        "file": "AlfaSlabOne400.woff2",
+        "weight": 400,
+        "variable": false,
+        "path": "src/assets/fonts/AlfaSlabOne400.woff2",
+        "bytes": 17404,
+        "sha256": "1aa6b2cbb29ef9ce4e9c447e3a21e8bc2ddd610659452df350c2b70f16cbabe1",
+        "sourceFile": "AlfaSlabOne-Regular.ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/alfaslabone",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-AlfaSlabOne.txt",
+    "subset": "latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Alfa Slab One\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", sans-serif"
+  },
+  {
+    "id": "righteous",
+    "family": "Righteous",
+    "fontFace": "Righteous",
+    "category": "display",
+    "languages": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "files": [
+      {
+        "file": "Righteous400.woff2",
+        "weight": 400,
+        "variable": false,
+        "path": "src/assets/fonts/Righteous400.woff2",
+        "bytes": 12248,
+        "sha256": "7c743a55a5df11d0d706917966d11d0075fb2ec5d36431e03956d20031084325",
+        "sourceFile": "Righteous-Regular.ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/righteous",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-Righteous.txt",
+    "subset": "latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Righteous\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", sans-serif"
+  },
+  {
+    "id": "pacifico",
+    "family": "Pacifico",
+    "fontFace": "Pacifico",
+    "category": "hand",
+    "languages": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "files": [
+      {
+        "file": "Pacifico400.woff2",
+        "weight": 400,
+        "variable": false,
+        "path": "src/assets/fonts/Pacifico400.woff2",
+        "bytes": 35552,
+        "sha256": "361f741a244d7325426e23113ae4b6e784ae6479f205d9eabda09c1854586cf6",
+        "sourceFile": "Pacifico-Regular.ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/pacifico",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-Pacifico.txt",
+    "subset": "latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Pacifico\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", sans-serif"
+  },
+  {
+    "id": "caveat",
+    "family": "Caveat",
+    "fontFace": "Caveat",
+    "category": "hand",
+    "languages": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": true,
+    "files": [
+      {
+        "file": "CaveatVariable.woff2",
+        "weight": 400,
+        "variable": true,
+        "path": "src/assets/fonts/CaveatVariable.woff2",
+        "bytes": 74536,
+        "sha256": "53c240355e9cb24f181e87231fc697280f5bc6fb28df38ed2c8076a38e6bbb6b",
+        "sourceFile": "Caveat[wght].ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/caveat",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-Caveat.txt",
+    "subset": "latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Caveat\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", sans-serif"
+  },
+  {
+    "id": "instrumentserif",
+    "family": "Instrument Serif",
+    "fontFace": "Instrument Serif",
+    "category": "serif",
+    "languages": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "files": [
+      {
+        "file": "InstrumentSerif400.woff2",
+        "weight": 400,
+        "variable": false,
+        "path": "src/assets/fonts/InstrumentSerif400.woff2",
+        "bytes": 20708,
+        "sha256": "2166b069afb378d83377f77486e93dc0a09fe7df1c57d25f22e314d657c1d3a1",
+        "sourceFile": "InstrumentSerif-Regular.ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/instrumentserif",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-InstrumentSerif.txt",
+    "subset": "latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Instrument Serif\", \"Noto Serif KR\", \"Gowun Batang\", Georgia, \"Pretendard Variable\", Pretendard, serif"
+  },
+  {
+    "id": "karla",
+    "family": "Karla",
+    "fontFace": "Karla",
+    "category": "sans",
+    "languages": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": true,
+    "files": [
+      {
+        "file": "KarlaVariable.woff2",
+        "weight": 400,
+        "variable": true,
+        "path": "src/assets/fonts/KarlaVariable.woff2",
+        "bytes": 32860,
+        "sha256": "b6de588bbbaa1fe6f8594ecc2b15a2f17089dd21f3edaab83b6fba35cd923b62",
+        "sourceFile": "Karla[wght].ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/karla",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-Karla.txt",
+    "subset": "latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Karla\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", sans-serif"
+  },
+  {
+    "id": "librefranklin",
+    "family": "Libre Franklin",
+    "fontFace": "Libre Franklin",
+    "category": "sans",
+    "languages": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": true,
+    "files": [
+      {
+        "file": "LibreFranklinVariable.woff2",
+        "weight": 400,
+        "variable": true,
+        "path": "src/assets/fonts/LibreFranklinVariable.woff2",
+        "bytes": 27080,
+        "sha256": "8450e38f762044d6a8d5c4e8d4e6e22ebcd694467a6d28d3ca396c296dd44d0b",
+        "sourceFile": "LibreFranklin[wght].ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/librefranklin",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-LibreFranklin.txt",
+    "subset": "latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Libre Franklin\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", sans-serif"
+  },
+  {
+    "id": "dmsans",
+    "family": "DM Sans",
+    "fontFace": "DM Sans",
+    "category": "sans",
+    "languages": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": true,
+    "files": [
+      {
+        "file": "DMSansVariable.woff2",
+        "weight": 400,
+        "variable": true,
+        "path": "src/assets/fonts/DMSansVariable.woff2",
+        "bytes": 67064,
+        "sha256": "393a677cf0c2050a5fb10d97616b6e783ad9a573003cf31b9f31baee6ec663ec",
+        "sourceFile": "DMSans[opsz,wght].ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/dmsans",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-DMSans.txt",
+    "subset": "latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"DM Sans\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", sans-serif"
+  },
+  {
+    "id": "teko",
+    "family": "Teko",
+    "fontFace": "Teko",
+    "category": "display",
+    "languages": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": true,
+    "files": [
+      {
+        "file": "TekoVariable.woff2",
+        "weight": 400,
+        "variable": true,
+        "path": "src/assets/fonts/TekoVariable.woff2",
+        "bytes": 14584,
+        "sha256": "8385fabca4adf3adc50d959de18895d3b6ea0697a1bfec75791c3a029764498d",
+        "sourceFile": "Teko[wght].ttf"
+      }
+    ],
+    "source": "https://github.com/google/fonts/tree/main/ofl/teko",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-Teko.txt",
+    "subset": "latin",
+    "bundled": true,
+    "legacy": false,
+    "stack": "\"Teko\", \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", sans-serif"
+  },
+  {
+    "id": "noto-sans-kr",
+    "family": "Noto Sans KR",
+    "fontFace": "Noto Sans KR",
+    "category": "sans",
+    "languages": [
+      "ko",
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "files": [],
+    "source": "alias",
+    "license": "OFL-1.1",
+    "licenseFile": "docs/licenses/OFL-1.1-Pretendard.txt",
+    "subset": "alias",
+    "bundled": false,
+    "legacy": true,
+    "aliasOf": "Pretendard",
+    "stack": "\"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", \"Malgun Gothic\", \"Noto Sans KR\", sans-serif"
+  },
+  {
+    "id": "georgia",
+    "family": "Georgia",
+    "fontFace": "Georgia",
+    "category": "serif",
+    "languages": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "files": [],
+    "source": "system",
+    "license": "system",
+    "licenseFile": "",
+    "subset": "system",
+    "bundled": false,
+    "legacy": true,
+    "system": true,
+    "stack": "Georgia, \"Noto Serif KR\", \"Gowun Batang\", \"Pretendard Variable\", Pretendard, serif"
+  },
+  {
+    "id": "arial",
+    "family": "Arial",
+    "fontFace": "Arial",
+    "category": "sans",
+    "languages": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "files": [],
+    "source": "system",
+    "license": "system",
+    "licenseFile": "",
+    "subset": "system",
+    "bundled": false,
+    "legacy": true,
+    "system": true,
+    "stack": "Arial, \"Pretendard Variable\", Pretendard, \"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif"
+  }
+]

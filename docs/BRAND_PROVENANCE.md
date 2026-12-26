@@ -37,5 +37,7 @@
 
 ## 4. 추가로 번들한 글꼴 (앱 테마 자산 아님)
 
-- `@fontsource-variable/noto-sans-kr@5.3.2` (SIL OFL 1.1, © Google Inc.) — 캔버스 텍스트의 기본 글꼴 `Noto Sans KR`을 모든 기기에서 동일하게 렌더하고, 한글 글리프가 없는 환경에서도 깨지지 않게 하기 위해 정적 번들에 포함했습니다. 라이선스 전문: `docs/licenses/OFL-1.1-NotoSansKR.txt`.
-- 폰트 스택: `"Noto Sans KR Variable", "Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif` (SVG 내보내기에도 같은 스택 기록).
+- **Pretendard Variable** (SIL OFL 1.1, © 2021 Kil Hyung-jin, Reserved Font Name Pretendard) — `src/assets/fonts/PretendardVariable.woff2` (2,057,688 B, 전체 한글 음절 + 라틴 글리프, 굵기 45–920 가변). 공식 배포본의 `web/variable/woff2/PretendardVariable.woff2`를 변형 없이 로컬 번들했습니다. 라이선스 전문: `docs/licenses/OFL-1.1-Pretendard.txt`. CDN 의존 없음.
+- 선언: `src/styles/fonts.css`의 `@font-face { font-family: "Pretendard Variable"; font-weight: 45 920; }` — 앱 CSS `--sans`, Fabric 캔버스 `FONT_STACKS`, PNG/PDF/SVG 내보내기, `document.fonts.load` 게이트가 **모두 같은 패밀리 이름**을 참조합니다. (R10 REV01에서 기존 `@fontsource-variable/noto-sans-kr` 번들 및 이름이 어긋나던 `"Noto Sans KR"` 폴백 선언을 제거했습니다.)
+- 폰트 스택: `"Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif`. Georgia/Arial/Noto Serif KR 같은 라틴·세리프 레이어에도 한글 폴백으로 `"Pretendard Variable"`을 바로 뒤에 둡니다(시스템 비트맵 글꼴 폴백 방지).
+- 예시 디자인 아트의 출처·라이선스는 [docs/EXAMPLE_ASSETS.md](EXAMPLE_ASSETS.md) 참고.

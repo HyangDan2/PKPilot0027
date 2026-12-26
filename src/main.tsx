@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client';
-import '@fontsource-variable/noto-sans-kr/index.css';
+import './styles/fonts.css';
 import App from './App';
 import './styles/tokens.css';
 import './styles/app.css';

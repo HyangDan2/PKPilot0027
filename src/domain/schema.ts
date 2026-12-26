@@ -1,19 +1,27 @@
 import { z } from 'zod';
+import { FONT_FAMILIES, fontStackFor, isKnownFontFamily } from '../fonts/catalog';
 
 /**
- * HD2Lab AI Design Studio — versioned document contract (schemaVersion 1).
+ * HD2Lab AI Design Studio — versioned document contract (schemaVersion 2).
  *
  * Everything the canvas renders is this JSON document. LLM output, imported
  * packages and stored projects all pass through these strict schemas before
  * they reach the editor; no HTML/JS/CSS from a model or file is ever executed.
+ *
+ * v2 (R3.0) adds multi-page `pages[]` on top of the v1 single-artboard shape.
+ * v1 documents (stored projects, packages, legacy templates) are migrated
+ * automatically at the parse boundary (see `parseDocument`).
  */
 
-export const SCHEMA_VERSION = 1 as const;
+export const SCHEMA_VERSION = 2 as const;
+export const LEGACY_SCHEMA_VERSION = 1 as const;
 export const PACKAGE_FORMAT = 'hd2lab.design-package' as const;
-export const PACKAGE_VERSION = 1 as const;
+export const PACKAGE_VERSION = 2 as const;
+export const LEGACY_PACKAGE_VERSION = 1 as const;
 export const APP_NAME = 'HD2Lab AI Design Studio';
-export const APP_VERSION = '1.0.0-r10.mvp';
+export const APP_VERSION = '1.5.0-rev05.polish';
 export const DB_NAME = 'hd2-design-studio';
+export const MAX_PAGES = 24;
 
 export const ARTBOARD_MIN = 16;
 export const ARTBOARD_MAX = 6000;
@@ -23,23 +31,33 @@ export const MAX_ASSET_BASE64_LENGTH = 4 * Math.ceil(MAX_ASSET_BYTES / 3);
 export const MAX_ASSET_DATA_URL_LENGTH = 64 + MAX_ASSET_BASE64_LENGTH; // header + base64 payload
 export const MAX_TEXT_LENGTH = 2000;
 
-export const FONT_KEYS = ['Noto Sans KR', 'Noto Serif KR', 'Pretendard', 'Georgia', 'Arial'] as const;
-export type FontKey = (typeof FONT_KEYS)[number];
+export const FONT_KEYS = FONT_FAMILIES;
+export type FontKey = string;
 
-/** CSS font stacks resolved at render/export time (all system fonts — no network fetch). */
-export const FONT_STACKS: Record<FontKey, string> = {
-  // "Noto Sans KR Variable" is bundled (OFL, @fontsource-variable/noto-sans-kr) so the
-  // canvas gets a real outline Korean font on every device without a network fetch.
-  'Noto Sans KR':
-    '"Noto Sans KR Variable", "Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif',
-  'Noto Serif KR': '"Noto Serif KR", "Noto Serif CJK KR", "AppleMyungjo", Georgia, serif',
-  Pretendard: 'Pretendard, "Noto Sans KR Variable", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif',
-  Georgia: 'Georgia, "Noto Serif KR", "Noto Serif CJK KR", serif',
-  Arial: 'Arial, "Noto Sans KR Variable", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif',
-};
+/**
+ * REV04: the font catalog is a data registry (src/fonts/catalog.json) instead
+ * of a fixed enum. Legacy keys (Noto Sans KR · Georgia · Arial) stay valid.
+ */
+export const FontFamilySchema = z
+  .string()
+  .min(1)
+  .max(80)
+  .refine(isKnownFontFamily, 'font family must be in the font catalog');
+
+/**
+ * CSS font stacks resolved at render/export time (no network fetch). Every
+ * family named first in a stack is bundled locally (src/styles/fonts.css, SIL
+ * OFL 1.1) as a woff2, so DOM text, the Fabric canvas, PNG/PDF and SVG export
+ * all use the same real outline font on every device. Latin-only display faces
+ * are paired with a bundled Korean family right after them, so Hangul never
+ * falls back to a system bitmap font.
+ */
+export const FONT_STACKS: Record<string, string> = Object.fromEntries(
+  FONT_FAMILIES.map((family) => [family, fontStackFor(family)]),
+);
 
 export function fontStack(key: string): string {
-  return FONT_STACKS[key as FontKey] ?? FONT_STACKS['Noto Sans KR'];
+  return FONT_STACKS[key] ?? FONT_STACKS['Noto Sans KR'];
 }
 
 export const FONT_WEIGHTS = [400, 500, 600, 700, 800, 900] as const;
@@ -55,7 +73,6 @@ export const IMAGE_MIMES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'
 export type ImageMime = (typeof IMAGE_MIMES)[number];
 
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
-const HEX_COLOR_LOOSE = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 const ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 
 export const ColorSchema = z.string().regex(HEX_COLOR, 'color must be #RRGGBB');
@@ -97,7 +114,7 @@ export const TextLayerSchema = z
     ...baseLayerFields,
     type: z.literal('text'),
     text: z.string().max(MAX_TEXT_LENGTH),
-    fontFamily: z.enum(FONT_KEYS),
+    fontFamily: FontFamilySchema,
     fontSize: z.number().min(4).max(600),
     fontWeight: FontWeightSchema,
     color: ColorSchema,
@@ -142,9 +159,20 @@ export const ImageLayerSchema = z
 
 export const LayerSchema = z.discriminatedUnion('type', [TextLayerSchema, ShapeLayerSchema, ImageLayerSchema]);
 
-export const DesignDocumentSchema = z
+/** One page of a multi-page document: its own artboard and editable layers. */
+export const PageSchema = z
   .object({
-    schemaVersion: z.literal(SCHEMA_VERSION),
+    id: z.string().regex(ID_PATTERN),
+    name: z.string().min(1).max(80),
+    artboard: ArtboardSchema,
+    layers: z.array(LayerSchema).max(MAX_LAYERS),
+  })
+  .strict();
+
+/** Legacy single-page document (schemaVersion 1) — accepted at the parse boundary and migrated. */
+export const LegacyDesignDocumentSchema = z
+  .object({
+    schemaVersion: z.literal(LEGACY_SCHEMA_VERSION),
     id: z.string().regex(ID_PATTERN),
     name: z.string().min(1).max(120),
     createdAt: z.string(),
@@ -164,18 +192,93 @@ export const DesignDocumentSchema = z
     }
   });
 
+const DesignDocumentV2Schema = z
+  .object({
+    schemaVersion: z.literal(SCHEMA_VERSION),
+    id: z.string().regex(ID_PATTERN),
+    name: z.string().min(1).max(120),
+    createdAt: z.string(),
+    updatedAt: z.string(),
+    artboard: ArtboardSchema,
+    layers: z.array(LayerSchema).max(MAX_LAYERS),
+    pages: z.array(PageSchema).min(1).max(MAX_PAGES),
+    activePageIndex: z.number().int().min(0).max(MAX_PAGES - 1),
+    brandKitId: z.string().regex(ID_PATTERN).nullable(),
+  })
+  .strict()
+  .superRefine((doc, ctx) => {
+    if (doc.activePageIndex >= doc.pages.length) {
+      ctx.addIssue({ code: 'custom', message: 'activePageIndex is outside pages', path: ['activePageIndex'] });
+    }
+    const seen = new Set<string>();
+    doc.pages.forEach((page, pageIndex) => {
+      for (const layer of page.layers) {
+        if (seen.has(layer.id)) {
+          ctx.addIssue({ code: 'custom', message: `duplicate layer id: ${layer.id}`, path: ['pages', pageIndex, 'layers'] });
+        }
+        seen.add(layer.id);
+      }
+    });
+  });
+
+/**
+ * Auto-migrate a legacy v1 document into the v2 multi-page shape. Anything else
+ * is passed through untouched so the v2 strict schema still rejects it.
+ */
+export function migrateDesignDocument(raw: unknown): unknown {
+  if (!raw || typeof raw !== 'object') return raw;
+  const candidate = raw as Record<string, unknown>;
+  if (candidate.schemaVersion !== LEGACY_SCHEMA_VERSION) return raw;
+  const legacy = LegacyDesignDocumentSchema.safeParse(candidate);
+  if (!legacy.success) return raw;
+  const v1 = legacy.data;
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    id: v1.id,
+    name: v1.name,
+    createdAt: v1.createdAt,
+    updatedAt: v1.updatedAt,
+    artboard: v1.artboard,
+    layers: v1.layers,
+    pages: [
+      {
+        id: `pg_${v1.id.slice(0, 24).replace(/[^A-Za-z0-9_-]/g, '') || 'main'}`,
+        name: '페이지 1',
+        artboard: v1.artboard,
+        layers: v1.layers,
+      },
+    ],
+    activePageIndex: 0,
+    brandKitId: v1.brandKitId,
+  };
+}
+
+export const DesignDocumentSchema = z.preprocess(migrateDesignDocument, DesignDocumentV2Schema);
+
+export const BrandKitRolesSchema = z
+  .object({
+    primary: ColorSchema,
+    secondary: ColorSchema,
+    accent: ColorSchema,
+  })
+  .strict();
+
 export const BrandKitSchema = z
   .object({
     id: z.string().regex(ID_PATTERN),
     name: z.string().min(1).max(80),
     logoAssetId: z.string().regex(ID_PATTERN).nullable(),
     colors: z.array(ColorSchema).max(12),
+    /** R2.0: explicit brand colour roles; optional so R1.0 kits stay valid. */
+    roles: BrandKitRolesSchema.optional(),
     fonts: z
       .object({
-        heading: z.enum(FONT_KEYS),
-        body: z.enum(FONT_KEYS),
+        heading: FontFamilySchema,
+        body: FontFamilySchema,
       })
       .strict(),
+    /** R2.0: tone / style notes for the AI agent and the brand studio. */
+    toneNotes: z.string().max(400).optional(),
     createdAt: z.string(),
     updatedAt: z.string(),
   })
@@ -337,7 +440,8 @@ export const ProjectRecordSchema = z
 export const DesignPackageSchema = z
   .object({
     format: z.literal(PACKAGE_FORMAT),
-    version: z.literal(PACKAGE_VERSION),
+    /** v2 packages are written; v1 packages (R1.0) are still accepted and normalized. */
+    version: z.union([z.literal(PACKAGE_VERSION), z.literal(LEGACY_PACKAGE_VERSION)]),
     exportedAt: z.string(),
     app: z.string().max(80),
     project: DesignDocumentSchema,
@@ -356,6 +460,8 @@ export const DesignPackageSchema = z
   });
 
 export type Artboard = z.infer<typeof ArtboardSchema>;
+export type Page = z.infer<typeof PageSchema>;
+export type BrandKitRoles = z.infer<typeof BrandKitRolesSchema>;
 export type TextLayer = z.infer<typeof TextLayerSchema>;
 export type ShapeLayer = z.infer<typeof ShapeLayerSchema>;
 export type Crop = z.infer<typeof CropSchema>;
@@ -379,77 +485,8 @@ export function isImageLayer(layer: Layer): layer is ImageLayer {
 }
 
 /* ------------------------------------------------------------------ */
-/* AI layout draft contract (what the LLM is asked to return)          */
+/* Shared validation helpers                                           */
 /* ------------------------------------------------------------------ */
-
-const LooseColorSchema = z
-  .string()
-  .regex(HEX_COLOR_LOOSE, 'color must be #RGB or #RRGGBB')
-  .transform((value) => normalizeHexColor(value));
-
-const DraftBase = {
-  name: z.string().max(60).optional(),
-  x: z.number().finite().min(-100000).max(100000),
-  y: z.number().finite().min(-100000).max(100000),
-  width: z.number().finite().min(1).max(100000),
-  height: z.number().finite().min(1).max(100000),
-  rotation: z.number().finite().min(-360).max(360).optional(),
-  opacity: z.number().finite().min(0).max(1).optional(),
-};
-
-export const DraftTextLayerSchema = z
-  .object({
-    ...DraftBase,
-    type: z.literal('text'),
-    text: z.string().min(1).max(600),
-    fontSize: z.number().finite().min(6).max(400),
-    fontWeight: FontWeightSchema.optional(),
-    color: LooseColorSchema.optional(),
-    fontFamily: z.string().max(40).optional(),
-    textAlign: z.enum(TEXT_ALIGNS).optional(),
-    lineHeight: z.number().finite().min(0.8).max(2.5).optional(),
-    letterSpacing: z.number().finite().min(0).max(20).optional(),
-  })
-  .strict();
-
-export const DraftShapeLayerSchema = z
-  .object({
-    ...DraftBase,
-    type: z.literal('shape'),
-    shape: z.enum(SHAPE_KINDS),
-    fill: z.union([LooseColorSchema, z.literal('transparent')]).optional(),
-    stroke: z.union([LooseColorSchema, z.literal('transparent')]).optional(),
-    strokeWidth: z.number().finite().min(0).max(40).optional(),
-    cornerRadius: z.number().finite().min(0).max(400).optional(),
-  })
-  .strict();
-
-export const DraftImageLayerSchema = z
-  .object({
-    ...DraftBase,
-    type: z.literal('image'),
-  })
-  .strict();
-
-export const DraftLayerSchema = z.discriminatedUnion('type', [
-  DraftTextLayerSchema,
-  DraftShapeLayerSchema,
-  DraftImageLayerSchema,
-]);
-
-export const LayoutDraftSchema = z
-  .object({
-    title: z.string().max(80).optional(),
-    background: LooseColorSchema.optional(),
-    layers: z.array(DraftLayerSchema).min(1).max(40),
-  })
-  .strict();
-
-export type DraftTextLayer = z.infer<typeof DraftTextLayerSchema>;
-export type DraftShapeLayer = z.infer<typeof DraftShapeLayerSchema>;
-export type DraftImageLayer = z.infer<typeof DraftImageLayerSchema>;
-export type DraftLayer = z.infer<typeof DraftLayerSchema>;
-export type LayoutDraft = z.infer<typeof LayoutDraftSchema>;
 
 /** Expand #RGB to #RRGGBB; returns null when the value is not a hex color. */
 export function normalizeHexColor(value: string): string | null {

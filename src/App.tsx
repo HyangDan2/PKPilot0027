@@ -1,16 +1,12 @@
 import { useEffect } from 'react';
-import { CanvasStage } from './components/CanvasStage';
-import {
-  AiPreviewModal,
-  ExportDialog,
-  NewProjectDialog,
-  ProjectsDialog,
-  ResizeDialog,
-  ToastView,
-} from './components/Dialogs';
-import { HeaderBar } from './components/HeaderBar';
-import { LeftPanel } from './components/LeftPanel';
-import { RightPanel } from './components/RightPanel';
+import { AgentDialog } from './components/AgentDialog';
+import { CampaignDialog } from './components/CampaignDialog';
+import { ResizeDialog, ToastView } from './components/Dialogs';
+import { ExportDialog } from './components/ExportDialog';
+import { HomeScreen } from './components/HomeScreen';
+import { ProjectsDialog } from './components/ProjectsDialog';
+import { SettingsDialog } from './components/SettingsDialog';
+import { Studio } from './components/Studio';
 import { editorStore } from './store/store';
 import { useEditor } from './store/useEditor';
 
@@ -23,6 +19,8 @@ export default function App() {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      const snapshot = editorStore.getSnapshot();
+      if (snapshot.screen !== 'studio') return;
       const target = event.target as HTMLElement | null;
       const tag = target?.tagName;
       const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || Boolean(target?.isContentEditable);
@@ -48,14 +46,16 @@ export default function App() {
         return;
       }
       if (event.key === 'Delete' || event.key === 'Backspace') {
-        if (editorStore.getSnapshot().selection.length) {
+        if (snapshot.selection.length) {
           event.preventDefault();
           editorStore.deleteSelected();
         }
         return;
       }
       if (event.key === 'Escape') {
-        editorStore.setSelection([]);
+        if (snapshot.exportMenuOpen) editorStore.setExportMenuOpen(false);
+        else if (snapshot.mobileChatOpen) editorStore.setMobileChatOpen(false);
+        else editorStore.setSelection([]);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -63,27 +63,27 @@ export default function App() {
   }, []);
 
   if (!state.ready) {
-    return <div className="boot-screen">HD2Lab AI Design Studio 불러오는 중…</div>;
+    return (
+      <div className="boot-screen" role="status">
+        HD2Lab AI Design Studio 준비 중…
+      </div>
+    );
   }
 
   return (
-    <div className="app-shell">
-      <HeaderBar />
+    <div className={`app-shell screen-${state.screen}`}>
       {state.fatalError ? (
         <div className="fatal-banner" role="alert">
           {state.fatalError}
         </div>
       ) : null}
-      <main className="app-main">
-        <LeftPanel />
-        <CanvasStage />
-        <RightPanel />
-      </main>
-      <NewProjectDialog />
-      <ProjectsDialog />
+      {state.screen === 'home' ? <HomeScreen /> : <Studio />}
+      <SettingsDialog />
       <ResizeDialog />
       <ExportDialog />
-      <AiPreviewModal />
+      <AgentDialog />
+      <CampaignDialog />
+      <ProjectsDialog />
       <ToastView />
     </div>
   );

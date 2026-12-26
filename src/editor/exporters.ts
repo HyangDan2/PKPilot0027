@@ -2,6 +2,7 @@ import { StaticCanvas } from 'fabric';
 import { jsPDF } from 'jspdf';
 import { scaleDocumentForRender } from '../domain/documentOps';
 import { docToSvg, type SvgExportResult } from '../domain/svgExport';
+import { createZip, type ZipFileEntry } from '../domain/zip';
 import type { AssetRecord, DesignDocument } from '../domain/schema';
 import { buildFabricObject, ensureCanvasFonts } from './fabricSync';
 
@@ -105,6 +106,7 @@ export async function buildStaticCanvas(
   doc: DesignDocument,
   assets: Record<string, AssetRecord>,
   scale = 1,
+  opts: { transparent?: boolean } = {},
 ): Promise<StaticRender> {
   const budget = evaluateExportBudget(doc, scale);
   if (!budget.allowed) throw new ExportLimitError(budget, '렌더링');
@@ -116,7 +118,7 @@ export async function buildStaticCanvas(
     width,
     height,
     enableRetinaScaling: false,
-    backgroundColor: scaled.artboard.background,
+    backgroundColor: opts.transparent ? '' : scaled.artboard.background,
     renderOnAddRemove: false,
   });
   try {
@@ -124,7 +126,7 @@ export async function buildStaticCanvas(
       const obj = await buildFabricObject(layer, { assets, static: true });
       if (obj) canvas.add(obj);
     }
-    canvas.backgroundColor = scaled.artboard.background;
+    canvas.backgroundColor = opts.transparent ? '' : scaled.artboard.background;
     canvas.renderAll();
     return { canvas, width, height };
   } catch (error) {
@@ -152,10 +154,16 @@ export function expectedPixelSize(doc: DesignDocument, scale: number): { width: 
   };
 }
 
+export interface PngExportOptions {
+  /** R3.0: omit the artboard background so the PNG keeps its alpha channel. */
+  transparent?: boolean;
+}
+
 export async function exportPng(
   doc: DesignDocument,
   assets: Record<string, AssetRecord>,
   scale: number,
+  opts: PngExportOptions = {},
 ): Promise<PngExportResult> {
   // Pre-flight budget check BEFORE any canvas allocation.
   const budget = evaluateExportBudget(doc, scale);
@@ -163,7 +171,7 @@ export async function exportPng(
   const expected = expectedPixelSize(doc, scale);
   let canvas: StaticCanvas | null = null;
   try {
-    const rendered = await buildStaticCanvas(doc, assets, scale);
+    const rendered = await buildStaticCanvas(doc, assets, scale, opts);
     canvas = rendered.canvas;
     const { width, height } = rendered;
     if (width !== expected.width || height !== expected.height) {
@@ -199,6 +207,8 @@ export interface PdfExportResult {
   widthPt: number;
   heightPt: number;
   orientation: 'portrait' | 'landscape';
+  pageCount: number;
+  bleedMm: number;
 }
 
 /** 96 dpi CSS pixels → PDF points (1 px = 0.75 pt). */
@@ -206,32 +216,161 @@ export function pxToPt(px: number): number {
   return Math.round(px * 0.75 * 100) / 100;
 }
 
-export async function exportPdf(
+/** Convert millimetres to 96-dpi CSS pixels (PDF 'px' unit = 0.75 pt). */
+export function mmToPx(mm: number): number {
+  return (mm * 96) / 25.4;
+}
+
+export interface PdfExportOptions {
+  scale?: number;
+  /** R3.0 commercial print: bleed area added on every side (mm, 0..20). */
+  bleedMm?: number;
+  /** R3.0 commercial print: draw crop marks at the trim corners. */
+  cropMarks?: boolean;
+  transparent?: boolean;
+}
+
+function drawCropMarks(pdf: jsPDF, trimX: number, trimY: number, trimW: number, trimH: number, pageW: number, pageH: number): void {
+  const len = 14;
+  const gap = 4;
+  const lw = 0.3;
+  pdf.setDrawColor(0, 0, 0);
+  pdf.setLineWidth(lw);
+  const line = (x1: number, y1: number, x2: number, y2: number) => {
+    if (x1 < 0 || y1 < 0 || x2 > pageW || y2 > pageH) return;
+    pdf.line(x1, y1, x2, y2);
+  };
+  // top-left
+  line(trimX - gap - len, trimY, trimX - gap, trimY);
+  line(trimX, trimY - gap - len, trimX, trimY - gap);
+  // top-right
+  line(trimX + trimW + gap, trimY, trimX + trimW + gap + len, trimY);
+  line(trimX + trimW, trimY - gap - len, trimX + trimW, trimY - gap);
+  // bottom-left
+  line(trimX - gap - len, trimY + trimH, trimX - gap, trimY + trimH);
+  line(trimX, trimY + trimH + gap, trimX, trimY + trimH + gap + len);
+  // bottom-right
+  line(trimX + trimW + gap, trimY + trimH, trimX + trimW + gap + len, trimY + trimH);
+  line(trimX + trimW, trimY + trimH + gap, trimX + trimW, trimY + trimH + gap + len);
+}
+
+function addPdfPageImage(
+  pdf: jsPDF,
+  pngDataUrl: string,
   doc: DesignDocument,
+  opts: { transparent?: boolean; bleedPx: number; cropMarks?: boolean; pageW: number; pageH: number },
+): void {
+  const { width: aw, height: ah, background } = doc.artboard;
+  const { bleedPx } = opts;
+  if (!opts.transparent) {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(background.slice(i, i + 2), 16));
+    pdf.setFillColor(r, g, b);
+    pdf.rect(0, 0, opts.pageW, opts.pageH, 'F');
+  }
+  pdf.addImage(pngDataUrl, 'PNG', bleedPx, bleedPx, aw, ah, undefined, 'FAST');
+  if (opts.cropMarks) drawCropMarks(pdf, bleedPx, bleedPx, aw, ah, opts.pageW, opts.pageH);
+}
+
+/**
+ * R3.0 PDF export. Accepts one or many pages: every page becomes a PDF page at
+ * its own artboard size, with optional print bleed and crop marks. Passing a
+ * number as the third argument keeps the R1.0 `exportPdf(doc, assets, scale)` contract.
+ */
+export async function exportPdf(
+  docOrDocs: DesignDocument | DesignDocument[],
   assets: Record<string, AssetRecord>,
-  scale = 2,
+  scaleOrOptions: number | PdfExportOptions = 2,
 ): Promise<PdfExportResult> {
-  const budget = evaluateExportBudget(doc, scale);
-  if (!budget.allowed) throw new ExportLimitError(budget, 'PDF');
-  const { width: aw, height: ah } = doc.artboard;
-  const orientation = aw >= ah ? 'landscape' : 'portrait';
+  const opts: PdfExportOptions = typeof scaleOrOptions === 'number' ? { scale: scaleOrOptions } : scaleOrOptions;
+  const scale = opts.scale ?? 2;
+  const bleedMm = Math.min(20, Math.max(0, opts.bleedMm ?? 0));
+  const bleedPx = mmToPx(bleedMm);
+  const docs = Array.isArray(docOrDocs) ? docOrDocs : [docOrDocs];
+  if (!docs.length) throw new Error('PDF로 내보낼 페이지가 없습니다.');
   try {
-    const png = await exportPng(doc, assets, scale);
-    const pdf = new jsPDF({
-      orientation,
-      unit: 'px',
-      format: [aw, ah],
-      hotfixes: ['px_scaling'],
-      compress: true,
-    });
-    pdf.addImage(png.dataUrl, 'PNG', 0, 0, aw, ah, undefined, 'FAST');
-    const blob = pdf.output('blob');
-    return { blob, widthPt: pxToPt(aw), heightPt: pxToPt(ah), orientation };
+    let pdf: jsPDF | null = null;
+    let first = { widthPt: 0, heightPt: 0, orientation: 'portrait' as 'portrait' | 'landscape' };
+    for (let i = 0; i < docs.length; i += 1) {
+      const doc = docs[i];
+      const budget = evaluateExportBudget(doc, scale);
+      if (!budget.allowed) throw new ExportLimitError(budget, 'PDF');
+      const png = await exportPng(doc, assets, scale, { transparent: opts.transparent });
+      const { width: aw, height: ah } = doc.artboard;
+      const pageW = aw + bleedPx * 2;
+      const pageH = ah + bleedPx * 2;
+      const orientation = pageW >= pageH ? 'landscape' : 'portrait';
+      if (!pdf) {
+        pdf = new jsPDF({
+          orientation,
+          unit: 'px',
+          format: [pageW, pageH],
+          hotfixes: ['px_scaling'],
+          compress: true,
+        });
+        first = { widthPt: pxToPt(pageW), heightPt: pxToPt(pageH), orientation };
+      } else {
+        pdf.addPage([pageW, pageH], orientation);
+      }
+      addPdfPageImage(pdf, png.dataUrl, doc, {
+        transparent: opts.transparent,
+        bleedPx,
+        cropMarks: opts.cropMarks,
+        pageW,
+        pageH,
+      });
+    }
+    const blob = pdf!.output('blob');
+    return { blob, widthPt: first.widthPt, heightPt: first.heightPt, orientation: first.orientation, pageCount: docs.length, bleedMm };
   } catch (error) {
     if (error instanceof ExportLimitError) throw error;
     const message = error instanceof Error ? error.message : '알 수 없는 오류';
     throw new Error(`PDF 생성 중 오류가 발생했습니다: ${message}`);
   }
+}
+
+export interface BatchZipResult {
+  blob: Blob;
+  entries: string[];
+  bytes: number;
+}
+
+export async function blobToBytes(blob: Blob): Promise<Uint8Array> {
+  return new Uint8Array(await blob.arrayBuffer());
+}
+
+/**
+ * R3.0 batch campaign export: every page rendered to PNG and packed into one
+ * standard ZIP together with a manifest.json describing the set.
+ */
+export async function exportBatchZip(
+  docs: DesignDocument[],
+  assets: Record<string, AssetRecord>,
+  scale: number,
+  opts: { transparent?: boolean; baseName?: string } = {},
+): Promise<BatchZipResult> {
+  if (!docs.length) throw new Error('ZIP으로 내보낼 페이지가 없습니다.');
+  const files: ZipFileEntry[] = [];
+  const manifestPages: Array<{ index: number; name: string; file: string; width: number; height: number }> = [];
+  for (let i = 0; i < docs.length; i += 1) {
+    const doc = docs[i];
+    const png = await exportPng(doc, assets, scale, { transparent: opts.transparent });
+    const num = String(i + 1).padStart(2, '0');
+    const file = `${num}-${safeFileName(doc.name, `${png.width}x${png.height}`)}.png`;
+    files.push({ name: file, data: await blobToBytes(png.blob) });
+    manifestPages.push({ index: i + 1, name: doc.name, file, width: png.width, height: png.height });
+  }
+  const manifest = {
+    app: 'HD2Lab AI Design Studio',
+    kind: 'campaign-batch-export',
+    exportedAt: new Date().toISOString(),
+    scale,
+    transparent: Boolean(opts.transparent),
+    pages: manifestPages,
+  };
+  files.push({ name: 'manifest.json', data: new TextEncoder().encode(JSON.stringify(manifest, null, 2)) });
+  const bytes = createZip(files);
+  const blob = new Blob([bytes as BlobPart], { type: 'application/zip' });
+  return { blob, entries: files.map((f) => f.name), bytes: bytes.length };
 }
 
 export function exportSvg(doc: DesignDocument, assets: Record<string, AssetRecord>): SvgExportResult {

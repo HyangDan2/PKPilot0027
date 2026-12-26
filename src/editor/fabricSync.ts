@@ -11,29 +11,38 @@ import { DEFAULT_CROP, normalizeAngle, round2, type LayerPatch } from '../domain
 import { fontStack, type AssetRecord, type DesignDocument, type Layer } from '../domain/schema';
 
 export type StudioFabricObject = FabricObject & { layerId?: string };
+/** The bundled Korean family name — must match src/styles/fonts.css @font-face exactly. */
+export const BUNDLED_FONT_FAMILY = 'Pretendard Variable';
+
 /**
- * Make sure every text layer's font/weight covering its characters is loaded
- * before Fabric measures and rasterises text (webfont subsets load lazily).
+ * Make sure the bundled Pretendard Variable faces (and any extra layer font)
+ * covering a text layer's actual characters + weight are loaded and ready
+ * before Fabric measures and rasterises text onto the canvas.
  */
 export async function ensureCanvasFonts(doc: DesignDocument): Promise<void> {
   if (typeof document === 'undefined' || !('fonts' in document)) return;
   const textLayers = doc.layers.filter((l): l is Extract<Layer, { type: 'text' }> => l.type === 'text' && l.visible);
-  if (!textLayers.length) return;
-  const sample = textLayers.map((l) => l.text).join('') || '가나다 ABC 123';
-  const weights = new Set<string>(['400', '700']);
+  const weights = new Set<string>(['400', '500', '600', '700', '800']);
   for (const layer of textLayers) weights.add(String(layer.fontWeight));
-  const families = ['Noto Sans KR Variable', 'Noto Sans KR', 'Noto Serif KR', 'Pretendard', 'Georgia', 'Arial'];
+  const sample =
+    (textLayers.map((l) => l.text).join('') || '가나다라마바사') + ' 가나다라마바사아자차카타파하 ABC abc 123 !?·';
   const jobs: Array<Promise<unknown>> = [];
-  for (const family of families) {
-    for (const weight of weights) {
-      jobs.push(document.fonts.load(`${weight} 32px "${family}"`, sample));
-    }
+  for (const weight of weights) {
+    jobs.push(document.fonts.load(`${weight} 40px "${BUNDLED_FONT_FAMILY}"`, sample));
+  }
+  for (const layer of textLayers) {
+    jobs.push(
+      document.fonts.load(
+        `${layer.fontWeight} ${Math.max(1, layer.fontSize)}px ${fontStack(layer.fontFamily)}`,
+        layer.text || '가나다',
+      ),
+    );
   }
   try {
     await Promise.all(jobs);
     await document.fonts.ready;
   } catch {
-    /* fall back to system fonts if a webfont cannot load */
+    /* keep going: the stack still lists system fallbacks */
   }
 }
 
