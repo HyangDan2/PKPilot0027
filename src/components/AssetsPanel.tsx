@@ -8,14 +8,23 @@ type LibraryModule = typeof import('../library');
 type LibraryCategory = import('../library').LibraryCategory;
 
 const PAGE = 48;
+const MOBILE_QUERY = '(max-width: 1023px)';
+const CUTOUT_CATEGORIES = new Set<LibraryCategory>(['icon', 'frame', 'badge', 'decor', 'chart']);
 
 /**
- * Local asset library (R3.0, uploaded images in IndexedDB) + the REV06
- * reusable asset library (314 bundled HD2Lab originals: photos, backgrounds,
- * textures, patterns, illustrations, icons, frames, badges, editable decor).
+ * Local asset library (uploaded images in IndexedDB) + the bundled reusable
+ * library (REV07: 364 HD2Lab originals — industry photography, backgrounds,
+ * textures, patterns, illustrations, icons, chart components, frames, badges,
+ * editable decor).
  *
- * Both tabs place assets as native image layers or swap a selected image
- * layer — the document schema stays the normal multi-page v2 contract.
+ * REV07 Step 2 — selection UX:
+ *  • Mobile compact sheet (228px): one slim toolbar row (category select + search)
+ *    so real thumbnails are visible immediately; expand the sheet for the full
+ *    chip row + names + per-card actions. After add/replace the sheet returns to
+ *    the canvas on its own.
+ *  • PC: clean cards with no repeated resolution/type strings or long button
+ *    labels — the thumbnail adds (or replaces the selected image layer) and
+ *    compact icon buttons keep explicit, labelled actions (tooltip + aria-label).
  */
 export function AssetsPanel() {
   const state = useEditor();
@@ -57,11 +66,19 @@ export function AssetsPanel() {
   );
   const shown = libResults.slice(0, limit);
 
+  /** Return to the canvas after add/replace when the mobile sheet is in compact mode. */
+  const returnToCanvasOnMobile = () => {
+    if (typeof window === 'undefined' || !window.matchMedia(MOBILE_QUERY).matches) return;
+    const drawer = document.getElementById('edit-drawer');
+    if (drawer?.dataset.expanded === 'false') editorStore.closeEditPanel();
+  };
+
   const place = async (key: string, mode: 'insert' | 'replace') => {
     if (busyKey) return;
     setBusyKey(`${key}:${mode}`);
     try {
       await editorStore.placeLibraryAsset(key, mode);
+      returnToCanvasOnMobile();
     } finally {
       setBusyKey(null);
     }
@@ -132,39 +149,48 @@ export function AssetsPanel() {
             <div className="assets-grid" data-testid="assets-grid">
               {assets.map((asset) => (
                 <div key={asset.id} className="asset-card" data-testid="asset-card" data-asset-id={asset.id}>
-                  <span className="asset-thumb">
+                  <button
+                    type="button"
+                    className="asset-thumb"
+                    data-testid="asset-thumb-add"
+                    aria-label={`${asset.name} 페이지에 추가`}
+                    title={`${asset.name} · ${asset.width}×${asset.height} — 클릭하여 페이지에 추가`}
+                    onClick={() => editorStore.addAssetToCanvas(asset.id)}
+                  >
                     <img src={asset.dataUrl} alt={asset.name} loading="lazy" decoding="async" />
-                  </span>
+                  </button>
                   <span className="asset-name" title={asset.name}>
                     {asset.name}
                   </span>
-                  <small className="asset-meta">
-                    {asset.width}×{asset.height}
-                  </small>
                   <div className="asset-actions">
                     <button
                       type="button"
-                      className="chip-text"
+                      className="lib-icon-btn"
                       data-testid="asset-add-canvas"
+                      aria-label={`${asset.name} 페이지에 추가`}
+                      title="페이지에 추가"
                       onClick={() => editorStore.addAssetToCanvas(asset.id)}
                     >
-                      <Icon name="plus" size={13} /> 페이지에 추가
+                      <Icon name="plus" size={13} />
                     </button>
                     {selectedImage ? (
                       <button
                         type="button"
-                        className="chip-text"
+                        className="lib-icon-btn is-replace"
                         data-testid="asset-apply-selected"
+                        aria-label={`${asset.name}로 선택한 이미지 레이어 교체`}
+                        title="선택한 이미지 레이어 교체"
                         onClick={() => editorStore.applyAssetToSelectedImage(asset.id)}
                       >
-                        선택 레이어에 적용
+                        <Icon name="swap" size={12} />
                       </button>
                     ) : null}
                     <button
                       type="button"
-                      className="chip-text chip-danger"
+                      className="lib-icon-btn lib-danger"
                       data-testid="asset-delete"
                       aria-label={`${asset.name} 에셋 삭제`}
+                      title="에셋 삭제"
                       onClick={() => void editorStore.deleteAsset(asset.id)}
                     >
                       <Icon name="trash" size={13} />
@@ -180,22 +206,40 @@ export function AssetsPanel() {
         </>
       ) : (
         <div className="library-panel" data-testid="library-panel">
-          <label className="library-search">
-            <Icon name="search" size={15} />
-            <input
-              type="search"
-              value={libQuery}
-              onChange={(e) => setLibQuery(e.target.value)}
-              placeholder="라이브러리 검색 — 배경, 커피, 아이콘…"
-              aria-label="디자인 라이브러리 검색"
-              data-testid="library-search"
-            />
-            {libQuery ? (
-              <button type="button" className="gallery-search-clear" aria-label="검색어 지우기" onClick={() => setLibQuery('')}>
-                <Icon name="x" size={13} />
-              </button>
-            ) : null}
-          </label>
+          <div className="library-toolbar">
+            <label className="library-select">
+              <span className="visually-hidden">에셋 분류</span>
+              <select
+                value={libCat}
+                aria-label="에셋 분류 선택"
+                data-testid="library-cat-select"
+                onChange={(e) => setLibCat(e.target.value as LibraryCategory | 'all')}
+              >
+                {(lib?.LIBRARY_CATEGORIES ?? [{ id: 'all' as const, label: '전체' }]).map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.label}
+                    {libCounts ? ` ${libCounts[cat.id] ?? 0}` : ''}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="library-search">
+              <Icon name="search" size={15} />
+              <input
+                type="search"
+                value={libQuery}
+                onChange={(e) => setLibQuery(e.target.value)}
+                placeholder="소재 검색 — 커피, 스킨케어, 차트…"
+                aria-label="디자인 라이브러리 검색"
+                data-testid="library-search"
+              />
+              {libQuery ? (
+                <button type="button" className="gallery-search-clear" aria-label="검색어 지우기" onClick={() => setLibQuery('')}>
+                  <Icon name="x" size={13} />
+                </button>
+              ) : null}
+            </label>
+          </div>
 
           <div className="library-cats" role="tablist" aria-label="에셋 분류">
             {(lib?.LIBRARY_CATEGORIES ?? [{ id: 'all' as const, label: '전체' }]).map((cat) => (
@@ -218,6 +262,15 @@ export function AssetsPanel() {
             {lib ? `${libResults.length}개 에셋 · ${lib.LIBRARY.length}종 번들 라이브러리` : '라이브러리를 불러오는 중…'}
           </div>
 
+          {selectedImage ? (
+            <div className="library-hint" data-testid="library-selection-hint">
+              <Icon name="swap" size={13} />
+              <span>
+                선택한 이미지 <strong>{selectedImage.name}</strong> · 썸네일을 누르면 이 레이어가 교체돼요
+              </span>
+            </div>
+          ) : null}
+
           {!lib ? (
             <div className="library-grid" aria-busy="true">
               {Array.from({ length: 8 }).map((_, i) => (
@@ -229,41 +282,62 @@ export function AssetsPanel() {
           ) : (
             <>
               <div className="library-grid" data-testid="library-grid">
-                {shown.map((entry) => (
-                  <div key={entry.key} className="library-card" data-testid="library-card" data-library-key={entry.key} data-library-category={entry.category}>
-                    <span className={`library-thumb${entry.category === 'icon' || entry.category === 'decor' || entry.category === 'frame' || entry.category === 'badge' ? ' is-cutout' : ''}`}>
-                      <img src={lib.libraryFileUrl(entry, 'thumb')} alt={entry.name} loading="lazy" decoding="async" />
-                    </span>
-                    <span className="library-name" title={`${entry.name} · ${entry.tags.join(', ')}`}>
-                      {entry.name}
-                    </span>
-                    <small className="library-meta">
-                      {entry.categoryLabel} · {entry.width}×{entry.height}
-                    </small>
-                    <div className="library-actions">
-                      <button
-                        type="button"
-                        className="chip-text"
-                        data-testid="library-add-canvas"
-                        disabled={busyKey !== null}
-                        onClick={() => void place(entry.key, 'insert')}
-                      >
-                        <Icon name="plus" size={13} /> {busyKey === `${entry.key}:insert` ? '추가 중…' : '캔버스에 추가'}
-                      </button>
-                      {selectedImage ? (
+                {shown.map((entry) => {
+                  const isCutout = CUTOUT_CATEGORIES.has(entry.category);
+                  const thumbAction = selectedImage ? 'replace' : 'insert';
+                  const actionWord = selectedImage ? '선택한 이미지 레이어 교체' : '캔버스에 추가';
+                  return (
+                    <div
+                      key={entry.key}
+                      className={`library-card${selectedImage ? ' is-replace-mode' : ''}`}
+                      data-testid="library-card"
+                      data-library-key={entry.key}
+                      data-library-category={entry.category}
+                    >
+                      <span className="library-thumb-wrap">
                         <button
                           type="button"
-                          className="chip-text"
-                          data-testid="library-apply-selected"
+                          className={`library-thumb${isCutout ? ' is-cutout' : ''}`}
+                          data-testid="library-thumb"
                           disabled={busyKey !== null}
-                          onClick={() => void place(entry.key, 'replace')}
+                          aria-label={`${entry.name} ${actionWord}`}
+                          title={`${entry.name} · ${entry.categoryLabel} · ${entry.width}×${entry.height} — 클릭하여 ${actionWord}`}
+                          onClick={() => void place(entry.key, thumbAction)}
                         >
-                          {busyKey === `${entry.key}:replace` ? '교체 중…' : '선택 이미지 교체'}
+                          <img src={lib.libraryFileUrl(entry, 'thumb')} alt={entry.name} loading="lazy" decoding="async" />
                         </button>
-                      ) : null}
+                        <button
+                          type="button"
+                          className="lib-overlay-btn lib-overlay-add"
+                          data-testid="library-add-canvas"
+                          disabled={busyKey !== null}
+                          aria-label={`${entry.name} 캔버스에 추가`}
+                          title={`${entry.name} — 캔버스에 새 레이어로 추가`}
+                          onClick={() => void place(entry.key, 'insert')}
+                        >
+                          <Icon name="plus" size={12} />
+                        </button>
+                        {selectedImage ? (
+                          <button
+                            type="button"
+                            className="lib-overlay-btn lib-overlay-replace"
+                            data-testid="library-apply-selected"
+                            disabled={busyKey !== null}
+                            aria-label={`${entry.name}로 선택한 이미지 레이어 교체`}
+                            title={`선택한 이미지 레이어(${selectedImage.name})를 이 소재로 교체`}
+                            onClick={() => void place(entry.key, 'replace')}
+                          >
+                            <Icon name="swap" size={11} />
+                            <span>교체</span>
+                          </button>
+                        ) : null}
+                      </span>
+                      <span className="library-name" title={`${entry.name} · ${entry.categoryLabel} · ${entry.width}×${entry.height}`}>
+                        {entry.name}
+                      </span>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
               {libResults.length > shown.length ? (
                 <button
@@ -278,7 +352,7 @@ export function AssetsPanel() {
             </>
           )}
           <p className="panel-note">
-            라이브러리는 전부 HD2Lab 자체 제작 에셋(CC0-1.0)이에요. 선택한 파일만 지연 로딩되고, 캔버스에 추가하거나 선택한 이미지 레이어를 바로 교체할 수 있어요.
+            라이브러리는 전부 HD2Lab 자체 제작 에셋(CC0-1.0)이에요. 선택한 파일만 지연 로딩되고, 썸네일을 누르면 캔버스에 추가하거나 선택한 이미지 레이어를 바로 교체할 수 있어요.
           </p>
         </div>
       )}
