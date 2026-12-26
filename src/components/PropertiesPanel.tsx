@@ -1,6 +1,5 @@
 import { useRef } from 'react';
 import {
-  FONT_KEYS,
   FONT_WEIGHTS,
   SHAPE_KINDS,
   type ImageLayer,
@@ -12,6 +11,7 @@ import {
 import type { LayerPatch } from '../domain/documentOps';
 import { editorStore } from '../store/store';
 import { useEditor } from '../store/useEditor';
+import { FontPicker } from './FontPicker';
 import { Icon, type IconName } from './icons';
 import { Button, ColorField, NumberField, RangeField, Segmented } from './ui';
 
@@ -149,16 +149,10 @@ function TextProps({ layer, apply }: { layer: TextLayer; apply: (patch: LayerPat
         />
       </label>
       <div className="field-grid-2">
-        <label className="field">
+        <div className="field field-font">
           <span className="field-label">글꼴</span>
-          <select value={layer.fontFamily} onChange={(e) => apply({ fontFamily: e.target.value as TextLayer['fontFamily'] })}>
-            {FONT_KEYS.map((font) => (
-              <option key={font} value={font}>
-                {font}
-              </option>
-            ))}
-          </select>
-        </label>
+          <FontPicker value={layer.fontFamily} onChange={(family) => apply({ fontFamily: family })} />
+        </div>
         <label className="field">
           <span className="field-label">굵기</span>
           <select
@@ -199,24 +193,27 @@ function TextProps({ layer, apply }: { layer: TextLayer; apply: (patch: LayerPat
           onChange={(v) => apply({ textAlign: v })}
         />
       </div>
-      <RangeField
-        label="줄 간격"
-        value={layer.lineHeight}
-        min={0.8}
-        max={2.4}
-        step={0.05}
-        display={layer.lineHeight.toFixed(2)}
-        onChange={(v) => apply({ lineHeight: v }, 'line-height')}
-      />
-      <RangeField
-        label="자간"
-        value={layer.letterSpacing}
-        min={0}
-        max={20}
-        step={0.5}
-        display={`${layer.letterSpacing}px`}
-        onChange={(v) => apply({ letterSpacing: v }, 'letter-spacing')}
-      />
+      <details className="prop-adv" data-testid="text-advanced">
+        <summary>고급 — 줄 간격 · 자간</summary>
+        <RangeField
+          label="줄 간격"
+          value={layer.lineHeight}
+          min={0.8}
+          max={2.4}
+          step={0.05}
+          display={layer.lineHeight.toFixed(2)}
+          onChange={(v) => apply({ lineHeight: v }, 'line-height')}
+        />
+        <RangeField
+          label="자간"
+          value={layer.letterSpacing}
+          min={0}
+          max={20}
+          step={0.5}
+          display={`${layer.letterSpacing}px`}
+          onChange={(v) => apply({ letterSpacing: v }, 'letter-spacing')}
+        />
+      </details>
     </>
   );
 }
@@ -235,26 +232,29 @@ function ShapeProps({ layer, apply }: { layer: Extract<Layer, { type: 'shape' }>
       </div>
       <ColorField label="채우기" value={layer.fill} allowTransparent onChange={(v) => apply({ fill: v }, 'shape-fill')} testId="shape-fill" />
       <ColorField label="테두리" value={layer.stroke} allowTransparent onChange={(v) => apply({ stroke: v }, 'shape-stroke')} />
-      <RangeField
-        label="테두리 두께"
-        value={layer.strokeWidth}
-        min={0}
-        max={40}
-        step={0.5}
-        display={`${layer.strokeWidth}px`}
-        onChange={(v) => apply({ strokeWidth: v }, 'stroke-width')}
-      />
-      {layer.shape === 'rect' ? (
+      <details className="prop-adv" data-testid="shape-advanced">
+        <summary>고급 — 테두리 · 모서리</summary>
         <RangeField
-          label="모서리 둥글기"
-          value={Math.min(layer.cornerRadius, 200)}
+          label="테두리 두께"
+          value={layer.strokeWidth}
           min={0}
-          max={200}
-          step={1}
-          display={`${Math.round(layer.cornerRadius)}px`}
-          onChange={(v) => apply({ cornerRadius: v }, 'corner-radius')}
+          max={40}
+          step={0.5}
+          display={`${layer.strokeWidth}px`}
+          onChange={(v) => apply({ strokeWidth: v }, 'stroke-width')}
         />
-      ) : null}
+        {layer.shape === 'rect' ? (
+          <RangeField
+            label="모서리 둥글기"
+            value={Math.min(layer.cornerRadius, 200)}
+            min={0}
+            max={200}
+            step={1}
+            display={`${Math.round(layer.cornerRadius)}px`}
+            onChange={(v) => apply({ cornerRadius: v }, 'corner-radius')}
+          />
+        ) : null}
+      </details>
     </>
   );
 }

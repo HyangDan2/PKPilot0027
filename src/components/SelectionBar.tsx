@@ -7,6 +7,15 @@ import { IconButton } from './ui';
 
 const TYPE_ICON: Record<Layer['type'], IconName> = { text: 'text', shape: 'square', image: 'image' };
 
+const ALIGN_BUTTONS: Array<{ kind: 'left' | 'centerX' | 'right' | 'top' | 'middle' | 'bottom'; icon: IconName; label: string }> = [
+  { kind: 'left', icon: 'align-left', label: '빠른 왼쪽 정렬' },
+  { kind: 'centerX', icon: 'align-center-x', label: '빠른 가로 중앙 정렬' },
+  { kind: 'right', icon: 'align-right', label: '빠른 오른쪽 정렬' },
+  { kind: 'top', icon: 'align-top', label: '빠른 위쪽 정렬' },
+  { kind: 'middle', icon: 'align-middle', label: '빠른 세로 중앙 정렬' },
+  { kind: 'bottom', icon: 'align-bottom', label: '빠른 아래쪽 정렬' },
+];
+
 /**
  * Contextual controls for the object that is selected on the canvas.
  * Only what that object needs: inline text edit, image replace, duplicate,
@@ -22,14 +31,7 @@ export function SelectionBar({ variant = 'floating' }: { variant?: 'floating' | 
   const single = selected.length === 1 ? selected[0] : null;
   const fileRef = useRef<HTMLInputElement>(null);
 
-  if (!selected.length) {
-    if (variant === 'mobile') return null;
-    return (
-      <div className="selection-hint" data-testid="selection-hint" aria-hidden="true">
-        요소를 눌러 선택하세요 · 두 번 누르면 글자를 바로 고칠 수 있어요
-      </div>
-    );
-  }
+  if (!selected.length) return null;
 
   const locked = selected.some((l) => l.locked);
 
@@ -90,6 +92,24 @@ export function SelectionBar({ variant = 'floating' }: { variant?: 'floating' | 
       )}
 
       <span className="selection-spacer" />
+
+      {!locked && variant === 'floating' ? (
+        <div className="selection-aligns" role="group" aria-label="빠른 정렬">
+          {ALIGN_BUTTONS.map((btn) => (
+            <button
+              key={btn.kind}
+              type="button"
+              className="selection-action selection-align-btn"
+              data-testid={`quick-align-${btn.kind}`}
+              title={`${btn.label} (선택 영역 기준)`}
+              aria-label={btn.label}
+              onClick={() => editorStore.alignSelected(btn.kind)}
+            >
+              <Icon name={btn.icon} size={15} />
+            </button>
+          ))}
+        </div>
+      ) : null}
 
       {single && !locked ? (
         <button

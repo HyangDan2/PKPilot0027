@@ -1,11 +1,14 @@
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { editorStore } from '../store/store';
 import { useEditor } from '../store/useEditor';
 import { Icon } from './icons';
 
+const MAX_HEIGHT = 120;
+const MAX_HEIGHT_COMPACT = 84;
+
 /**
  * Shared one-line composer for the first screen and the studio.
- * Text + optional reference image icon button + send (or stop while busy).
+ * Single compact row: attach icon · one-line input · send icon.
  */
 export function Composer({
   prefix,
@@ -29,12 +32,42 @@ export function Composer({
   const attachment = state.ai.attachment;
   const attachmentAsset = attachment ? state.assets[attachment.assetId] : undefined;
 
-  const autoSize = () => {
+  const autoSize = useCallback(() => {
     const el = textareaRef.current;
     if (!el) return;
-    el.style.height = '0px';
-    el.style.height = `${Math.min(compact ? 108 : 160, Math.max(compact ? 24 : 26, el.scrollHeight))}px`;
-  };
+    const max = compact ? MAX_HEIGHT_COMPACT : MAX_HEIGHT;
+    el.style.height = 'auto';
+    const next = Math.min(max, Math.max(compact ? 24 : 26, el.scrollHeight));
+    el.style.height = `${next}px`;
+    // Natural stop at the max height, then internal scroll (no clipped text).
+    el.style.overflowY = el.scrollHeight > max + 1 ? 'auto' : 'hidden';
+  }, [compact]);
+
+  // Size with the current text after every render of `text` (typing, clearing on submit).
+  useLayoutEffect(() => {
+    autoSize();
+  }, [text, autoSize]);
+
+  // Keyboard open/close (visualViewport) and window resize re-measure the field
+  // and keep the focused input visible above the on-screen keyboard.
+  useEffect(() => {
+    const onResize = () => {
+      autoSize();
+      const el = textareaRef.current;
+      if (el && document.activeElement === el) {
+        requestAnimationFrame(() => el.scrollIntoView({ block: 'nearest' }));
+      }
+    };
+    window.addEventListener('resize', onResize);
+    const vv = window.visualViewport;
+    vv?.addEventListener('resize', onResize);
+    vv?.addEventListener('scroll', onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      vv?.removeEventListener('resize', onResize);
+      vv?.removeEventListener('scroll', onResize);
+    };
+  }, [autoSize]);
 
   const submit = async () => {
     if (busy || submitting) return;
@@ -44,7 +77,6 @@ export function Composer({
     try {
       await onSubmit(trimmed);
       setText('');
-      requestAnimationFrame(() => autoSize());
     } finally {
       setSubmitting(false);
     }
@@ -71,28 +103,7 @@ export function Composer({
         </div>
       ) : null}
 
-      <textarea
-        ref={textareaRef}
-        className="composer-input"
-        rows={1}
-        value={text}
-        placeholder={placeholder}
-        aria-label={prefix === 'home' ? '만들고 싶은 디자인' : '수정할 내용'}
-        data-testid={`${prefix}-input`}
-        disabled={busy}
-        onChange={(e) => {
-          setText(e.target.value);
-          autoSize();
-        }}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' && !e.shiftKey && !(e.nativeEvent as { isComposing?: boolean }).isComposing) {
-            e.preventDefault();
-            void submit();
-          }
-        }}
-      />
-
-      <div className="composer-bar">
+      <div className="composer-row">
         <button
           type="button"
           className={`composer-attach ${attachment ? 'is-active' : ''}`}
@@ -116,7 +127,31 @@ export function Composer({
             if (file) void editorStore.attachReference(file);
           }}
         />
-        <div className="composer-spacer" />
+
+        <textarea
+          ref={textareaRef}
+          className="composer-input"
+          rows={1}
+          value={text}
+          placeholder={placeholder}
+          aria-label={prefix === 'home' ? '만들고 싶은 디자인' : '수정할 내용'}
+          data-testid={`${prefix}-input`}
+          disabled={busy}
+          onChange={(e) => {
+            setText(e.target.value);
+          }}
+          onFocus={(e) => {
+            const el = e.currentTarget;
+            requestAnimationFrame(() => el.scrollIntoView({ block: 'nearest' }));
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.shiftKey && !(e.nativeEvent as { isComposing?: boolean }).isComposing) {
+              e.preventDefault();
+              void submit();
+            }
+          }}
+        />
+
         {busy ? (
           <button
             type="button"
@@ -126,8 +161,7 @@ export function Composer({
             data-testid={`${prefix}-stop`}
             onClick={() => editorStore.cancelGeneration()}
           >
-            <Icon name="stop" size={16} />
-            {!compact ? <span>멈추기</span> : null}
+            <Icon name="stop" size={15} />
           </button>
         ) : (
           <button
@@ -139,8 +173,7 @@ export function Composer({
             disabled={submitting || (!text.trim() && !attachment)}
             onClick={() => void submit()}
           >
-            <Icon name={compact ? 'arrow-up' : 'sparkles'} size={17} />
-            {!compact ? <span>{submitLabel}</span> : null}
+            <Icon name="arrow-up" size={17} />
           </button>
         )}
       </div>

@@ -25,12 +25,12 @@ export default defineConfig({
   projects: [
     {
       name: 'desktop',
-      testIgnore: ['**/u06-mobile.spec.ts'],
+      testIgnore: ['**/u06-mobile.spec.ts', '**/u13-mobile-*.spec.ts'],
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
     },
     {
       name: 'mobile',
-      testMatch: ['**/u06-mobile.spec.ts'],
+      testMatch: ['**/u06-mobile.spec.ts', '**/u13-mobile-*.spec.ts'],
       use: { ...devices['iPhone 13'], browserName: 'chromium', viewport: { width: 390, height: 844 } },
     },
   ],

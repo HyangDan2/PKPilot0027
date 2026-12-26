@@ -105,6 +105,10 @@ export function HomeScreen() {
           <em>AI Design Studio</em>
         </div>
         <div className="home-header-actions">
+          <button type="button" className="home-projects-btn" data-testid="open-projects" onClick={() => editorStore.openProjects()}>
+            <Icon name="folder" size={16} />
+            <span>내 프로젝트{state.projects.length ? ` ${state.projects.length}` : ''}</span>
+          </button>
           <ThemeSlideToggle />
           <IconButton icon="settings" label="설정" onClick={() => editorStore.openSettings()} testId="open-settings" />
         </div>
@@ -115,7 +119,7 @@ export function HomeScreen() {
           <h1 className="home-title">무엇을 만들까요?</h1>
           <Composer
             prefix="home"
-            placeholder="만들고 싶은 디자인을 한 줄로 적어 주세요. 예: 겨울 향수 신제품 포스터"
+            placeholder="예: 겨울 향수 포스터"
             submitLabel="만들기"
             onSubmit={async (text) => {
               if (state.ai.busy) return;
@@ -149,6 +153,15 @@ export function HomeScreen() {
                 <div className="section-head">
                   <h2>최근 작업</h2>
                   <span className="section-sub">이어서 편집하기</span>
+                  <button
+                    type="button"
+                    className="btn-text recent-all-btn"
+                    data-testid="recent-open-all"
+                    onClick={() => editorStore.openProjects()}
+                  >
+                    모두 보기
+                    <Icon name="arrow-right" size={14} />
+                  </button>
                 </div>
                 <div className="recent-grid">
                   {state.projects.slice(0, 6).map((p) => (

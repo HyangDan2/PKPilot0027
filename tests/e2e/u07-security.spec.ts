@@ -1,10 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 import { installGeminiMock } from './geminiMock';
 import {
+  ensureChatPanel,
   layerNames,
+  openAddMenu,
   openEditTab,
   openExample,
   openHome,
+  openSettingsDialog,
   readIdbKv,
   readIdbProjects,
   setApiKey,
@@ -38,6 +41,7 @@ test.describe('U07 — privacy, key isolation and failure boundaries', () => {
     await page.getByTestId('template-morning-brew-sns').click();
     await expect(page.locator('[data-testid="canvas-host"] .canvas-container')).toBeVisible({ timeout: 25000 });
     await page.getByTestId('edit-toggle').click();
+    await openAddMenu(page);
     await page.getByTestId('add-text').click();
     await page.getByTestId('text-content').fill('오프라인 편집');
     await page.getByTestId('text-content').blur();
@@ -47,13 +51,14 @@ test.describe('U07 — privacy, key isolation and failure boundaries', () => {
     await page.getByTestId('close-edit').click();
 
     await page.getByTestId('open-export').click();
+    await page.getByTestId('export-format-svg').click();
     const svgFile = await downloadTo(page, () => page.getByTestId('export-svg').click(), 'u07-brew.svg');
     const svgText = (await import('node:fs')).readFileSync(svgFile.path, 'utf8');
     expect(svgText).toContain('오프라인 편집');
     expect(tracker.externalRequests).toEqual([]);
 
     // enter a key (session-only) — never persisted into projects, kv or localStorage
-    await page.getByTestId('open-settings').click();
+    await openSettingsDialog(page);
     const dialog = page.getByTestId('settings-dialog');
     await dialog.getByTestId('ai-key-input').fill(FAKE_KEY);
     await dialog.getByTestId('ai-session-only').check();
@@ -65,6 +70,7 @@ test.describe('U07 — privacy, key isolation and failure boundaries', () => {
     expect(await page.evaluate(() => sessionStorage.getItem('hd2-design-ai-session'))).toContain(FAKE_KEY);
 
     // an AI request goes ONLY to the official Gemini endpoint with the key in x-goog-api-key
+    await ensureChatPanel(page);
     await page.getByTestId('chat-input').fill("제목을 '보안 테스트'로 바꿔줘");
     await page.getByTestId('chat-send').click();
     await expect(page.locator('[data-testid="chat-panel"] [data-kind="pending"]')).toHaveCount(0, { timeout: 45000 });
@@ -84,7 +90,7 @@ test.describe('U07 — privacy, key isolation and failure boundaries', () => {
     expect(tracker.pageErrors.join('\n')).not.toContain(FAKE_KEY);
 
     // clearing the key removes it from sessionStorage
-    await page.getByTestId('open-settings').click();
+    await openSettingsDialog(page);
     await page.getByTestId('ai-key-clear').click();
     await page.getByTestId('settings-close').click();
     expect(await page.evaluate(() => sessionStorage.getItem('hd2-design-ai-session'))).toBeNull();
@@ -120,6 +126,7 @@ test.describe('U07 — privacy, key isolation and failure boundaries', () => {
     const before = (await readIdbProjects(page))[0].doc;
     await setApiKey(page, FAKE_KEY);
 
+    await ensureChatPanel(page);
     await page.getByTestId('chat-input').fill("제목을 '바뀌면 안됨'으로 바꿔줘");
     await page.getByTestId('chat-send').click();
     await expect(page.locator('[data-testid="chat-panel"] [data-testid="chat-error"]')).toContainText('API 키가 올바르지 않아요', { timeout: 30000 });

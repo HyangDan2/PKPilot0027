@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActiveSelection, Canvas, type FabricObject } from 'fabric';
 import { groupMemberIds, scaleDocumentForRender } from '../domain/documentOps';
 import {
@@ -56,8 +56,19 @@ export function CanvasStage() {
   const selectionRef = useRef(state.selection);
   const renderScaleRef = useRef(1);
   const ssRef = useRef(1);
+  const zoomRef = useRef(state.zoom);
+  const guidesRef = useRef<Array<{ axis: 'x' | 'y'; pos: number }>>([]);
+  const [guides, setGuides] = useState<Array<{ axis: 'x' | 'y'; pos: number }>>([]);
   docRef.current = state.doc;
   selectionRef.current = state.selection;
+  zoomRef.current = state.zoom;
+
+  const publishGuides = (next: Array<{ axis: 'x' | 'y'; pos: number }>) => {
+    const prev = guidesRef.current;
+    if (prev.length === next.length && prev.every((g, i) => g.axis === next[i].axis && Math.abs(g.pos - next[i].pos) < 0.01)) return;
+    guidesRef.current = next;
+    setGuides(next);
+  };
 
   /* ---- create the Fabric canvas once ---- */
   useEffect(() => {
@@ -112,6 +123,7 @@ export function CanvasStage() {
 
     const handleModified = () => {
       if (syncingRef.current) return;
+      publishGuides([]);
       busyRef.current = true;
       const active = canvas.getActiveObject();
       const ids = selectedLayerIds(canvas);
@@ -152,10 +164,63 @@ export function CanvasStage() {
       }
     };
 
+    /** R1.1 snap guides: snap the dragged layer to artboard centre/edges and other layers' edges/centres. */
+    const handleMoving = (opt: { target?: FabricObject }) => {
+      if (syncingRef.current) return;
+      const target = opt.target;
+      if (!target || target instanceof ActiveSelection) {
+        publishGuides([]);
+        return;
+      }
+      const doc = docRef.current;
+      const s = renderScaleRef.current || 1;
+      const zoom = zoomRef.current || 1;
+      const threshold = 8 / Math.max(0.05, zoom);
+      const left = (target.left ?? 0) / s;
+      const top = (target.top ?? 0) / s;
+      const w = ((target.width ?? 0) * (target.scaleX ?? 1)) / s;
+      const h = ((target.height ?? 0) * (target.scaleY ?? 1)) / s;
+      const selfId = (target as StudioFabricObject).layerId;
+      const guideXs = [0, doc.artboard.width / 2, doc.artboard.width];
+      const guideYs = [0, doc.artboard.height / 2, doc.artboard.height];
+      for (const other of doc.layers) {
+        if (other.id === selfId || !other.visible) continue;
+        guideXs.push(other.x, other.x + other.width / 2, other.x + other.width);
+        guideYs.push(other.y, other.y + other.height / 2, other.y + other.height);
+      }
+      let bestX: { delta: number; guide: number } | null = null;
+      for (const guide of guideXs) {
+        for (const anchor of [left, left + w / 2, left + w]) {
+          const delta = guide - anchor;
+          if (Math.abs(delta) <= threshold && (!bestX || Math.abs(delta) < Math.abs(bestX.delta))) bestX = { delta, guide };
+        }
+      }
+      let bestY: { delta: number; guide: number } | null = null;
+      for (const guide of guideYs) {
+        for (const anchor of [top, top + h / 2, top + h]) {
+          const delta = guide - anchor;
+          if (Math.abs(delta) <= threshold && (!bestY || Math.abs(delta) < Math.abs(bestY.delta))) bestY = { delta, guide };
+        }
+      }
+      if (bestX) target.set('left', (target.left ?? 0) + bestX.delta * s);
+      if (bestY) target.set('top', (target.top ?? 0) + bestY.delta * s);
+      if (bestX || bestY) target.setCoords();
+      const next: Array<{ axis: 'x' | 'y'; pos: number }> = [];
+      if (bestX) next.push({ axis: 'x', pos: bestX.guide });
+      if (bestY) next.push({ axis: 'y', pos: bestY.guide });
+      publishGuides(next);
+    };
+
+    const handleMouseUp = () => {
+      if (guidesRef.current.length) publishGuides([]);
+    };
+
     canvas.on('selection:created', handleSelection);
     canvas.on('selection:updated', handleSelection);
     canvas.on('selection:cleared', handleCleared);
     canvas.on('object:modified', handleModified);
+    canvas.on('object:moving', handleMoving);
+    canvas.on('mouse:up', handleMouseUp);
     canvas.on('text:editing:exited', handleTextExit);
     canvas.on('mouse:dblclick', handleDblClick);
 
@@ -165,11 +230,12 @@ export function CanvasStage() {
       canvas.off('selection:updated', handleSelection);
       canvas.off('selection:cleared', handleCleared);
       canvas.off('object:modified', handleModified);
+      canvas.off('object:moving', handleMoving);
+      canvas.off('mouse:up', handleMouseUp);
       canvas.off('text:editing:exited', handleTextExit);
       canvas.off('mouse:dblclick', handleDblClick);
       void canvas.dispose();
       canvasRef.current = null;
-      host.innerHTML = '';
     };
   }, []);
 
@@ -276,7 +342,27 @@ export function CanvasStage() {
           data-artboard-width={state.doc.artboard.width}
           data-artboard-height={state.doc.artboard.height}
           aria-label="디자인 캔버스"
-        />
+        >
+          {guides.map((g) =>
+            g.axis === 'x' ? (
+              <span
+                key={`x-${g.pos}`}
+                className="snap-guide snap-guide-x"
+                data-testid="snap-guide"
+                aria-hidden="true"
+                style={{ left: `${g.pos * state.zoom}px` }}
+              />
+            ) : (
+              <span
+                key={`y-${g.pos}`}
+                className="snap-guide snap-guide-y"
+                data-testid="snap-guide"
+                aria-hidden="true"
+                style={{ top: `${g.pos * state.zoom}px` }}
+              />
+            ),
+          )}
+        </div>
       </div>
       <div className="zoom-controls" role="group" aria-label="확대/축소">
         <IconButton icon="zoom-out" label="축소" onClick={() => editorStore.zoomBy(1 / 1.2)} size={16} testId="zoom-out" />

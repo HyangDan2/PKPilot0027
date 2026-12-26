@@ -115,3 +115,97 @@
   `work/pk27-r10-0002-rev02-evidence/templates/t01…t24-*.png`, `python3 work/pk27-r10-0002-rev02-evidence/scripts/make-contact-sheet.py`
 - 썸네일 재생성: `node tools/thumbs/render.mjs --mode thumbs` (→ `public/templates/thumbs/*.webp`)
 - 자산 가공: `python3 work/pk27-r10-0002-rev02-evidence/scripts/build-art.py` (원본 `raw-art/` → `public/templates/art/*.jpg` + `art-manifest.json`)
+
+
+---
+
+## 6. R1.1–R3.0 추가 편집 그래픽 에셋 12종 — `public/templates/art/gen-*.jpg`
+
+실사풍 사진 21종을 그대로 재사용하면서, 추상·기하·그래픽 계열 템플릿(프레젠테이션 표지·브랜드 소개·초대·메뉴 등)을 위해 **자체 생성 편집 그래픽 12종**(1400×1400 JPEG)을 추가했습니다. 생성 스크립트: `tools/assets/gen-editorial-assets.mjs`(결정적 그라디언트·블렌드·패턴 렌더, 외부 의존 없음).
+
+| 키 | 파일 | 계열 | 쓰임 예 |
+| --- | --- | --- | --- |
+| `mesh-warm` | `gen-mesh-warm.jpg` | 웜 메시 그라디언트 | 감사·매니페스토 카드 |
+| `mesh-ocean` | `gen-mesh-ocean.jpg` | 오션 메시 | 연간 리포트 표지 · 연락처 카드 |
+| `mesh-iris` | `gen-mesh-iris.jpg` | 아이리스 메시 | 베이비 샤워 초대 · 서비스 카드 |
+| `mesh-sage` | `gen-mesh-sage.jpg` | 세이지 메시 | 하우스웜 초대 · 브런치 메뉴 |
+| `bauhaus` | `gen-bauhaus.jpg` | 바우하우스 기하 | 투자 제안 표지 · 숫자 카드 |
+| `sunrise` | `gen-sunrise.jpg` | 선라이즈 그라디언트 | 페스티벌 포스터 |
+| `halftone` | `gen-halftone.jpg` | 하프톤 도트 | 철학 카드 · 선케어 상세 |
+| `riso` | `gen-riso.jpg` | 리소그래프 겹침 | 브랜드 가이드북 · 작업 과정 카드 |
+| `grid-paper` | `gen-grid-paper.jpg` | 모눈 종이 | 강의 덱 표지 · 가치 카드 |
+| `aurora-ribbon` | `gen-aurora-ribbon.jpg` | 오로라 리본 | 10주년 초대 · AI 리서치 표지 |
+| `ink-brush` | `gen-ink-brush.jpg` | 붓결 그래픽 | 매니페스토 · 오마카세 메뉴 |
+| `checker-pop` | `gen-checker-pop.jpg` | 체커 팝 | 워크숍 덱 · 리뉴얼 카드 |
+
+- 레지스트리: `src/templates/art.ts`의 `ART` 레코드(키 → asset id·파일·치수·바이트). R1.0 자산 id(`as_t01_…`)는 무변경.
+- 썸네일: `node tools/thumbs/render.mjs --mode thumbs` → `public/templates/thumbs/*.webp` 124장.
+
+---
+
+## 7. REV04 오리지널 편집 플레이트 40종 — `public/templates/art/gen-*.jpg` (1400×1400, 자체 제작)
+
+R1.1–R3.0 템플릿 100종이 같은 사진 8종(퍼퓸·커피·꽃·러닝·재즈·파스타·스니커즈·이어폰 등)을 반복 사용하던 문제를 줄이기 위해, **글자·얼굴·로고 없는 기하·패턴·텍스처·배지·프레임 플레이트 40종**을 추가했습니다. 생성 스크립트: `tools/assets/gen-rev04-assets.mjs`(Canvas 2D API, 헤드리스 Chromium, 결정적 그리기 — 외부 에셋·AI 이미지 사용 0).
+
+| 키 | 파일 | 크기 | SHA-256(앞 16) | 배치 템플릿 |
+| --- | --- | --- | --- | --- |
+| `arch-rose` | `gen-arch-rose.jpg` | 36,832 B | `bfc082c1bffbe6f3…` | serum-howto-detail |
+| `arcs-forest` | `gen-arcs-forest.jpg` | 108,713 B | `95d02b0828a97888…` | design-mentoring-banner |
+| `aurora-soft` | `gen-aurora-soft.jpg` | 56,684 B | `1e9cd1e5a82220cf…` | aura-story-launch |
+| `badge-sun` | `gen-badge-sun.jpg` | 91,544 B | `82130ed45e4039e5…` | mini-birthday-invite |
+| `bamboo-ink` | `gen-bamboo-ink.jpg` | 53,857 B | `0f56cecc0e8fe2ee…` | chai-tea-house-menu |
+| `blob-pastel` | `gen-blob-pastel.jpg` | 45,870 B | `a3a1fe8ee80e377a…` | brand-services-card |
+| `botanical-line` | `gen-botanical-line.jpg` | 69,963 B | `01bf2bf20d9e42c2…` | bloom-care-detail |
+| `cafe-tile` | `gen-cafe-tile.jpg` | 63,140 B | `0c23ab3867f70dd8…` | cafe-review-thumb |
+| `citrus-pop` | `gen-citrus-pop.jpg` | 120,080 B | `112783cbae3f2181…` | sunpress-juice-sns |
+| `coin-gold` | `gen-coin-gold.jpg` | 42,723 B | `2287ae20f69fac45…` | 10th-anniversary-invite |
+| `diagonal-ink` | `gen-diagonal-ink.jpg` | 75,206 B | `a8f9ba23c0a67bc7…` | risoprint-workshop-poster |
+| `dots-navy` | `gen-dots-navy.jpg` | 104,561 B | `59fb39810fc0633a…` | ai-research-cover |
+| `dunes-warm` | `gen-dunes-warm.jpg` | 26,461 B | `354258ba03a0b8e2…` | sunrise-tour-banner, brand-renewal-card |
+| `emerald-leaf` | `gen-emerald-leaf.jpg` | 41,120 B | `14ed69e9b90381e0…` | bloom-story-class |
+| `fold-cream` | `gen-fold-cream.jpg` | 20,366 B | `b81e343a28bf1579…` | housewarming-invite |
+| `frame-brass` | `gen-frame-brass.jpg` | 54,501 B | `cb6e61c7ac571487…` | brand-book-cover |
+| `grid-mono` | `gen-grid-mono.jpg` | 73,010 B | `c97745937d814e28…` | lecture-deck-cover |
+| `halftone-rose` | `gen-halftone-rose.jpg` | 303,575 B | `72c45992a8deeb78…` | brand-philosophy-card |
+| `ink-ribbon` | `gen-ink-ribbon.jpg` | 84,372 B | `e976b66a84de52dd…` | manifesto-story |
+| `kraft-menu` | `gen-kraft-menu.jpg` | 136,596 B | `a7e2b517b4827660…` | picnic-catering-price |
+| `linen-ivory` | `gen-linen-ivory.jpg` | 179,016 B | `3818bd41686a2754…` | brand-values-card |
+| `marble-ivory` | `gen-marble-ivory.jpg` | 41,219 B | `46e539c8b603d7db…` | serum-launch-banner |
+| `noir-glass` | `gen-noir-glass.jpg` | 40,265 B | `acfcfb2ac3f6f277…` | small-concert-invite |
+| `orbit-tech` | `gen-orbit-tech.jpg` | 97,530 B | `08661c6859e70827…` | nova-20-launch-banner |
+| `paper-cool` | `gen-paper-cool.jpg` | 115,398 B | `1d6478dbefce7180…` | weekly-lunch-menu |
+| `paper-warm` | `gen-paper-warm.jpg` | 113,743 B | `0ddc425561e9d939…` | brew-beans-roast-detail |
+| `pastel-grad` | `gen-pastel-grad.jpg` | 18,085 B | `1b99dd40cd58e1f7…` | mignon-dessert-menu |
+| `petals-blush` | `gen-petals-blush.jpg` | 37,598 B | `1ba95e24b3bd9f00…` | one-day-class-invite |
+| `postmark-ink` | `gen-postmark-ink.jpg` | 55,200 B | `0ec8961e00df6869…` | vintage-archive-sale-banner |
+| `riso-circles` | `gen-riso-circles.jpg` | 54,552 B | `080d1eb1b1e58517…` | brand-process-card |
+| `rust-bauhaus` | `gen-rust-bauhaus.jpg` | 44,726 B | `394f9c9af69459ce…` | brand-numbers-card |
+| `stars-night` | `gen-stars-night.jpg` | 46,229 B | `64c8421980330119…` | gallery-night-story |
+| `stripe-retro` | `gen-stripe-retro.jpg` | 48,322 B | `40601e04ec0d7c1c…` | workshop-deck-cover |
+| `sunburst-sand` | `gen-sunburst-sand.jpg` | 69,416 B | `e9870b1eeb9065cb…` | brand-thanks-card |
+| `tartan-forest` | `gen-tartan-forest.jpg` | 70,795 B | `e2ea1f386b730792…` | brew-subscription-banner |
+| `terrazzo-cream` | `gen-terrazzo-cream.jpg` | 155,998 B | `305c0b7a02ea6db2…` | pan-and-co-bakery-menu |
+| `tide-deep` | `gen-tide-deep.jpg` | 27,885 B | `c6c73f7a0437e1ff…` | brand-contact-card |
+| `velvet-plum` | `gen-velvet-plum.jpg` | 46,760 B | `a59696e3c13bf0d2…` | private-dinner-invite |
+| `waves-cobalt` | `gen-waves-cobalt.jpg` | 69,481 B | `1556e98446a6529f…` | annual-report-2027-cover |
+| `window-light` | `gen-window-light.jpg` | 31,436 B | `71a23b9ecf167219…` | seoul-vlog-thumb |
+
+- **라이선스·출처**: 40종 전부 HD2Lab 자체 제작(절차적 벡터풍 그래픽)이며 제3자 사진·스톡·브랜드·인물·워터마크가 없습니다. API 키·Live AI 생성 결과가 아닙니다.
+- **배치**: 40종 모두 템플릿 124종 중 최소 1종 이상에 실제 배치되었습니다(테스트 `fontCatalog.test.ts`·`templateLibrary.test.ts`가 사용 여부를 강제). 자산 풀은 21장 사진 + 12종 R1.1 그래픽 + 40종 REV04 + 1종 REV05 = **74종**입니다.
+- **인쇄물 CTA 관례 분리**: 웹 CTA 알약(pill)은 디지털 매체(SNS·스토리·배너·썸네일)에만 남기고, 포스터는 각진 테두리 `stamp`, 메뉴·초대·표지·상품광고·브랜드 카드는 구분선+활자 `note`, 상세 페이지는 각진 채움 `stamp`로 바꿨습니다(`src/templates/layouts/kit.ts`의 `stamp()`·`note()`). R1.0 인쇄 템플릿(t05·t07·t09·t10·t12·t22·t23)도 같은 관례로 정리했습니다.
+- **재렌더**: `node tools/thumbs/render.mjs --mode both` → 썸네일 124장(`public/templates/thumbs/*.webp`) + 대표 콘택트 시트 `docs/template-contact-sheet-rev04.jpg`.
+- REV04에서 템플릿 아트 재배치는 카탈로그(`src/templates/catalog.data.ts`의 art 배열·설명)와 레이아웃 `pic()` 키를 함께 바꿔 메타와 렌더가 일치하도록 했습니다. 템플릿 id·레이어 구조·v2 문서 호환은 유지합니다.
+
+---
+
+## 8. REV05 오리지널 플레이트 1종 — `public/templates/art/gen-arch-blueprint.jpg` (1400×1400, 자체 제작)
+
+건축 제안서 표지(t099 `architect-proposal-cover`)가 R1.0 건축 포트폴리오(t093 `architecture-cover`)와 같은 `arch.jpg` 파사드 + 검정 좌측 타이틀 구도를 반복하던 문제를 끊기 위한 **블루프린트 입면 도면 플레이트 1종**입니다. 글자·얼굴·로고 없이 격자·치수선·계단식 입면만 절차적으로 그립니다(Canvas 2D API, 헤드리스 Chromium). 생성 스크립트: `tools/assets/gen-rev05-assets.mjs`.
+
+| 키 | 파일 | 크기 | SHA-256(앞 16) | 배치 템플릿 |
+| --- | --- | --- | --- | --- |
+| `arch-blueprint` | `gen-arch-blueprint.jpg` | 157,660 B | `e83b37fa95faac41…` | architect-proposal-cover |
+
+- **라이선스·출처**: HD2Lab 자체 제작(절차적 벡터풍 그래픽), 제3자 사진·스톡·브랜드·인물·워터마크 0. API 키·Live AI 생성 결과가 아닙니다.
+- **REV05 아트 재배치**: t087 `cooking-episode-thumb`는 `citrus-pop` → `pasta` 사진으로 교체(파스타 요리 주제와 일치), `citrus-pop`은 주스 카드 t010 `sunpress-juice-sns`로 이동. t093 건축 포트폴리오 표지는 웜 아이보리+테라코타 에디토리얼 구도로, t099 건축 제안서 표지는 블루프린트 구도로 전면 재설계. AURORA 3종(t025 포스터·t046 광고·t079 상세)은 **`AURORA 캠페인 01–03` 시리즈로 카탈로그에 명시**하고, t046은 에메랄드 프레임 광고, t079는 사진 없는 편집형 노트 피라미드로 팔레트·구성·시각을 분리했습니다. t121 `brand-renewal-card`는 `rust-bauhaus`(t117과 중복) → `dunes-warm` 샌드 그라데이션 띠 구도로 변경했습니다.
+- **재렌더**: `node tools/thumbs/render.mjs --mode both --out /workspace/work/pk27-rev05-evidence` → 썸네일 124장 + `contact-sheet-rev05.jpg`(증거 폴더). `docs/template-contact-sheet-rev04.jpg`는 REV04 시점 스냅샷으로 유지합니다.

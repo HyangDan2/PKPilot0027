@@ -24,6 +24,7 @@ export const RATIO_PRESETS = [
   { id: '16:9', label: '16:9 와이드', width: 1600, height: 900 },
   { id: '1:1', label: '1:1 정사각', width: 1080, height: 1080 },
   { id: '4:5', label: '4:5 세로', width: 1080, height: 1350 },
+  { id: '9:16', label: '9:16 스토리', width: 1080, height: 1920 },
 ] as const;
 
 /** AI-first first-screen aspect ratio picker (one tap, no settings form). */
@@ -244,18 +245,21 @@ export function createBlankDocument(input: {
   const layers =
     input.layers ??
     (input.withStarter === false ? [] : createStarterLayers(width, height, input.brand ?? null));
+  const artboard = {
+    width,
+    height,
+    background: input.background ?? '#FAFAFD',
+  };
   return {
     schemaVersion: SCHEMA_VERSION,
     id: uid('proj'),
     name: input.name?.trim() || '새 디자인',
     createdAt: now,
     updatedAt: now,
-    artboard: {
-      width,
-      height,
-      background: input.background ?? '#FAFAFD',
-    },
+    artboard,
     layers,
+    pages: [{ id: uid('pg'), name: '페이지 1', artboard: { ...artboard }, layers }],
+    activePageIndex: 0,
     brandKitId: input.brandKitId ?? null,
   };
 }

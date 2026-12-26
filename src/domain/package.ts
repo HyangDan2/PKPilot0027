@@ -1,4 +1,5 @@
 import { uid, nowIso } from './ids';
+import { syncActivePage } from './pages';
 import { parsePackage } from './schema';
 import {
   APP_NAME,
@@ -11,12 +12,17 @@ import {
   type ProjectRecord,
 } from './schema';
 
-/** Assets referenced by the document layers and the included brand kit logo. */
+/** Assets referenced by every page of the document and the included brand kit logo. */
 export function referencedAssetIds(doc: DesignDocument, kits: BrandKit[]): string[] {
   const ids = new Set<string>();
-  for (const layer of doc.layers) {
-    if (layer.type === 'image' && layer.assetId) ids.add(layer.assetId);
-  }
+  const pages = doc.pages?.length ? doc.pages : [{ layers: doc.layers }];
+  pages.forEach((page, index) => {
+    // the active page mirror (doc.layers) may be ahead of pages[activePageIndex]
+    const layers = doc.pages?.length && index === doc.activePageIndex ? doc.layers : page.layers;
+    for (const layer of layers) {
+      if (layer.type === 'image' && layer.assetId) ids.add(layer.assetId);
+    }
+  });
   for (const kit of kits) {
     if (kit.logoAssetId) ids.add(kit.logoAssetId);
   }
@@ -28,15 +34,17 @@ export function buildPackage(
   brandKits: BrandKit[],
   assets: Record<string, AssetRecord>,
 ): DesignPackage {
-  const includedKits = brandKits.filter((k) => k.id === doc.brandKitId);
-  const assetIds = referencedAssetIds(doc, includedKits);
+  const project = structuredClone(doc);
+  syncActivePage(project);
+  const includedKits = brandKits.filter((k) => k.id === project.brandKitId);
+  const assetIds = referencedAssetIds(project, includedKits);
   const includedAssets = assetIds.map((id) => assets[id]).filter((a): a is AssetRecord => Boolean(a));
   const pkg: DesignPackage = {
     format: PACKAGE_FORMAT,
     version: PACKAGE_VERSION,
     exportedAt: nowIso(),
     app: APP_NAME,
-    project: doc,
+    project,
     brandKits: includedKits,
     assets: includedAssets,
   };
@@ -107,16 +115,21 @@ export function planPackageImport(
   doc.updatedAt = now;
   doc.brandKitId = doc.brandKitId ? (kitIdMap.get(doc.brandKitId) ?? null) : null;
   let renamed = false;
-  for (const layer of doc.layers) {
-    if (layer.type === 'image' && layer.assetId) {
-      const mapped = assetIdMap.get(layer.assetId);
-      if (mapped) layer.assetId = mapped;
-      else if (!existing.assets[layer.assetId]) {
-        layer.assetId = null;
-        renamed = true;
+  for (const page of doc.pages) {
+    for (const layer of page.layers) {
+      if (layer.type === 'image' && layer.assetId) {
+        const mapped = assetIdMap.get(layer.assetId);
+        if (mapped) layer.assetId = mapped;
+        else if (!existing.assets[layer.assetId]) {
+          layer.assetId = null;
+          renamed = true;
+        }
       }
     }
   }
+  const active = doc.pages[doc.activePageIndex] ?? doc.pages[0];
+  doc.artboard = structuredClone(active.artboard);
+  doc.layers = structuredClone(active.layers);
   if (renamed) {
     // A referenced asset was missing from the package: keep the slot, make the
     // loss visible instead of silently pointing at nothing.

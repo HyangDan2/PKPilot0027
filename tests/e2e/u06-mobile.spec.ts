@@ -57,7 +57,7 @@ test.describe('U06 — mobile (390×844) first load → generate → edit → do
     expect(mobileHomeMetrics.headerH).toBeLessThanOrEqual(56);
     expect(mobileHomeMetrics.headerRows).toBe(1);
     expect(mobileHomeMetrics.composerW).toBeLessThanOrEqual(mobileHomeMetrics.innerW);
-    expect(mobileHomeMetrics.examples).toBe(24);
+    expect(mobileHomeMetrics.examples).toBe(124);
     // REV02: 2-column gallery grid — no horizontal scroll, no card cut off at the viewport edge
     expect(mobileHomeMetrics.examplesHScroll).toBe(false);
     expect(mobileHomeMetrics.examplesClipped).toBe(false);
@@ -137,6 +137,8 @@ test.describe('U06 — mobile (390×844) first load → generate → edit → do
     expect(drawerBox!.width).toBeGreaterThanOrEqual(380);
     expect(drawerBox!.y).toBeGreaterThan(120); // bottom sheet, not full-screen
     expect(drawerBox!.y + drawerBox!.height).toBeGreaterThan(800);
+    // REV04: add tools live in the ＋ popover
+    await page.getByTestId('open-add-drawer').tap();
     await page.getByTestId('add-text').tap();
     await page.getByTestId('text-content').fill('모바일에서 직접 수정');
     await page.getByTestId('font-size').fill('40');

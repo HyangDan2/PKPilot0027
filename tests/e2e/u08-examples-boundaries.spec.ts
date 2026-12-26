@@ -15,12 +15,12 @@ import {
   waitSaved,
 } from './helpers';
 
-test.describe('U08 — 24-template library integrity and export/security boundaries', () => {
-  test('all 24 templates open as complete editable projects (text + shape + photo layers inside the artboard)', async ({ page }) => {
+test.describe('U08 — 124-template library integrity and export/security boundaries', () => {
+  test('all 24 R1.0 templates + a sample of R1.1–R3.0 templates open as complete editable projects (text + shape + photo layers inside the artboard)', async ({ page }) => {
     test.setTimeout(480_000);
     const tracker = trackPage(page);
     await openHome(page);
-    await expect(page.locator('.template-grid .template-card')).toHaveCount(24);
+    await expect(page.locator('.template-grid .template-card')).toHaveCount(124);
 
     const cards = await page.locator('.template-grid .template-card').evaluateAll((els) =>
       els.map((e) => ({
@@ -28,11 +28,29 @@ test.describe('U08 — 24-template library integrity and export/security boundar
         title: (e.querySelector('.template-info strong')?.textContent || '').trim(),
       })),
     );
-    expect(cards).toHaveLength(24);
-    expect(new Set(cards.map((c) => c.id)).size).toBe(24);
+    expect(cards).toHaveLength(124);
+    expect(new Set(cards.map((c) => c.id)).size).toBe(124);
+
+    // every R1.0 template (24) + first & last of each new R1.1–R3.0 shelf (10) — the full 124-document audit runs in unit tests
+    const sampleIds = await page.evaluate(() => {
+      const out: string[] = [];
+      for (const sec of ['sns', 'poster', 'product', 'banner', 'cover', 'invite']) {
+        const list = [...document.querySelectorAll(`[data-testid="gallery-section-${sec}"] .template-card`)] as HTMLElement[];
+        list.slice(0, 4).forEach((c) => out.push(c.getAttribute('data-template-id')!));
+      }
+      for (const sec of ['story', 'menu', 'detail', 'thumb', 'brand']) {
+        const list = [...document.querySelectorAll(`[data-testid="gallery-section-${sec}"] .template-card`)] as HTMLElement[];
+        if (list[0]) out.push(list[0].getAttribute('data-template-id')!);
+        if (list[list.length - 1]) out.push(list[list.length - 1].getAttribute('data-template-id')!);
+      }
+      return [...new Set(out)];
+    });
+    expect(sampleIds.length).toBe(34);
 
     const seenTitles = new Set<string>();
-    for (const card of cards) {
+    for (const id of sampleIds) {
+      const card = cards.find((c) => c.id === id)!;
+      expect(card, id).toBeTruthy();
       await page.getByTestId(`template-${card.id}`).click();
       await expect(page.locator('[data-testid="canvas-host"] .canvas-container')).toBeVisible({ timeout: 25000 });
       await expect(page.locator('.doc-name')).toHaveValue(card.title);
@@ -51,8 +69,8 @@ test.describe('U08 — 24-template library integrity and export/security boundar
       const types = new Set(doc.layers.map((l: any) => l.type));
       expect(types.has('text'), `${card.id} text`).toBe(true);
       expect(types.has('shape'), `${card.id} shape`).toBe(true);
-      expect(doc.layers.length, card.id).toBeGreaterThanOrEqual(7);
-      expect(doc.layers.length, card.id).toBeLessThanOrEqual(20);
+      expect(doc.layers.length, card.id).toBeGreaterThanOrEqual(5);
+      expect(doc.layers.length, card.id).toBeLessThanOrEqual(40);
       for (const layer of doc.layers) {
         expect(layer.x, `${card.id}/${layer.name} x`).toBeGreaterThanOrEqual(0);
         expect(layer.y, `${card.id}/${layer.name} y`).toBeGreaterThanOrEqual(0);
@@ -104,6 +122,7 @@ test.describe('U08 — 24-template library integrity and export/security boundar
     await page.getByTestId('close-edit').click();
 
     await page.getByTestId('open-export').click();
+    await page.getByTestId('export-format-svg').click();
     const svgFile = await downloadTo(page, () => page.getByTestId('export-svg').click(), 'u08-escaped.svg');
     const svg = fs.readFileSync(svgFile.path, 'utf8');
     expect(svg).not.toContain('<script>alert(1)</script>');
@@ -143,9 +162,10 @@ test.describe('U08 — 24-template library integrity and export/security boundar
     await expect(page.getByTestId('save-state')).toHaveText('저장됨', { timeout: 10000 });
 
     await page.getByTestId('open-export').click();
-    await page.getByTestId('export-png').click();
-    await expect(page.getByTestId('toast')).toContainText('내보내지 못했어요', { timeout: 20000 });
-    await expect(page.getByTestId('toast')).toContainText('상한');
+    // R3.0: the export dialog checks the pixel budget before any canvas is allocated — over-limit scales are disabled
+    await expect(page.getByTestId('export-png')).toBeDisabled();
+    await expect(page.getByTestId('export-menu')).toContainText('상한');
+    await page.keyboard.press('Escape');
     const doc = (await readIdbProjects(page)).find((p) => p.name === '큰 캔버스')!.doc;
     expect(doc.artboard).toMatchObject({ width: 5000, height: 5000 });
     expect(tracker.pageErrors).toEqual([]);

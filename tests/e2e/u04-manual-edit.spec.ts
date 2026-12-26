@@ -3,6 +3,7 @@ import {
   activeZoom,
   dragOnCanvas,
   layerNames,
+  openAddMenu,
   openEditTab,
   openExample,
   readIdbProjects,
@@ -30,9 +31,10 @@ test.describe('U04 — optional direct editing (on-demand edit panel)', () => {
     await page.getByTestId('edit-toggle').click();
     await expect(page.getByTestId('edit-drawer')).toBeVisible();
     await expect(page.getByTestId('tab-layers')).toHaveAttribute('aria-selected', 'true');
-    expect((await layerNames(page)).length).toBe(8);
+    expect((await layerNames(page)).length).toBe(10);
 
     // ---------- add text + edit its properties ----------
+    await openAddMenu(page);
     await page.getByTestId('add-text').click();
     await expect(page.getByTestId('props-layer')).toBeVisible();
     await page.getByTestId('text-content').fill('직접 편집한 문구');
@@ -45,6 +47,7 @@ test.describe('U04 — optional direct editing (on-demand edit panel)', () => {
     expect(await layerNames(page)).toContain('텍스트');
 
     // ---------- add shape + drag on canvas ----------
+    await openAddMenu(page);
     await page.getByTestId('add-rect').click();
     await expect(page.getByTestId('props-layer')).toBeVisible();
     const x0 = await propNumber(page, 'prop-x');

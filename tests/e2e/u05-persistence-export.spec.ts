@@ -4,8 +4,10 @@ import path from 'node:path';
 import { installGeminiMock } from './geminiMock';
 import {
   downloadTo,
+  ensureChatPanel,
   importPackageViaSettings,
   layerNames,
+  openSettingsDialog,
   openExample,
   openHome,
   readIdbProjects,
@@ -41,6 +43,7 @@ test.describe('U05 — auto-save, reopen, chat persistence and one-click PNG/PDF
     await page.waitForTimeout(600);
 
     // one chat edit so the conversation has history to persist
+    await ensureChatPanel(page);
     await page.getByTestId('chat-input').fill("제목을 '겨울 한정판'으로 바꿔줘");
     await page.getByTestId('chat-send').click();
     await expect(page.locator('[data-testid="chat-panel"] [data-testid="chat-message"][data-role="assistant"]')).toHaveCount(2, { timeout: 45000 });
@@ -72,6 +75,7 @@ test.describe('U05 — auto-save, reopen, chat persistence and one-click PNG/PDF
     expect(docAfterReload.layers.map((l: any) => l.id)).toEqual(idsBefore);
     expect(docAfterReload.layers.find((l: any) => l.name === '제목').text).toBe('겨울 한정판');
     // chat history (user prompt + assistant reply + draft card) was persisted
+    await ensureChatPanel(page);
     const chatText = await page.getByTestId('chat-panel').innerText();
     expect(chatText).toContain('겨울 향수 신제품 포스터');
     expect(chatText).toContain('겨울 한정판');
@@ -94,6 +98,7 @@ test.describe('U05 — auto-save, reopen, chat persistence and one-click PNG/PDF
 
     // PDF (portrait, 810 × 1012.5 pt)
     await page.getByTestId('open-export').click();
+    await page.getByTestId('export-format-pdf').click();
     const pdf = await downloadTo(page, () => page.getByTestId('export-pdf').click(), 'u05-poster.pdf');
     expect(pdf.suggested).toContain('1080x1350.pdf');
     const pdfText = fs.readFileSync(pdf.path).toString('latin1');
@@ -106,6 +111,7 @@ test.describe('U05 — auto-save, reopen, chat persistence and one-click PNG/PDF
 
     // SVG (vector text/shapes + embedded raster image; no scripts)
     await page.getByTestId('open-export').click();
+    await page.getByTestId('export-format-svg').click();
     const svgFile = await downloadTo(page, () => page.getByTestId('export-svg').click(), 'u05-poster.svg');
     expect(svgFile.suggested).toContain('1080x1350.svg');
     const svg = fs.readFileSync(svgFile.path, 'utf8');
@@ -139,14 +145,14 @@ test.describe('U05 — auto-save, reopen, chat persistence and one-click PNG/PDF
     await page.waitForTimeout(500);
 
     // export the project package from the settings menu (single JSON with embedded image, no API key)
-    await page.getByTestId('open-settings').click();
+    await openSettingsDialog(page);
     const dialog = page.getByTestId('settings-dialog');
     await expect(dialog).toBeVisible();
     const pkg = await downloadTo(page, () => dialog.getByTestId('settings-export-package').click(), 'u05-nova-buds.hd2design.json');
     await dialog.getByTestId('settings-close').click();
     const parsed = JSON.parse(fs.readFileSync(pkg.path, 'utf8'));
     expect(parsed.format).toBe('hd2lab.design-package');
-    expect(parsed.version).toBe(1);
+    expect(parsed.version).toBe(2);
     expect(parsed.project.artboard).toMatchObject({ width: 1600, height: 900 });
     expect(parsed.assets.length).toBe(1);
     expect(parsed.assets[0].dataUrl).toMatch(/^data:image\/jpeg;base64,/);

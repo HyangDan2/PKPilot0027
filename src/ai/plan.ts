@@ -11,8 +11,8 @@ import {
 } from '../domain/documentOps';
 import { artboardForRatio } from '../domain/defaults';
 import { nowIso, uid } from '../domain/ids';
+import { isKnownFontFamily } from '../fonts/catalog';
 import {
-  FONT_KEYS,
   formatZodIssues,
   normalizeHexColor,
   type BrandKit,
@@ -113,7 +113,7 @@ const FONT_ALIASES: Record<string, FontKey> = {
 export function resolveFontKey(candidate: string | undefined, fallback: FontKey): FontKey {
   if (!candidate) return fallback;
   const trimmed = candidate.trim();
-  if ((FONT_KEYS as readonly string[]).includes(trimmed)) return trimmed as FontKey;
+  if (isKnownFontFamily(trimmed)) return trimmed;
   const alias = FONT_ALIASES[trimmed.toLowerCase()];
   return alias ?? fallback;
 }
@@ -555,18 +555,21 @@ export function buildDocFromDraft(
 ): DesignDocument {
   const now = nowIso();
   const layers = draftToDocLayers(draft, artboard, opts);
+  const artboardSpec = {
+    width: Math.round(artboard.width),
+    height: Math.round(artboard.height),
+    background: (opts.background ? normalizeHexColor(opts.background) : null) ?? '#FAFAFD',
+  };
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     id: uid('proj'),
     name: opts.name.slice(0, 120),
     createdAt: now,
     updatedAt: now,
-    artboard: {
-      width: Math.round(artboard.width),
-      height: Math.round(artboard.height),
-      background: (opts.background ? normalizeHexColor(opts.background) : null) ?? '#FAFAFD',
-    },
+    artboard: artboardSpec,
     layers,
+    pages: [{ id: uid('pg'), name: '페이지 1', artboard: { ...artboardSpec }, layers: structuredClone(layers) }],
+    activePageIndex: 0,
     brandKitId: null,
   };
 }

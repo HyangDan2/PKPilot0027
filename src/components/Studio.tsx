@@ -5,7 +5,7 @@ import { CanvasStage } from './CanvasStage';
 import { ChatThread, DraftCard } from './ChatThread';
 import { Composer } from './Composer';
 import { EditDrawer } from './EditDrawer';
-import { ExportMenu } from './ExportMenu';
+import { PageStrip } from './PageStrip';
 import { SelectionBar } from './SelectionBar';
 import { StudioHeader } from './StudioHeader';
 import { Icon } from './icons';
@@ -48,7 +48,13 @@ export function Studio() {
                 <Icon name="sparkles" size={15} />
                 대화로 고치기
               </span>
-              <span className="chat-panel-sub">예: “제목을 더 크게”, “가격 바꿔줘”</span>
+              <IconButton
+                icon="x"
+                label="대화 패널 닫기"
+                size={16}
+                onClick={() => editorStore.toggleChatPanel()}
+                testId="close-chat"
+              />
             </div>
             <ChatThread messages={messages} variant="studio" />
             <div className="chat-composer-wrap">
@@ -58,19 +64,20 @@ export function Studio() {
         ) : null}
 
         <section className="stage-area" aria-label="디자인 결과">
+          <PageStrip />
           <CanvasStage />
           {!isMobile ? <SelectionBar /> : null}
           {isMobile ? (
             <div className="mobile-bottom">
               <SelectionBar variant="mobile" />
-              {latestAssistant ? (
+              {latestAssistant && latestAssistant.kind !== 'text' && !latestAssistant.pending ? (
                 <button
                   type="button"
                   className={`mobile-reply ${latestAssistant.kind === 'error' ? 'is-error' : ''}`}
                   data-testid="mobile-reply"
                   onClick={() => editorStore.setMobileChatOpen(true)}
                 >
-                  <span className="mobile-reply-dot" aria-hidden="true" />
+                  <Icon name="sparkles" size={13} />
                   <span className="mobile-reply-text">{latestText || '대화를 열어 보세요'}</span>
                   {latestAssistant.drafts?.length ? (
                     <span className="mobile-reply-chip">시안 {latestDrafts.length}</span>
@@ -97,9 +104,6 @@ export function Studio() {
           ) : null}
         </section>
 
-        {isMobile && state.editPanelOpen ? (
-          <div className="sheet-backdrop" onClick={() => editorStore.closeEditPanel()} aria-hidden="true" />
-        ) : null}
         <EditDrawer />
       </div>
 
@@ -124,8 +128,6 @@ export function Studio() {
           </div>
         </>
       ) : null}
-
-      <ExportMenu />
     </div>
   );
 }

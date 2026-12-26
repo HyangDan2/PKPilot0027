@@ -11,6 +11,21 @@
 | --- | --- | --- | --- |
 | ![Home](docs/screenshots-r10-home-desktop.png) | ![Studio](docs/screenshots-r10-studio-desktop.png) | ![Home mobile](docs/screenshots-r10-home-mobile.png) | ![Studio mobile](docs/screenshots-r10-studio-mobile.png) |
 
+## R1.1 → R3.0 요약 (브랜치 `feat/r11-r30-creative-studio` · Draft PR · `main` 무변경)
+
+이슈 `HyangDan2/PKPilot0027#5` 지시(`0027 3.0까지 완수해`)로 **R1.0 위에 R1.1 → R2.0 → R3.0**을 로컬 우선·BYOK 원칙 그대로 쌓았습니다. 서버·계정·과금·클라우드 없음.
+
+| 단계 | 결과물 |
+| --- | --- |
+| **R1.1 디자인 라이브러리 · 편집기** | 템플릿 **124종**(R1.0 24 + 신규 큐레이션 100, 11개 선반) · 갤러리 검색/카테고리/비율 필터/즐겨찾기/빠른 미리보기 · 디자인 토큰(팔레트 10·폰트 페어링 9·밀도 3) · 스냅 가이드 · 빠른 정렬 · 레이어 순서/복제/표시/잠금/삭제 |
+| **R2.0 AI 디자인 에이전트 · Brand Studio** | 브랜드 키트(역할 색·팔레트·글꼴·톤 메모·로고) 원클릭 적용(잠긴 레이어 불변, Undo 1회) · 에이전트: 브리프→3방향(BYOK Gemini)/부분 수정 · 키 없으면 **로컬 카탈로그 3안·오프라인 팔레트 추출**로 정직 폴백 · 참고 이미지 외부 전송 동의 게이트 · 비율 재구성(1:1·4:5·16:9·9:16, 레이어 보존) · 캠페인 세트(한 브리프→다중 비율 페이지 1프로젝트) |
+| **R3.0 프로덕션 스위트** | 다중 페이지 문서 엔진(schema v2, 기존 v1 자동 마이그레이션 · 페이지 스트립) · 내보내기: 1×/2×/3× · PNG 투명 배경 · **다중 페이지 PDF(페이지별 규격·블리드·재단 표시)** · 배치 **ZIP**(전 페이지 PNG+manifest) · 프로젝트 매니저 · 로컬 에셋 라이브러리 · 프로젝트 JSON 패키지 v2 |
+
+![R1.1–R3.0 신규 템플릿 100종 콘택트 시트](docs/template-contact-sheet-r11-r30.jpg)
+
+- 검증: `tsc --noEmit` 0 · Vitest **12 files / 99 tests** · 프로덕션 빌드 · Playwright E2E **14 files / 32 tests** (데스크톱 29 + 모바일 3) PASS. 상세·실산출물 검증·NOT RUN은 `docs/ROADMAP_PLAN.md` §4, `docs/QA_EVIDENCE.md` R1.1→R3.0 절.
+- 정직 표기: Live BYOK Gemini = **NOT RUN**(E2E는 전송 목 계약 검증만) · 물리 iOS/Android = **NOT RUN** · 구조적 변형 템플릿 0(124종 전부 큐레이션, 300/1000 목표 미달).
+
 ## 0. REV02 요약 (PREMIUM FRONTEND & TEMPLATE STUDIO)
 
 기능은 늘리지 않고 시각 완성도와 완성형 템플릿에 집중했습니다. 기존 REV01의 번들 폰트·BYOK·저장·렌더러·보안 경계는 그대로입니다(새 서버·AI 엔진·다중 페이지 덱 엔진·협업·계정 없음).

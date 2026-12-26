@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { installGeminiMock } from './geminiMock';
 import {
   FIXTURE_DIR,
+  ensureChatPanel,
   layerNames,
   openEditTab,
   openHome,
@@ -44,6 +45,7 @@ async function generatePosterAndPick(page: Page) {
 }
 
 async function sendChat(page: Page, text: string): Promise<void> {
+  await ensureChatPanel(page);
   const before = await page.locator('[data-testid="chat-panel"] [data-testid="chat-message"][data-role="assistant"]').count();
   await page.getByTestId('chat-input').fill(text);
   await page.getByTestId('chat-send').click();

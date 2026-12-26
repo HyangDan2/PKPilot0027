@@ -73,7 +73,7 @@ export function ChatThread({
   if (!messages.length) {
     return (
       <div className={`chat-thread chat-thread-${variant} is-empty`} data-testid={testId ?? 'chat-thread'}>
-        <p className="chat-empty">어떻게 바꿀까요? 아래에 바꾸고 싶은 내용을 적어 주세요.</p>
+        <p className="chat-empty">바꿀 내용을 아래에 적어 주세요.</p>
       </div>
     );
   }

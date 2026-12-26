@@ -9,7 +9,8 @@
  *
  * Used by tools/thumbs/render.mjs (Playwright drives window.__renderTemplates).
  */
-import { TEMPLATES, templateAssetUrl, type TemplateDesign, type TemplateAsset } from '../../src/examples';
+import { TEMPLATE_META, loadAllTemplates, loadTemplate, templateAssetUrl } from '../../src/templates/registry';
+import type { TemplateAsset, TemplateDesign } from '../../src/templates/types';
 import type { AssetRecord } from '../../src/domain/schema';
 import { exportPng } from '../../src/editor/exporters';
 
@@ -22,20 +23,24 @@ async function blobToDataUrl(blob: Blob): Promise<string> {
   });
 }
 
-async function loadAssetRecord(meta: TemplateAsset): Promise<AssetRecord> {
+async function loadAssetRecord(meta: TemplateAsset, cache: Map<string, AssetRecord>): Promise<AssetRecord> {
+  const cached = cache.get(meta.id);
+  if (cached) return cached;
   const res = await fetch(templateAssetUrl(meta));
   if (!res.ok) throw new Error(`asset fetch 실패: ${meta.file} (${res.status})`);
   const blob = await res.blob();
-  return {
+  const record: AssetRecord = {
     id: meta.id,
     name: meta.name,
-    mime: 'image/jpeg',
+    mime: meta.file.endsWith('.png') ? 'image/png' : 'image/jpeg',
     dataUrl: await blobToDataUrl(blob),
     width: meta.width,
     height: meta.height,
     size: blob.size,
     createdAt: '2026-12-26T00:00:00.000Z',
   };
+  cache.set(meta.id, record);
+  return record;
 }
 
 async function toWebp(pngDataUrl: string, quality: number): Promise<string> {
@@ -79,9 +84,9 @@ declare global {
   }
 }
 
-async function renderOne(t: TemplateDesign, opts: RenderOptions): Promise<RenderResult> {
+async function renderOne(t: TemplateDesign, opts: RenderOptions, assetCache: Map<string, AssetRecord>): Promise<RenderResult> {
   const assets: Record<string, AssetRecord> = {};
-  for (const meta of t.assets) assets[meta.id] = await loadAssetRecord(meta);
+  for (const meta of t.assets) assets[meta.id] = await loadAssetRecord(meta, assetCache);
   const longest = Math.max(t.width, t.height);
   const scale = opts.maxSide / longest;
   const res = await exportPng(t.doc, assets, scale);
@@ -91,14 +96,17 @@ async function renderOne(t: TemplateDesign, opts: RenderOptions): Promise<Render
 }
 
 window.__renderTemplates = async (opts, ids) => {
-  const list = ids?.length ? TEMPLATES.filter((t) => ids.includes(t.id)) : TEMPLATES;
+  const list: TemplateDesign[] = ids?.length
+    ? ((await Promise.all(ids.map((id) => loadTemplate(id)))).filter(Boolean) as TemplateDesign[])
+    : await loadAllTemplates();
+  const cache = new Map<string, AssetRecord>();
   const out: RenderResult[] = [];
   for (const t of list) {
     // Make sure every face the document needs is decoded before Fabric measures text.
     await document.fonts.ready;
-    out.push(await renderOne(t, opts));
+    out.push(await renderOne(t, opts, cache));
   }
   return out;
 };
 
-document.getElementById('status')!.textContent = `template renderer ready — ${TEMPLATES.length} templates`;
+document.getElementById('status')!.textContent = `template renderer ready — ${TEMPLATE_META.length} templates`;

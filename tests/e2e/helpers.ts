@@ -50,11 +50,95 @@ export async function openHome(page: Page): Promise<void> {
   await page.waitForTimeout(500);
 }
 
-/** Enter a Gemini BYOK key through the separate settings dialog. */
-export async function setApiKey(page: Page, key: string): Promise<void> {
-  await page.getByTestId('open-settings').click();
+/** Open Settings from home (direct icon) or studio (inside the 더보기 menu). */
+export async function openSettingsDialog(page: Page): Promise<void> {
+  const home = await page.getByTestId('home-screen').isVisible().catch(() => false);
+  if (home) {
+    await page.getByTestId('open-settings').click();
+  } else {
+    await openHeaderDialog(page, 'open-settings');
+  }
   const dialog = page.getByTestId('settings-dialog');
   await expect(dialog).toBeVisible();
+}
+
+/** Open the studio 더보기 (more) menu. */
+export async function openMoreMenu(page: Page): Promise<void> {
+  if (!(await page.getByTestId('more-menu').isVisible().catch(() => false))) {
+    await page.getByTestId('open-more').click();
+  }
+  await expect(page.getByTestId('more-menu')).toBeVisible();
+}
+
+/** Studio dialogs (agent / campaign / resize / projects / settings) live in the 더보기 menu (REV04). */
+export async function openHeaderDialog(
+  page: Page,
+  testId: 'open-agent' | 'open-campaign' | 'open-resize' | 'open-projects' | 'open-settings',
+): Promise<void> {
+  await openMoreMenu(page);
+  await page.getByTestId(testId).click();
+  await expect(page.getByTestId('more-menu')).toBeHidden();
+}
+
+/** REV04: the AI chat panel opens on demand from the top bar. */
+export async function ensureChatPanel(page: Page): Promise<void> {
+  if (!(await page.getByTestId('chat-panel').isVisible().catch(() => false))) {
+    await page.getByTestId('toggle-chat').click();
+  }
+  await expect(page.getByTestId('chat-panel')).toBeVisible();
+}
+
+/** Open the gallery filter popover (ratio / favorites / count). */
+export async function openGalleryFilters(page: Page): Promise<void> {
+  if (!(await page.getByTestId('gallery-filter-panel').isVisible().catch(() => false))) {
+    await page.getByTestId('open-filters').click();
+  }
+  await expect(page.getByTestId('gallery-filter-panel')).toBeVisible();
+}
+
+export async function closeGalleryFilters(page: Page): Promise<void> {
+  if (await page.getByTestId('gallery-filter-panel').isVisible().catch(() => false)) {
+    await page.getByTestId('close-filters').click();
+  }
+  await expect(page.getByTestId('gallery-filter-panel')).toHaveCount(0);
+}
+
+/** Open the ＋ element popover in the studio top bar. */
+export async function openAddMenu(page: Page): Promise<void> {
+  if (!(await page.getByTestId('add-popover').isVisible().catch(() => false))) {
+    await page.getByTestId('open-add').click();
+  }
+  await expect(page.getByTestId('add-popover')).toBeVisible();
+}
+
+/** Open the page ＋ menu (new page ratio lives inside). */
+export async function openPageAddMenu(page: Page): Promise<void> {
+  if (!(await page.getByTestId('page-add-menu').isVisible().catch(() => false))) {
+    await page.getByTestId('page-add').click();
+  }
+  await expect(page.getByTestId('page-add-menu')).toBeVisible();
+}
+
+/** Open the multi-page menu (rename / duplicate / order / delete). */
+export async function openPageMenu(page: Page): Promise<void> {
+  if (!(await page.getByTestId('page-menu-pop').isVisible().catch(() => false))) {
+    await page.getByTestId('page-menu').click();
+  }
+  await expect(page.getByTestId('page-menu-pop')).toBeVisible();
+}
+
+/** REV04: card tools (favorite / preview) are revealed on hover/focus. */
+export async function hoverCard(page: Page, templateId: string): Promise<void> {
+  const card = page.getByTestId(`template-${templateId}`);
+  await card.scrollIntoViewIfNeeded();
+  await card.hover();
+  await page.waitForTimeout(120);
+}
+
+/** Enter a Gemini BYOK key through the separate settings dialog. */
+export async function setApiKey(page: Page, key: string): Promise<void> {
+  await openSettingsDialog(page);
+  const dialog = page.getByTestId('settings-dialog');
   await dialog.getByTestId('ai-key-input').fill(key);
   await dialog.getByTestId('settings-close').click();
   await expect(dialog).toBeHidden();
@@ -108,7 +192,7 @@ export async function clickScene(page: Page, sx: number, sy: number): Promise<vo
   await page.waitForTimeout(450);
 }
 
-export async function openEditTab(page: Page, tab: 'layers' | 'props' | 'brand'): Promise<void> {
+export async function openEditTab(page: Page, tab: 'layers' | 'props' | 'brand' | 'tokens' | 'assets'): Promise<void> {
   if (!(await page.getByTestId('edit-drawer').isVisible().catch(() => false))) {
     await page.getByTestId('edit-toggle').click();
   }
@@ -180,7 +264,7 @@ export async function waitSaved(page: Page): Promise<void> {
 
 /** Import a .hd2design.json package through the settings dialog (REV01: import lives in Settings). */
 export async function importPackageViaSettings(page: Page, filePath: string): Promise<void> {
-  await page.getByTestId('open-settings').click();
+  await openSettingsDialog(page);
   const dialog = page.getByTestId('settings-dialog');
   await expect(dialog).toBeVisible();
   await dialog.getByTestId('settings-package-input').setInputFiles(filePath);
