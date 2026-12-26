@@ -378,3 +378,47 @@ REV00 캡처(`u01-home-1440x900.png`, `u05-export-menu-1440x900.png`, `u06-home-
 ## 6. 이전 라운드(REV01 P1/P2, R10-0001) 계약 유지
 
 - 래스터 자산 data URL 무결성 검사(허용 MIME·canonical base64·magic·20MB 상한), 패키지 가져오기 단일 트랜잭션, 출력 상한 24M px·8192px, SVG 동적 값 이스케이프, 저장 문서 원본 보존은 기존 단위 테스트(`assetIntegrity` 12, `exportBudget` 5, `svg` 8, `package` 4, `idb` 3) 그대로 통과하며 유지됩니다.
+
+
+---
+
+## R1.1 → R3.0 (PKPilot0027#5) — 2026-12-26 · 브랜치 `feat/r11-r30-creative-studio`
+
+증거 폴더: `/workspace/work/pk27-r11-r30-evidence/` (로그 `logs/`, 스크린샷 `screenshots/`, 산출물 `exports/`, 콘택트 시트·몽타주 루트).
+
+### 검증 표
+
+| 항목 | 결과 | 근거 |
+| --- | --- | --- |
+| `npm run typecheck` (`tsc --noEmit`) | **PASS** (0 errors) | `logs/typecheck.log` |
+| `npm run test` (Vitest) | **PASS 12 files / 99 tests** | `logs/unit.log` — 신규 21: 스키마 v1→v2 마이그레이션·다중 페이지 연산·토큰·브랜드 적용·비율 재구성·ZIP 왕복·팔레트 양자화·캠페인 빌더·v2 패키지·템플릿 124 검증·PII 가드 |
+| `npm run build` | **PASS** | `logs/build.log` · `logs/bundle-size.txt` |
+| `npx playwright test` | **PASS 14 files / 32 tests** (데스크톱 29 · 모바일 3) | `logs/e2e-part1..5*.log` → `logs/e2e-all.log` |
+| 템플릿 무결성 | 124종 전부 v2 문서 파싱·레이어 경계 내·크롭 비율 일치·레이아웃 시그니처 중복 0 | `tests/unit/templateLibrary.test.ts` |
+| 다중 페이지 PDF | **3페이지**·페이지별 규격 + 3mm 블리드(827×827 / 827×1029.5 / 1217×692 pt)·재단 표시 | `exports/u12-campaign-3p-bleed3mm.pdf` · `logs/export-verify.txt` |
+| 투명 PNG | 1080×1080 **RGBA**, alpha=0 픽셀 681,793 | `exports/u12-transparent-1080.png` |
+| 3× PNG | 3240×3240 | `exports/u12-poster-3x.png` |
+| 배치 ZIP | 4 엔트리(3 PNG + manifest.json), CRC 정상 | `exports/u12-campaign-batch.zip` |
+| v2 패키지 | version 2 · pages 3(1:1·4:5·16:9) 왕복 import | `exports/u12-multipage.hd2design.json` |
+| PII grep 감사 | **0 matches** (repo+evidence 150파일, 금지 지명 4 + 대문자 로마자 4 + 소유자 핸들/전화) | `logs/pii-audit.txt` · `tests/unit/r11R30PiiGuard.test.ts` |
+| **Live BYOK Gemini** | **NOT RUN** — 실제 사용자 키 없음. 에이전트 3방향·부분 수정·캠페인 AI 경로는 `tests/e2e/geminiMock.ts` 전송 목으로 계약만 검증(동의 전 전송 0건 포함) | `tests/e2e/u11` |
+| **물리 iOS/Android** | **NOT RUN** — Chromium iPhone 13 지표(390×844, 844×390) 터치 탭만 | `u06`, `u13` |
+
+### 대표 스크린샷 (모두 1440×900 PC, 모바일은 390×844)
+
+- 홈(라이트/다크)·브랜드 선반 다크·프리뷰 다크: `screenshots/r11-home-light-1440x900.png`, `r11-home-dark-1440x900.png`, `r11-gallery-brand-dark-1440x900.png`, `r11-preview-dark-1440x900.png` → 몽타주 `montage-r11-home-light-dark.jpg`
+- R1.1 갤러리(비율·즐겨찾기·미리보기)·편집기(토큰·레이어·정렬 바·스냅 가이드): `u10-gallery-*-1440x900.png`, `u10-r11-studio-tokens-1440x900.png`, `u10-r11-layer-panel-1440x900.png`, `u10-r11-snap-guide-1440x900.png`, `r11-studio-align-layers-1440x900.png`, `r11-studio-tokens-1440x900.png`, `r11-studio-dark-1440x900.png`
+- R2.0 브랜드 스튜디오·AI 에이전트(로컬/BYOK 방향)·비율 재구성(16:9·9:16)·캠페인 세트: `u11-brand-studio-1440x900.png`, `u11-agent-local-1440x900.png`, `u11-agent-byok-directions-1440x900.png`, `u11-reconfig-16x9-1440x900.png`, `u11-reconfig-9x16-1440x900.png`, `u11-campaign-dialog-1440x900.png`, `u11-campaign-set-studio-1440x900.png` → 몽타주 `montage-r20-brand-agent-resize.jpg`
+- R3.0 다중 페이지 스트립·내보내기 옵션·에셋·프로젝트 매니저: `u12-multipage-strip-1440x900.png`, `u12-export-dialog-options-1440x900.png`, `r11-export-dialog-dark-1440x900.png`, `u12-asset-library-1440x900.png`, `u12-project-manager-1440x900.png` → 몽타주 `montage-r30-multipage-export.jpg` · 내보낸 산출물 렌더 `montage-r30-exported-artifacts.jpg`
+- 모바일: `u13-home-light-mobile-390x844.png`, `u13-home-dark-mobile-390x844.png`, `u13-preview-sheet-mobile-390x844.png`, `u13-studio-page-strip-mobile-390x844.png`, `u13-multipage-mobile-390x844.png`, `u13-tokens-sheet-mobile-390x844.png`, `u13-export-sheet-mobile-390x844.png`, `u13-agent-sheet-mobile-390x844.png` → 몽타주 `montage-mobile-390x844.jpg`
+- 템플릿 콘택트 시트: `contact-sheet-new-100.jpg`(신규 100종) · `contact-sheet-all-124.jpg`(전체) · 저장소 사본 `docs/template-contact-sheet-r11-r30.jpg`
+
+### 이번 라운드에서 찾아 고친 것 (실측)
+
+- `reconfigureRatio` 후 활성 페이지 미러 동기화(`syncActivePage`) 위치를 `updateDoc`로 고정 → 모든 변이 후 `pages[activePageIndex]` 일치.
+- `buildPackage`가 활성 페이지 미러를 먼저 동기화하도록 수정 → 다중 페이지 패키지에 활성 페이지 변경분 누락 없음.
+- 팔레트 양자화 정렬을 공유율 내림차순으로 변경(대표색 우선 표시).
+- 캠페인 16:9 로컬 레이아웃 원형 도형이 아트보드 오른쪽 경계 초과 → 재배치.
+- `ProjectsDialog` 훅 순서 위반(열 때마다 흰 화면) → 훅을 조기 반환 앞으로 이동.
+- 모바일 다이얼로그를 엣지-투-엣지 하단 시트로 통일(폭 390), 페이지 스트립이 편집 패널과 겹치지 않게 줄바꿈, 선택 바를 페이지 스트립 아래로 이동.
+- 문서의 옛 예시 문구 표(`REV02-1`)에서 치환 전 지명·인명 원문을 폐기 표기로 마스킹(PII 규칙).
