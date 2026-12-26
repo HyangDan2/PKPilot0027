@@ -62,36 +62,36 @@
 ## REV02-1 — 예시 문구 개인정보 안전 치환 (2026-12-26)
 
 - 지적: 템플릿 예시 문구에 실거주 생활권 지명·국문 인명이 들어가 있었음. 예시 지명은 전부 **서울시 강남구**로, 인명은 가상의 일본식 이름으로 치환.
-- 범위: 템플릿 13종(t02·t03·t04·t06·t07·t08·t11·t16·t19·t21·t22·t23·t24)의 텍스트 레이어 23개 + 템플릿 제목 2건(t08·t23) + `tests/e2e/u09` 대표 목록의 t23 제목 + `docs/EXAMPLE_ASSETS.md` 제목 3건.
+- 범위: 템플릿 13종(t02·t03·t04·t06·t07·t08·t11·t16·t19·t21·t22·t23·t24)의 텍스트 레이어 23개(치환 전 지명·인명 원문은 PII 규칙에 따라 문서에 남기지 않음) + 템플릿 제목 2건(t08·t23) + `tests/e2e/u09` 대표 목록의 t23 제목 + `docs/EXAMPLE_ASSETS.md` 제목 3건.
 - 내부 템플릿 id(`bloom-class` … `exhibition-guide`)·에셋 파일명은 변경하지 않음(기존 링크·테스트 유지).
 - 재렌더: `node tools/thumbs/render.mjs --mode both` → 2000px PNG 24장 · WebP 썸네일 24장(변경 13장) · `contact-sheet-24.png` · `docs/template-contact-sheet-24.jpg`. 변경 13종 PNG 전부 육안 확인(줄바뀜·겹침·넘침 0).
 - 재검증: `npm run typecheck` PASS 0 · `npm run test` PASS 9 files / 78 tests · `npm run build` PASS · `npx playwright test` PASS 20 passed.
 
 | 템플릿 | 레이어 | 이전 | 이후 |
 | --- | --- | --- | --- |
-| t02 bloom-class | t02_place | 성산동 블룸 스튜디오 · 4인 소수 정원 | 서울시 강남구 블룸 스튜디오 · 4인 소수 정원 |
-| t03 run-club-30 | t03_small | RUN CLUB · CHANGWON | RUN CLUB · GANGNAM |
-| t04 layer-exhibition | t04_meta | 2027. 1. 9 — 2. 28 · 갤러리 모루, 창원 | 2027. 1. 9 — 2. 28 · 갤러리 모루, 서울시 강남구 |
-| t04 layer-exhibition | t04_credit | 사진 정하윤 · 기획 갤러리 모루 | 사진 사토 아오이 · 기획 갤러리 모루 |
-| t06 jazz-week | t06_place | 어울림아트홀, 창원 · 전석 55,000원 · 예매 오픈 1. 15 | 강남아트홀, 서울시 강남구 · 전석 55,000원 · 예매 오픈 1. 15 |
-| t06 jazz-week | t06_lineup | 김도윤 트리오 · 한서연 콰르텟 · 박준 퀸텟 · 오현 빅밴드 | 사토 렌 트리오 · 다카하시 유키 콰르텟 · 미나 퀸텟 · 아오이 빅밴드 |
-| t07 book-talk | t07_sub | 작가 한지우와의 겨울 북토크 | 작가 사토 하루와의 겨울 북토크 |
-| t07 book-talk | t07_date | 2027. 1. 24 (일) 오후 4시 · 책방 오후, 창원 | 2027. 1. 24 (일) 오후 4시 · 책방 오후, 서울시 강남구 |
-| t08 vintage-market | 제목(템플릿·문서) | 양덕 빈티지 마켓 포스터 | 강남 빈티지 마켓 포스터 |
-| t08 vintage-market | t08_title | 양덕 빈티지 마켓 | 강남 빈티지 마켓 |
-| t08 vintage-market | t08_place | 양덕동 구 시장 골목 일대 · 셀러 24팀 | 서울시 강남구 옛 시장 골목 일대 · 셀러 24팀 |
-| t08 vintage-market | t08_footer | 주최 양덕 골목 상인회 · 무료 입장 | 주최 강남 골목 상인회 · 무료 입장 |
-| t11 candle-ad | t11_caption | HAND POURED IN CHANGWON | HAND POURED IN GANGNAM |
-| t16 dining-banner | t16_eyebrow | OSTERIA SERA · 창원 | OSTERIA SERA · 강남구 |
-| t19 architecture-cover | t19_office | 건축사사무소 윤슬 · 김도현 | 건축사사무소 소라 · 하야시 렌 |
-| t21 wedding-invite | t21_names | 김지훈 · 박서아 | 사토 렌 · 타카하시 유키 |
-| t21 wedding-invite | t21_address | 경남 창원시 성산구 원이대로 120 | 서울시 강남구 테헤란로 120 |
-| t22 open-house | t22_place | 성산로 402, 4층 스튜디오 402 | 서울시 강남구 테헤란로 402, 4층 스튜디오 402 |
-| t23 birthday-invite | 제목(템플릿·문서) | 서윤이의 7번째 생일 초대장 | 하루의 7번째 생일 초대장 |
-| t23 birthday-invite | t23_title | 서윤이의 / 7번째 생일 | 하루의 / 7번째 생일 |
-| t23 birthday-invite | t23_place | 우리 집 · 성산구 가음정로 21, 2층 | 우리 집 · 서울시 강남구 테헤란로 21, 2층 |
-| t24 exhibition-guide | t24_place | 성산아트홀 제1전시실 · 무료 | 강남아트홀 제1전시실 · 무료 |
-| t24 exhibition-guide | t24_credit | 도예 · 설치 최유진 | 도예 · 설치 아오이 |
+| t02 bloom-class | t02_place | — (치환 전 예시 문구 · 폐기) | 서울시 강남구 블룸 스튜디오 · 4인 소수 정원 |
+| t03 run-club-30 | t03_small | — (치환 전 예시 문구 · 폐기) | RUN CLUB · GANGNAM |
+| t04 layer-exhibition | t04_meta | — (치환 전 예시 문구 · 폐기) | 2027. 1. 9 — 2. 28 · 갤러리 모루, 서울시 강남구 |
+| t04 layer-exhibition | t04_credit | — (치환 전 예시 문구 · 폐기) | 사진 사토 아오이 · 기획 갤러리 모루 |
+| t06 jazz-week | t06_place | — (치환 전 예시 문구 · 폐기) | 강남아트홀, 서울시 강남구 · 전석 55,000원 · 예매 오픈 1. 15 |
+| t06 jazz-week | t06_lineup | — (치환 전 예시 문구 · 폐기) | 사토 렌 트리오 · 다카하시 유키 콰르텟 · 미나 퀸텟 · 아오이 빅밴드 |
+| t07 book-talk | t07_sub | — (치환 전 예시 문구 · 폐기) | 작가 사토 하루와의 겨울 북토크 |
+| t07 book-talk | t07_date | — (치환 전 예시 문구 · 폐기) | 2027. 1. 24 (일) 오후 4시 · 책방 오후, 서울시 강남구 |
+| t08 vintage-market | 제목(템플릿·문서) | — (치환 전 예시 문구 · 폐기) | 강남 빈티지 마켓 포스터 |
+| t08 vintage-market | t08_title | — (치환 전 예시 문구 · 폐기) | 강남 빈티지 마켓 |
+| t08 vintage-market | t08_place | — (치환 전 예시 문구 · 폐기) | 서울시 강남구 옛 시장 골목 일대 · 셀러 24팀 |
+| t08 vintage-market | t08_footer | — (치환 전 예시 문구 · 폐기) | 주최 강남 골목 상인회 · 무료 입장 |
+| t11 candle-ad | t11_caption | — (치환 전 예시 문구 · 폐기) | HAND POURED IN GANGNAM |
+| t16 dining-banner | t16_eyebrow | — (치환 전 예시 문구 · 폐기) | OSTERIA SERA · 강남구 |
+| t19 architecture-cover | t19_office | — (치환 전 예시 문구 · 폐기) | 건축사사무소 소라 · 하야시 렌 |
+| t21 wedding-invite | t21_names | — (치환 전 예시 문구 · 폐기) | 사토 렌 · 타카하시 유키 |
+| t21 wedding-invite | t21_address | — (치환 전 예시 문구 · 폐기) | 서울시 강남구 테헤란로 120 |
+| t22 open-house | t22_place | — (치환 전 예시 문구 · 폐기) | 서울시 강남구 테헤란로 402, 4층 스튜디오 402 |
+| t23 birthday-invite | 제목(템플릿·문서) | — (치환 전 예시 문구 · 폐기) | 하루의 7번째 생일 초대장 |
+| t23 birthday-invite | t23_title | — (치환 전 예시 문구 · 폐기) | 하루의 / 7번째 생일 |
+| t23 birthday-invite | t23_place | — (치환 전 예시 문구 · 폐기) | 우리 집 · 서울시 강남구 테헤란로 21, 2층 |
+| t24 exhibition-guide | t24_place | — (치환 전 예시 문구 · 폐기) | 강남아트홀 제1전시실 · 무료 |
+| t24 exhibition-guide | t24_credit | — (치환 전 예시 문구 · 폐기) | 도예 · 설치 아오이 |
 
 ## REV02 — 시각 셀프 검수 (직접 확인한 것과 고친 것)
 
