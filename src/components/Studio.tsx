@@ -6,7 +6,9 @@ import { ChatThread, DraftCard } from './ChatThread';
 import { Composer } from './Composer';
 import { EditDrawer } from './EditDrawer';
 import { ExportMenu } from './ExportMenu';
+import { SelectionBar } from './SelectionBar';
 import { StudioHeader } from './StudioHeader';
+import { Icon } from './icons';
 import { IconButton } from './ui';
 import { useIsMobile } from './useIsMobile';
 
@@ -36,11 +38,18 @@ export function Studio() {
   };
 
   return (
-    <div className="studio" data-testid="studio">
+    <div className={`studio${state.chatCollapsed ? ' is-chat-collapsed' : ''}`} data-testid="studio">
       <StudioHeader />
       <div className="studio-body">
-        {!isMobile ? (
+        {!isMobile && !state.chatCollapsed ? (
           <aside className="chat-panel" data-testid="chat-panel" aria-label="대화">
+            <div className="chat-panel-head">
+              <span className="chat-panel-title">
+                <Icon name="sparkles" size={15} />
+                대화로 고치기
+              </span>
+              <span className="chat-panel-sub">예: “제목을 더 크게”, “가격 바꿔줘”</span>
+            </div>
             <ChatThread messages={messages} variant="studio" />
             <div className="chat-composer-wrap">
               <Composer prefix="chat" placeholder="어떻게 바꿀까요?" submitLabel="보내기" onSubmit={submitChat} />
@@ -50,8 +59,10 @@ export function Studio() {
 
         <section className="stage-area" aria-label="디자인 결과">
           <CanvasStage />
+          {!isMobile ? <SelectionBar /> : null}
           {isMobile ? (
             <div className="mobile-bottom">
+              <SelectionBar variant="mobile" />
               {latestAssistant ? (
                 <button
                   type="button"

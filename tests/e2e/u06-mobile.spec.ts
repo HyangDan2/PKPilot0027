@@ -29,7 +29,7 @@ test.describe('U06 — mobile (390×844) first load → generate → edit → do
     const tracker = trackPage(page);
     const mock = await installGeminiMock(page);
     await openHome(page);
-    await page.waitForSelector('.example-thumb img', { timeout: 20000 });
+    await page.waitForSelector('.template-media img', { timeout: 20000 });
     await page.waitForTimeout(900);
     await saveShot(page, 'u06-home-mobile-390x844.png');
 
@@ -49,16 +49,16 @@ test.describe('U06 — mobile (390×844) first load → generate → edit → do
         headerRows: rows.size,
         composerW: composer.getBoundingClientRect().width,
         innerW: window.innerWidth,
-        examples: document.querySelectorAll('.example-card').length,
-        examplesHScroll: (document.querySelector('.example-grid') as HTMLElement).scrollWidth > (document.querySelector('.example-grid') as HTMLElement).clientWidth,
-        examplesClipped: [...document.querySelectorAll('.example-card')].some((el) => el.getBoundingClientRect().right > window.innerWidth + 1),
+        examples: document.querySelectorAll('.template-grid .template-card').length,
+        examplesHScroll: document.documentElement.scrollWidth > window.innerWidth,
+        examplesClipped: [...document.querySelectorAll('.template-card')].some((el) => el.getBoundingClientRect().right > window.innerWidth + 1),
       };
     });
     expect(mobileHomeMetrics.headerH).toBeLessThanOrEqual(56);
     expect(mobileHomeMetrics.headerRows).toBe(1);
     expect(mobileHomeMetrics.composerW).toBeLessThanOrEqual(mobileHomeMetrics.innerW);
-    expect(mobileHomeMetrics.examples).toBe(3);
-    // REV01: fitted vertical list — no horizontal carousel, no card cut off at the viewport edge
+    expect(mobileHomeMetrics.examples).toBe(24);
+    // REV02: 2-column gallery grid — no horizontal scroll, no card cut off at the viewport edge
     expect(mobileHomeMetrics.examplesHScroll).toBe(false);
     expect(mobileHomeMetrics.examplesClipped).toBe(false);
 
@@ -188,11 +188,11 @@ test.describe('U06 — mobile (390×844) first load → generate → edit → do
     test.setTimeout(120_000);
     await page.setViewportSize({ width: 844, height: 390 });
     await openHome(page);
-    await page.waitForSelector('.example-thumb img', { timeout: 20000 });
+    await page.waitForSelector('.template-media img', { timeout: 20000 });
     expect(await overflowX(page)).toBeLessThanOrEqual(0);
     await page.waitForTimeout(500);
     await saveShot(page, 'u06-home-mobile-landscape-844x390.png');
-    await page.getByTestId('example-aurora-poster').tap();
+    await page.getByTestId('template-aurora-poster').tap();
     await expect(page.locator('[data-testid="canvas-host"] .canvas-container')).toBeVisible({ timeout: 25000 });
     await expect(page.locator('.mobile-composer [data-testid="chat-input"]')).toBeVisible();
     expect(await overflowX(page)).toBeLessThanOrEqual(0);

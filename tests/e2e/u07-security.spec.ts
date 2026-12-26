@@ -35,7 +35,7 @@ test.describe('U07 — privacy, key isolation and failure boundaries', () => {
     expect(tracker.externalRequests).toEqual([]);
 
     // manual flow without a key: example → edit → export → zero external requests
-    await page.getByTestId('example-morning-brew-sns').click();
+    await page.getByTestId('template-morning-brew-sns').click();
     await expect(page.locator('[data-testid="canvas-host"] .canvas-container')).toBeVisible({ timeout: 25000 });
     await page.getByTestId('edit-toggle').click();
     await page.getByTestId('add-text').click();
@@ -114,7 +114,7 @@ test.describe('U07 — privacy, key isolation and failure boundaries', () => {
       });
     });
     await page.getByTestId('home-reset-session').click();
-    await page.getByTestId('example-morning-brew-sns').click();
+    await page.getByTestId('template-morning-brew-sns').click();
     await expect(page.locator('[data-testid="canvas-host"] .canvas-container')).toBeVisible({ timeout: 25000 });
     await page.waitForTimeout(500);
     const before = (await readIdbProjects(page))[0].doc;

@@ -251,6 +251,21 @@ export function CanvasStage() {
     return () => observer.disconnect();
   }, [state.ready, state.zoomMode, state.docRev, state.doc.artboard.width, state.doc.artboard.height]);
 
+  /* ---- pinch / ctrl-wheel zoom on the stage (trackpad pinch sends ctrl+wheel) ---- */
+  useEffect(() => {
+    const scroll = scrollRef.current;
+    if (!scroll) return;
+    const onWheel = (event: WheelEvent) => {
+      if (!(event.ctrlKey || event.metaKey)) return;
+      const snapshot = editorStore.getSnapshot();
+      if (snapshot.screen !== 'studio') return;
+      event.preventDefault();
+      editorStore.zoomBy(event.deltaY < 0 ? 1.08 : 1 / 1.08);
+    };
+    scroll.addEventListener('wheel', onWheel, { passive: false });
+    return () => scroll.removeEventListener('wheel', onWheel);
+  }, []);
+
   return (
     <div className="canvas-stage" data-testid="canvas-stage">
       <div className="canvas-scroll" ref={scrollRef}>

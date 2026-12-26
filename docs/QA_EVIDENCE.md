@@ -1,3 +1,89 @@
+# QA 증거 기록 — PKPilot0027 R10-0002 REV02 (PREMIUM FRONTEND & TEMPLATE STUDIO)
+
+> 이 문서의 앞부분이 **REV02 최종 기록**입니다. REV01·REV00 기록은 문서 뒤쪽에 이력으로 보존되어 있습니다.
+
+## REV02 — 메타
+
+- 작업 근거: `HyangDan2/PKPilot0027#3` 코멘트 `WO-PKP0027-R10-0002 REV02 — PREMIUM FRONTEND & TEMPLATE STUDIO / EXECUTE` (`issuecomment-8080498269`)
+- 브랜치: `feat/r10-ai-first-redesign` · Draft PR #4 (`base: main`, 기준 `f36f18deb323f616dfc5c3770efd81cd48ebdcf8`) — **DO NOT MERGE**
+- 이전 후보: `dbd5748db14505e0a4a1ca7591acb30d1d16b42e` (REV01)
+- 실행일: 2026-12-26 (KST) · 앱 버전 `1.3.0-r10.rev02`
+- 환경: Node.js v22.16.0 · npm 10.9.2 · Vite 8.4.5 · TypeScript 5.9.3 · Vitest 5.1.2 · Playwright 1.65.1(헤드리스 Chromium 1259) · Linux 샌드박스
+  - 샌드박스 전용: `PLAYWRIGHT_BROWSERS_PATH=/workspace/.pw-browsers`, `LD_LIBRARY_PATH=/workspace/.browserlibs/usr/lib/x86_64-linux-gnu:/workspace/.pwlibs/root/usr/lib/x86_64-linux-gnu`, `PW_CHROMIUM=/workspace/.pw-browsers/chromium-1259/chrome-linux64/chrome`
+- 증거 등급: **PASS(실브라우저)** = 로컬 빌드 실제 실행 / **PASS(모의 전송)** = Gemini 엔드포인트로 가는 요청을 Playwright 라우트로 계약 형태 응답 / **NOT RUN** = 미실행(정직 표기)
+
+## REV02 — 명령 결과
+
+| 항목 | 명령 | 결과 |
+| --- | --- | --- |
+| TypeScript | `npm run typecheck` (`tsc --noEmit`) | **PASS** (오류 0) |
+| 단위 테스트 | `npm run test` (`vitest run`) | **PASS — 9 files / 78 tests passed** (기존 8/71 + `templates.test.ts` 7) |
+| 프로덕션 빌드 | `npm run build` | **PASS** — JS 1,193.89 kB(gzip 375.52) · CSS 60.55 kB · 글꼴 woff2 8종(별도 파일·지연 로드) · `dist/templates/{art 21장, thumbs 24장}` · `dist` 12 MB |
+| E2E | `npx playwright test` (`webServer: vite preview` 4179) | **PASS — 20 passed / 0 failed / 0 skipped** (desktop 18 + mobile 2) |
+| 템플릿 렌더 | `node tools/thumbs/render.mjs --mode both` | **PASS** — 24종 2000px PNG + 720px WebP 썸네일(856 KB) 생성, 콘택트 시트 `contact-sheet-24.png` |
+| **실모델 Live UAT** | 실제 Gemini BYOK 키 | **NOT RUN** — 환경에 키 없음. AI 흐름 캡처는 Playwright 모의 전송(`rev02-ai-mock-*`)이며 Live PASS로 표기하지 않음 |
+| **물리 기기(iOS/Android) 실기** | 터치·한글 키보드 | **NOT RUN** — Chromium iPhone 13 지표 에뮬레이션만 |
+| **main 병합·Pages·Release** | — | **NOT RUN** — 별도 PO 승인 경계. `main`·Pages·`.github/` 변경 없음 |
+
+### REV02 E2E 20개 (모두 PASS)
+
+- U01 `u01-home.spec.ts` (4): **갤러리 우선 첫 화면**(대표 4 + 선반 6×4=24, 카드 비율 보존, 지연 로드·전량 디코드, 폴드 위 대표 시안, 개발 용어·수치 0, 폰트 게이트), **필터·검색·빈 상태**, 설정 대화상자(키 격리), 템플릿→편집 복사본→최근 작업.
+- U02 (3) · U03 (2): 기존 AI-first 생성/대화 수정(모의 전송) 그대로 PASS.
+- U04 (1): on-demand 편집 패널·드래그·정렬·그룹·잠금·복제·브랜드·크기 복제본(새 Aurora 자산 이름 반영).
+- U05 (2): 자동 저장·재개방·대화 복원·PNG/PDF/SVG·패키지 왕복.
+- U06 (2): 모바일 390×844 갤러리(**2열, 가로 스크롤 0·잘림 0, 카드 24**), 생성→스튜디오(하단 스택)→채팅 시트→수정→편집 시트→다운로드→재개방, 844×390 가로.
+- U07 (3): 외부 요청 0·키 격리·401 처리·악성 응답 거부.
+- U08 (2): **24종 전수** — 각 템플릿 클릭→편집 복사본(새 레이어 id)·레이어 7~20개·text+shape(+image)·모든 레이어 아트보드 내부·IndexedDB 사진 자산(JPEG·1000px+) 검증, 같은 템플릿 2회 열기 = 독립 복사본 2개; SVG 이스케이프·출력 상한 차단.
+- U09 (1): **6개 용도 대표 6종**(bloom-class·jazz-week·sneaker-ad·dining-banner·strategy-cover·birthday-invite) — 갤러리→캔버스에서 텍스트 레이어 직접 선택→문맥 바 인라인 수정→Undo/Redo→사진 선택→`이미지 바꾸기`(로컬 fixture)→Undo 복원→PNG(2배)·PDF·SVG 다운로드→새로고침→최근 작업 재개방까지 편집 내용 유지. **API 키 0·외부 요청 0**.
+
+## REV02 — 구현 요약
+
+### A. 홈: 디자인 우선 갤러리 (`HomeScreen.tsx` · `TemplateGallery.tsx` · `app.css`)
+- 헤더(HD2Lab 브랜드·테마 토글·설정) 아래 “무엇을 만들까요?” 한 줄 입력(참고 이미지 첨부·`만들기`) → **바로 아래 실제 24종 갤러리**.
+- **대표 시안 4종**: 세로 4:5 AURORA(큰 히어로) + 16:9 NOVA BUDS(와이드) + 1:1 MORNING BREW + 4:5 청첩장. 1440×900에서 폴드 위에 대표 히어로가 보임(테스트 검증).
+- **용도 필터 7칩**(전체 + 6 용도, 모바일은 줄바꿈 — 가로 스크롤 없음) + **검색**(제목·디자인 언어·키워드·용도·비율·샘플 문장, AND 검색) + **빈 상태**(“조건에 맞는 템플릿이 없어요” + 전체 보기).
+- **선반 6줄 × 4장**: 각 선반은 한 비율로 정렬(1:1 · 4:5 · 16:9) — `aspect-ratio: w/h` 프레임에 원본 비율 그대로 `object-fit: cover`(=동일 비율이라 크롭 0). `loading="lazy"` + 스켈레톤 + 로드 실패 대체 문구. 호버 시 카드 리프트·보더·“이 템플릿으로 시작 →” 알약, 여는 동안 스피너.
+- 최근 작업은 입력 아래 조용한 1줄 카드(최대 6), 썸네일은 문서에서 렌더. **API 키·설정·온보딩 없이도** 템플릿 열람·열기 가능.
+- 다크(Navy & Lavender)·라이트, PC 1440·모바일 390 모두 실제 캡처 검수. 가로 overflow 0.
+
+### B. 24종 템플릿 (`src/examples/kit.ts` · `templates/{sns,poster,product,banner,cover,invite}.ts` · `types.ts` · `index.ts`)
+- 6 용도 × 4 시안, 24개 디자인 언어 전부 다름(감성 라이프스타일 · 에디토리얼 미니멀 · 볼드 네오 · 모노크롬 에디토리얼 · 럭셔리 · 볼드 타이포그래픽 · 북 에디토리얼 · 네오 레트로 · 럭셔리 미니멀 · 다크 인덜전트 · 코지 에디토리얼 · 스포티 볼드 · 다크 테크 · 컬러풀 팝 · 클린 코퍼레이트 · 웜 다이닝 · 미니멀 코퍼레이트 · 에디토리얼 리서치 · 아키텍처 모노 · 컬러블록 볼드 · 클래식 웨딩 · 모던 그리드 · 플레이풀 컬러 · 뮤지엄 모노).
+- 전부 **실제 Fabric 문서**(`schemaVersion 1`) — 레이어 7~18개(총 233: 텍스트 146 · 도형 66 · 사진 21). 사진은 `public/templates/art/*.jpg`(자체 제작 21장, 3.66 MB)에서 **열 때에만** fetch→data URL→IndexedDB `AssetRecord`로 변환. 글자·가격·날짜·CTA·도형은 편집 가능한 레이어.
+- 열기: `openTemplate(id)` — 라이브러리 문서 불변, `doc.id`/레이어 id 재발급, 새 프로젝트 저장, 환영 메시지. 여는 중 카드 스피너/비활성.
+- 사진 없는 타이포·그래픽 전용 3종(t17 LOOP, t20 BRAND STRATEGY, t23 생일) 포함 — 사진 21장은 모두 다른 장면.
+- 자산·라이선스·인벤토리: [docs/EXAMPLE_ASSETS.md](EXAMPLE_ASSETS.md), [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
+
+### C. 스튜디오 FE (`SelectionBar.tsx` · `Studio.tsx` · `StudioHeader.tsx` · `CanvasStage.tsx`)
+- **문맥 바**: 캔버스에서 객체를 선택하면 그 객체에 필요한 컨트롤만 상단 중앙에 표시 — 글자는 인라인 textarea(줄바꿈 유지, 실시간 반영·coalesce Undo), 사진은 `이미지 바꾸기`(로컬 파일), 도형은 이름, 공통으로 `속성`(패널 열기)·복제·삭제. 선택 없음 → 조용한 힌트 1줄. 모바일은 하단 스택의 문맥 행.
+- 레이어/속성/브랜드 패널은 `편집` 또는 `속성`을 누를 때만 열림(기본 접힘). 헤더에 **대화 패널 접기** 토글(캔버스 전체 폭 사용). 대화 패널 상단에 “대화로 고치기” 제목·예시 힌트.
+- Ctrl/⌘+휠(트랙패드 핀치 포함) 확대/축소, 기존 ±/맞춤 버튼·스크롤 팬·선택 테두리·저장 표시 유지. 다운로드(PNG·PDF·SVG)는 헤더 검은 버튼 하나.
+- AI 흐름은 기존 경로 재사용: 홈 한 줄 요청 → 초안 카드 → 고르기 → 대화로 카피/색/이미지 수정(레이아웃 언어 유지, 바뀐 부분만 diff).
+
+## REV02 — 시각 셀프 검수 (직접 확인한 것과 고친 것)
+
+- 24종 원본 `templates/t01…t24-*.png`(2000px) **전부 개별 확인** + `contact-sheet-24.png` 확인. 어색한 줄바꿈·겹침·저대비 발견 시 즉시 수정:
+  - t09 세럼: 제목·부제가 트래버틴 받침대 위에 걸쳐 저대비 → 하단 라벨 띠(불투명 0.90)+프레임 안으로 재배치.
+  - t10 카카오: 하단 띠 0.58→0.74, 한글 제목 위치·크기 조정으로 초콜릿 질감 위 가독성 확보.
+  - t19 건축: `VOID`와 한글 부제 간격이 붙어 보여 부제·구분선을 +12px 이동.
+  - t20 전략: `PLAYBOOK`과 부제 간격 조정(+12px).
+  - Featured 카드 한글 제목이 모바일에서 “광/고”로 쪼개지던 줄바꿈 → `word-break: keep-all`로 단어 단위 개행.
+  - 카드가 대표 영역에서 내용 폭으로 줄어들던 문제 → `.template-card { width: 100% }`.
+- 스크린샷 전부 확인: `screenshots/rev02-home-{light,dark}-1440x900.png`, `rev02-home-{light,dark}-full-1440.png`, `rev02-home-mobile-{light,dark}-390x844.png`, `rev02-home-mobile-light-full-390.png`, `rev02-gallery-filter-poster-light-1440x900.png`, `rev02-gallery-filter-banner-dark-1440x900.png`, `rev02-gallery-search-luxury-light-1440x900.png`, `rev02-gallery-empty-light-1440x900.png`, `rev02-gallery-mobile-{filter-banner,search}-390x844.png`, `rev02-home-with-recent-light-1440x900.png`, `rev02-studio-edited-light-1440x900.png`, `rev02-studio-dark-image-selected-1440x900.png`, `rev02-studio-mobile-edited-{light,dark}-390x844.png`, `rev02-export-menu-{light-1440x900,mobile-light-390x844}.png`, `rev02-ai-mock-{drafts,applied-light,chat-edit-dark}.png`.
+- E2E 산출물 확인: `screenshots/u09-*-edited-1440x900.png` (6), `exports/u09-{bloom-class,jazz-week,sneaker-ad,dining-banner,strategy-cover,birthday-invite}-edited.{png,pdf,svg}` (18) — PNG 2배 해상도(2160×2160 · 2160×2700 · 3200×1800), PDF `%PDF-`, SVG 벡터(XML). 직접 열어 글자·사진·레이어 일치 확인.
+
+## REV02 — 증거 경로
+
+- 전체: `/workspace/work/pk27-r10-0002-rev02-evidence/`
+- 템플릿 원본 24장: `templates/t01-morning-brew-sns.png` … `t24-exhibition-guide.png` (최장변 2000px, 61 MB)
+- 콘택트 시트: `contact-sheet-24.png` (2540×3786, 라벨: 번호·제목·용도·비율·디자인 언어)
+- 스크린샷: `screenshots/rev02-*` (23장) · `screenshots/u01-*` `u06-*` `u08-*` `u09-*` 등 E2E 캡처
+- 내보내기 실파일: `exports/u09-*-edited.{png,pdf,svg}` (6 템플릿 × 3 형식), `exports/u05-*`, `exports/u07-*`, `exports/u08-*`
+- 로그: `logs/{typecheck,unit,build,e2e,visual,thumbs-and-full-render}.log`
+- 스크립트: `scripts/{build-art.py,make-contact-sheet.py,rev02-evidence.mjs,env.sh}`, `art-manifest.json`, `inventory.json`, `fonts-src/`(서브셋 전 원본·서브셋 산출), `raw-art/`(생성 원본 PNG)
+- 재현: `node tools/thumbs/render.mjs --mode both` (저장소 내) · `python3 scripts/make-contact-sheet.py templates <abs out>` · `node scripts/rev02-evidence.mjs`
+
+---
+
 # QA 증거 기록 — PKPilot0027 R10-0002 REV01 (DESIGN FIRST / UX 최소화 교정)
 
 > 이 문서의 앞부분이 **REV01 최종 기록**입니다. REV00(2026-12-26) 기록은 문서 뒤쪽에 이력으로 보존되어 있으며, REV00의 증거 경로(`pk27-r10-0002-evidence/`)와 구 스크린샷은 REV01로 대체되었습니다.

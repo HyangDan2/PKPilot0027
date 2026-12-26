@@ -94,6 +94,20 @@ const FONT_ALIASES: Record<string, FontKey> = {
   'sans-serif': 'Noto Sans KR',
   sans: 'Noto Sans KR',
   serif: 'Noto Serif KR',
+  'gowun batang': 'Gowun Batang',
+  batang: 'Gowun Batang',
+  'black han sans': 'Black Han Sans',
+  blackhan: 'Black Han Sans',
+  'nanum pen script': 'Nanum Pen Script',
+  'nanum pen': 'Nanum Pen Script',
+  handwriting: 'Nanum Pen Script',
+  script: 'Nanum Pen Script',
+  'playfair display': 'Playfair Display',
+  playfair: 'Playfair Display',
+  'bebas neue': 'Bebas Neue',
+  bebas: 'Bebas Neue',
+  'space grotesk': 'Space Grotesk',
+  grotesk: 'Space Grotesk',
 };
 
 export function resolveFontKey(candidate: string | undefined, fallback: FontKey): FontKey {

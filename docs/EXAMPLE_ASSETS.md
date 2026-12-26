@@ -1,31 +1,117 @@
-# 예시 디자인 자산 출처 · 라이선스 (R10 REV01)
+# 템플릿 자산 출처 · 라이선스 (R10 REV02)
 
-첫 화면의 예시 3종(포스터 4:5 · SNS 광고 1:1 · 제품 배너 16:9)에 들어가는 **사진 아트 3장**과
-그 위에 얹은 **편집 가능한 레이어**의 출처를 기록합니다.
+`HyangDan2/PKPilot0027` 홈 갤러리의 **완성형 템플릿 24종**(6개 용도 × 4개 디자인 언어)에 들어가는
+사진 아트 21장·썸네일 24장·번들 글꼴 8종의 출처와 라이선스를 기록합니다.
 
-## 1. 사진 아트 (`src/examples/assets/*.jpg`)
+- 모든 템플릿은 `schemaVersion 1` Fabric 문서이며, 사진은 독립 `image` 레이어, 그 위의 제목·가격·CTA·규칙선 등은
+  **실제 편집 가능한 `text`/`shape` 레이어**입니다(목록은 3절). 원본 라이브러리 문서는 불변, 선택 시 레이어 id를 새로 발급한 복사본이 프로젝트로 저장됩니다.
+- 템플릿 선택·직접 편집·저장·PNG/PDF/SVG 다운로드는 **API 키 0개·크레딧 0**으로 동작합니다.
 
-| 파일 | 예시 | 해상도 | 크기 | 출처 |
-| --- | --- | --- | --- | --- |
-| `aurora-art.jpg` | AURORA 퍼퓸 포스터 (4:5) | 1080×1350 | 101,731 B | HD2Lab 자체 제작 정적 샘플 (로컬 `images` 도구로 생성) |
-| `brew-art.jpg` | MORNING BREW 카페 광고 (1:1) | 1080×1080 | 196,759 B | HD2Lab 자체 제작 정적 샘플 (로컬 `images` 도구로 생성) |
-| `buds-art.jpg` | NOVA BUDS 제품 배너 (16:9) | 1600×900 | 64,548 B | HD2Lab 자체 제작 정적 샘플 (로컬 `images` 도구로 생성) |
+## 1. 사진 아트 — `public/templates/art/*.jpg` (21장, 3.66 MB)
 
-- 생성 방식: 2026-12-26, HD2Lab 작업 워크스페이스의 로컬 `images` 명령으로 다음 장면을 새로 생성하고
-  (원본 `work/pk27-r10-0002-rev01-evidence/raw-art/`), 정확한 예시 비율로 크롭·리사이즈(JPEG q85–86, progressive)하여 번들했습니다.
-  - AURORA: 미드나잇 퍼플 스튜디오 조명의 앰버 유리 퍼퓸 보틀 + 골드 캡, 왼쪽 상단·하단에 타이포 공간, 글자·로고·워터마크 없음.
-  - MORNING BREW: 크림 트래버틴 테이블 위 라떼 아트 한 잔(오버헤드), 따뜻한 아침 창빛, 상단 좌측 여백, 글자·로고·워터마크 없음.
-  - NOVA BUDS: 딥 네이비 스튜디오의 매트 차콜 무선 이어폰 + 오픈 케이스(우측 배치), 라벤더 림라이트, 좌측 여백, 글자·로고·워터마크 없음.
-- **정직 표기**: 이 3장은 **자체 제작한 정적 샘플 에셋**이며 **실제 Gemini BYOK(Live) 출력이 아닙니다**.
-  앱의 Live AI 생성 경로는 이 이미지들을 사용하지 않습니다. 모의 전송 E2E의 시안 미리보기에는 Playwright
-  라우트 모의 응답(`tests/e2e/geminiMock.ts`)의 이미지가 쓰입니다.
-- **라이선스**: 외부 사진·스톡·유료 에셋을 사용하지 않았고, 제3자 브랜드·제품·인물·워터마크가 없습니다.
-  전부 이 저장소의 자체 제작물이며 별도 제3자 고지 의무가 없습니다.
-- **CDN 없음**: Vite `?inline` 로 정적 번들에 포함됩니다.
+| 파일 | 템플릿 | 해상도 | 크기 | SHA-256(앞 16) | 출처 |
+| --- | --- | --- | --- | --- | --- |
+| `brew.jpg` | t01 MORNING BREW 카페 광고 | 1080×1080 | 201,431 B | `e2ae1aa8c76347af…` | REV01 자체 제작 재사용 (2026-12-26) |
+| `bloom.jpg` | t02 BLOOM 플라워 클래스 | 1080×1080 | 153,847 B | `528496a41d034f26…` | REV02 자체 제작 (2026-12-26, 로컬 `images` 도구) |
+| `run.jpg` | t03 RUN CLUB 30 러닝 챌린지 | 1080×1080 | 222,171 B | `e32d1f46a3062664…` | REV02 자체 제작 (2026-12-26, 로컬 `images` 도구) |
+| `layer-bw.jpg` | t04 빛의 층위 사진 에세이전 | 1080×1080 | 278,167 B | `21a9edebcd7cfb6c…` | REV02 자체 제작 (2026-12-26, 로컬 `images` 도구) |
+| `aurora.jpg` | t05 AURORA 퍼퓸 포스터 | 1080×1350 | 102,246 B | `d1295b6cd0ab1e82…` | REV01 자체 제작 재사용 (2026-12-26) |
+| `jazz.jpg` | t06 SEOUL JAZZ WEEK 포스터 | 1080×1350 | 210,599 B | `98ead737b24394f8…` | REV02 자체 제작 (2026-12-26, 로컬 `images` 도구) |
+| `books.jpg` | t07 우리는 어떻게 읽는가 북토크 | 1080×1350 | 204,331 B | `49d7bfda38a279da…` | REV02 자체 제작 (2026-12-26, 로컬 `images` 도구) |
+| `vintage.jpg` | t08 양덕 빈티지 마켓 포스터 | 1080×1350 | 255,556 B | `89fffddba00d0bee…` | REV02 자체 제작 (2026-12-26, 로컬 `images` 도구) |
+| `serum.jpg` | t09 MAISON ONYX 세럼 광고 | 1080×1350 | 124,114 B | `cf065b423472d2bb…` | REV02 자체 제작 (2026-12-26, 로컬 `images` 도구) |
+| `cacao.jpg` | t10 CACAO LAB 72% 다크초콜릿 | 1080×1350 | 215,380 B | `a5a873bc382aebd2…` | REV02 자체 제작 (2026-12-26, 로컬 `images` 도구) |
+| `candle.jpg` | t11 겨울의 온도 캔들 광고 | 1080×1350 | 182,015 B | `33591b7edadfe0e7…` | REV02 자체 제작 (2026-12-26, 로컬 `images` 도구) |
+| `sneaker.jpg` | t12 VELOCITY 02 스니커즈 드롭 | 1080×1350 | 153,291 B | `d5753b386410cfb0…` | REV02 자체 제작 (2026-12-26, 로컬 `images` 도구) |
+| `buds.jpg` | t13 NOVA BUDS 제품 배너 | 1600×900 | 67,816 B | `b9d71d0f9abf42d8…` | REV01 자체 제작 재사용 (2026-12-26) |
+| `summer.jpg` | t14 SUMMER ICE SALE 배너 | 1600×900 | 147,100 B | `abf8f8db176e58c9…` | REV02 자체 제작 (2026-12-26, 로컬 `images` 도구) |
+| `desk.jpg` | t15 브랜드 디자인 클래스 배너 | 1600×900 | 118,424 B | `3c775fe79a826dee…` | REV02 자체 제작 (2026-12-26, 로컬 `images` 도구) |
+| `pasta.jpg` | t16 OSTERIA SERA 파스타 배너 | 1600×900 | 333,069 B | `f02cdf2094cee938…` | REV02 자체 제작 (2026-12-26, 로컬 `images` 도구) |
+| `outlook.jpg` | t18 Design Outlook 2027 표지 | 1600×900 | 178,215 B | `a227253c01e5cd8d…` | REV02 자체 제작 (2026-12-26, 로컬 `images` 도구) |
+| `arch.jpg` | t19 FORM & VOID 건축 포트폴리오 표지 | 1600×900 | 205,084 B | `3380bbce2ecdc827…` | REV02 자체 제작 (2026-12-26, 로컬 `images` 도구) |
+| `wedding.jpg` | t21 우리, 결혼합니다 청첩장 | 1080×1350 | 164,336 B | `e4c9c253e8a16b9f…` | REV02 자체 제작 (2026-12-26, 로컬 `images` 도구) |
+| `studio.jpg` | t22 STUDIO 402 오픈하우스 | 1080×1350 | 180,546 B | `6b3cd0d05fd13992…` | REV02 자체 제작 (2026-12-26, 로컬 `images` 도구) |
+| `sculpture.jpg` | t24 여백의 재료 전시 안내 | 1080×1350 | 142,527 B | `8d2d0600b9dc645f…` | REV02 자체 제작 (2026-12-26, 로컬 `images` 도구) |
 
-## 2. 편집 가능한 레이어 (`src/examples/index.ts`)
+- 18종은 2026-12-26 REV02 작업에서 HD2Lab 작업 워크스페이스의 로컬 **`images` 도구**로 새로 생성한 정적 샘플입니다
+  (원본 PNG: `work/pk27-r10-0002-rev02-evidence/raw-art/`, 가공 전). `aurora.jpg`·`brew.jpg`·`buds.jpg` 3종은
+  REV01 자체 제작 아트를 그대로 재사용했습니다(원본 `src/examples/assets/`의 REV01 자체 제작본과 동일 장면).
+- 생성 프롬프트 요약과 원본 파일명은 `work/pk27-r10-0002-rev02-evidence/art-manifest.json`에 기계 판독용으로 기록되어 있습니다.
+  모든 프롬프트에서 글자·로고·워터마크·브랜드 라벨을 배제했습니다.
+- 가공: 생성 원본(1024×1024 · 864×1152 · 1344×756)을 **비율을 훼손하지 않고** 중앙 크롭만으로 정확한 템플릿 비율
+  (1:1 1080×1080 · 4:5 1080×1350 · 16:9 1600×900)에 맞춘 뒤 LANCZOS 리사이즈, JPEG q84(재사용 3종 q86) progressive로 저장했습니다.
+- **정직 표기**: 자체 제작 **정적 샘플 에셋**이며 실제 Gemini BYOK(Live) 생성 결과가 아닙니다. Live AI 생성 경로는 이 이미지들을
+  사용하지 않습니다. t03 `run.jpg`의 러너는 합성 생성된 장면이며 실존 인물이 아닙니다.
+- **라이선스**: 외부 사진·스톡·유료 에셋 0, 제3자 브랜드·제품·인물·워터마크 0. 전부 이 저장소의 자체 제작물이며 별도 제3자 고지 의무가 없습니다.
+- 번들 방식: JS 번들에 인라인하지 않고 `public/templates/art/`의 정적 파일로 두어 로딩되지 않습니다. 사용자가 템플릿을 **열 때에만**
+  동일 출처 `fetch` → data URL(AssetRecord)로 변환해 IndexedDB에 저장하고 Fabric 캔버스에 그립니다.
 
-- 각 예시는 `schemaVersion 1` 문서이며, 사진은 독립 `image` 레이어 1개, 그 위의 아이브로우·제목·부제·CTA·가격 등은
-  **실제 편집 가능한 `text` / `shape` 레이어**입니다(포스터 8 · SNS 광고 8 · 제품 배너 8 레이어).
-- 글꼴은 모두 번들 `Pretendard Variable`(SIL OFL 1.1, `docs/licenses/OFL-1.1-Pretendard.txt`) 스택을 씁니다.
-- 예시를 누르면 문서가 새 프로젝트로 복사되어(레이어 id 재발급) 사용자가 텍스트·도형·사진을 그대로 고치고 내보낼 수 있습니다.
+## 2. 갤러리 썸네일 — `public/templates/thumbs/*.webp` (24장, 856 KB)
+
+- `tools/thumbs/render.mjs` → `tools/thumbs/index.html`(개발 전용, 프로덕션 번들 미포함)이 **앱 자체 `exportPng`(Fabric StaticCanvas) 렌더러**로
+  템플릿 문서를 최장변 720px로 렌더하고 WebP q0.80으로 인코딩한 결과입니다. 편집본과 같은 문서·같은 글꼴·같은 사진을 쓰므로 미리보기와 편집본이 일치합니다.
+- 카드의 이미지 프레임은 템플릿 아트보드 비율(`aspect-ratio: w / h`) 그대로이며 `loading="lazy"` + 디코딩 스켈레톤으로 지연 로드합니다.
+  네트워크/파일 오류 시 조용한 대체 문구를 보여 줍니다.
+- 24장 합계 856 KB(장당 9.5–85 KB). 초기 홈 로드에서 첫 화면 밖 썸네일은 즉시 내려받지 않습니다.
+
+## 3. 템플릿 인벤토리 (24종)
+
+| 번호 | id | 제목 | 용도 | 디자인 언어 | 비율 · 아트보드 | 레이어 (텍스트 / 도형 / 사진) | 사용 글꼴 | 사진 자산 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| t01 | `morning-brew-sns` | MORNING BREW 카페 광고 | SNS/홍보 카드 | 감성 라이프스타일 | 1:1 · 1080×1080 | 8 (5 / 2 / 1) | Pretendard | brew.jpg |
+| t02 | `bloom-class` | BLOOM 플라워 클래스 | SNS/홍보 카드 | 에디토리얼 미니멀 | 1:1 · 1080×1080 | 9 (6 / 2 / 1) | Space Grotesk, Gowun Batang, Pretendard | bloom.jpg |
+| t03 | `run-club-30` | RUN CLUB 30 러닝 챌린지 | SNS/홍보 카드 | 볼드 네오 | 1:1 · 1080×1080 | 10 (7 / 2 / 1) | Bebas Neue, Black Han Sans, Pretendard | run.jpg |
+| t04 | `layer-exhibition` | 빛의 층위 사진 에세이전 | SNS/홍보 카드 | 모노크롬 에디토리얼 | 1:1 · 1080×1080 | 9 (5 / 3 / 1) | Space Grotesk, Noto Serif KR | layer-bw.jpg |
+| t05 | `aurora-poster` | AURORA 퍼퓸 포스터 | 포스터/행사 | 럭셔리 | 4:5 · 1080×1350 | 8 (5 / 2 / 1) | Pretendard, Playfair Display, Gowun Batang | aurora.jpg |
+| t06 | `jazz-week` | SEOUL JAZZ WEEK 포스터 | 포스터/행사 | 볼드 타이포그래픽 | 4:5 · 1080×1350 | 11 (7 / 3 / 1) | Bebas Neue, Pretendard | jazz.jpg |
+| t07 | `book-talk` | 우리는 어떻게 읽는가 북토크 | 포스터/행사 | 북 에디토리얼 | 4:5 · 1080×1350 | 9 (5 / 3 / 1) | Pretendard, Gowun Batang | books.jpg |
+| t08 | `vintage-market` | 양덕 빈티지 마켓 포스터 | 포스터/행사 | 네오 레트로 | 4:5 · 1080×1350 | 12 (7 / 4 / 1) | Bebas Neue, Black Han Sans, Pretendard | vintage.jpg |
+| t09 | `serum-ad` | MAISON ONYX 세럼 광고 | 상품·브랜드 광고 | 럭셔리 미니멀 | 4:5 · 1080×1350 | 10 (6 / 3 / 1) | Playfair Display, Gowun Batang, Pretendard | serum.jpg |
+| t10 | `cacao-ad` | CACAO LAB 72% 다크초콜릿 | 상품·브랜드 광고 | 다크 인덜전트 | 4:5 · 1080×1350 | 10 (7 / 2 / 1) | Pretendard, Playfair Display, Gowun Batang | cacao.jpg |
+| t11 | `candle-ad` | 겨울의 온도 캔들 광고 | 상품·브랜드 광고 | 코지 에디토리얼 | 4:5 · 1080×1350 | 9 (5 / 3 / 1) | Pretendard, Gowun Batang | candle.jpg |
+| t12 | `sneaker-ad` | VELOCITY 02 스니커즈 드롭 | 상품·브랜드 광고 | 스포티 볼드 | 4:5 · 1080×1350 | 8 (6 / 1 / 1) | Bebas Neue, Pretendard | sneaker.jpg |
+| t13 | `nova-buds-banner` | NOVA BUDS 제품 배너 | 배너 | 다크 테크 | 16:9 · 1600×900 | 8 (6 / 1 / 1) | Pretendard, Space Grotesk | buds.jpg |
+| t14 | `summer-sale-banner` | SUMMER ICE SALE 배너 | 배너 | 컬러풀 팝 | 16:9 · 1600×900 | 7 (5 / 1 / 1) | Space Grotesk, Bebas Neue, Black Han Sans, Pretendard | summer.jpg |
+| t15 | `design-class-banner` | 브랜드 디자인 클래스 배너 | 배너 | 클린 코퍼레이트 | 16:9 · 1600×900 | 8 (6 / 1 / 1) | Space Grotesk, Pretendard | desk.jpg |
+| t16 | `dining-banner` | OSTERIA SERA 파스타 배너 | 배너 | 웜 다이닝 | 16:9 · 1600×900 | 10 (7 / 2 / 1) | Pretendard, Playfair Display, Gowun Batang | pasta.jpg |
+| t17 | `pitch-cover` | LOOP 피치덱 표지 | 프레젠테이션 표지 | 미니멀 코퍼레이트 | 16:9 · 1600×900 | 11 (6 / 5 / 0) | Space Grotesk, Pretendard | — (타이포·그래픽 전용) |
+| t18 | `outlook-cover` | Design Outlook 2027 표지 | 프레젠테이션 표지 | 에디토리얼 리서치 | 16:9 · 1600×900 | 7 (4 / 2 / 1) | Space Grotesk, Playfair Display, Noto Serif KR, Pretendard | outlook.jpg |
+| t19 | `architecture-cover` | FORM & VOID 건축 포트폴리오 표지 | 프레젠테이션 표지 | 아키텍처 모노 | 16:9 · 1600×900 | 8 (5 / 2 / 1) | Space Grotesk, Noto Serif KR, Pretendard | arch.jpg |
+| t20 | `strategy-cover` | BRAND STRATEGY PLAYBOOK 표지 | 프레젠테이션 표지 | 컬러블록 볼드 | 16:9 · 1600×900 | 10 (8 / 2 / 0) | Space Grotesk, Pretendard | — (타이포·그래픽 전용) |
+| t21 | `wedding-invite` | 우리, 결혼합니다 청첩장 | 초대·안내 카드 | 클래식 웨딩 | 4:5 · 1080×1350 | 10 (7 / 2 / 1) | Playfair Display, Gowun Batang, Noto Serif KR, Pretendard | wedding.jpg |
+| t22 | `open-house` | STUDIO 402 오픈하우스 | 초대·안내 카드 | 모던 그리드 | 4:5 · 1080×1350 | 12 (7 / 4 / 1) | Space Grotesk, Pretendard | studio.jpg |
+| t23 | `birthday-invite` | 서윤이의 7번째 생일 초대장 | 초대·안내 카드 | 플레이풀 컬러 | 4:5 · 1080×1350 | 18 (6 / 12 / 0) | Nanum Pen Script, Black Han Sans, Pretendard | — (타이포·그래픽 전용) |
+| t24 | `exhibition-guide` | 여백의 재료 전시 안내 | 초대·안내 카드 | 뮤지엄 모노 | 4:5 · 1080×1350 | 11 (8 / 2 / 1) | Space Grotesk, Noto Serif KR, Playfair Display, Pretendard | sculpture.jpg |
+
+- 6개 용도: `SNS/홍보 카드`(1:1·4) · `포스터/행사`(4:5·4) · `상품·브랜드 광고`(4:5·4) · `배너`(16:9·4) · `프레젠테이션 표지`(16:9·4, 단일 캔버스 표지만) · `초대·안내 카드`(4:5·4).
+- 사진 없이 타이포·도형·그래픽만으로 구성한 시안 3종(t17 LOOP 피치덱, t20 BRAND STRATEGY PLAYBOOK, t23 생일 초대장)을 포함해
+  디자인 언어의 폭을 넓혔습니다. 동일 조판의 색상 치환·같은 사진 반복은 없습니다(사진 21장 모두 서로 다른 장면).
+- 레이어 총 233개(텍스트 146 · 도형 66 · 사진 21). 텍스트 레이어의 `text`/가격/날짜/CTA는 사용자가 그대로 고칠 수 있습니다.
+
+## 4. 번들 글꼴 8종 — `src/assets/fonts/` · `src/styles/fonts.css`
+
+| 글꼴 패밀리 | 파일 | 굵기 | 크기 | 라이선스 · 전문 | 출처 / 서브셋 |
+| --- | --- | --- | --- | --- | --- |
+| Pretendard Variable | `PretendardVariable.woff2` | 45–920 가변 (full Hangul + Latin) | 2,057,688 B | SIL OFL 1.1 · `docs/licenses/OFL-1.1-Pretendard.txt` | REV01에서 도입 (원본 그대로, 2,057,688 B) |
+| Noto Serif KR | `NotoSerifKR-Variable.woff2` | 200–900 가변 | 1,809,952 B | SIL OFL 1.1 · `docs/licenses/OFL-1.1-NotoSerifKR.txt` | Google Fonts `ofl/notoserifkr` · 현대 한글 음절 전체+라틴+문장부호 서브셋 |
+| Gowun Batang | `GowunBatang-Regular.woff2 / GowunBatang-Bold.woff2` | 400(100–500) / 700(600–900) | 910,504 B | SIL OFL 1.1 · `docs/licenses/OFL-1.1-GowunBatang.txt` | Google Fonts `ofl/gowunbatang` · 서브셋 |
+| Black Han Sans | `BlackHanSans-Regular.woff2` | 단일 굵기(100–900로 선언) | 89,848 B | SIL OFL 1.1 · `docs/licenses/OFL-1.1-BlackHanSans.txt` | Google Fonts `ofl/blackhansans` · 서브셋 (KS X 1001 음절 2,581자) |
+| Nanum Pen Script | `NanumPenScript-Regular.woff2` | 단일 굵기(100–900로 선언) | 459,704 B | SIL OFL 1.1 · `docs/licenses/OFL-1.1-NanumPenScript.txt` | Google Fonts `ofl/nanumpenscript` · 서브셋 |
+| Playfair Display | `PlayfairDisplay-Variable.woff2` | 400–900 가변 (라틴) | 50,100 B | SIL OFL 1.1 · `docs/licenses/OFL-1.1-PlayfairDisplay.txt` | Google Fonts `ofl/playfairdisplay` · 라틴 서브셋 |
+| Bebas Neue | `BebasNeue-Regular.woff2` | 단일 굵기(100–900로 선언) (라틴) | 7,852 B | SIL OFL 1.1 · `docs/licenses/OFL-1.1-BebasNeue.txt` | Google Fonts `ofl/bebasneue` · 라틴 서브셋 |
+| Space Grotesk | `SpaceGrotesk-Variable.woff2` | 300–700 가변 (라틴) | 26,436 B | SIL OFL 1.1 · `docs/licenses/OFL-1.1-SpaceGrotesk.txt` | Google Fonts `ofl/spacegrotesk` · 라틴 서브셋 |
+
+- 전부 **SIL Open Font License 1.1**이며 CDN 없이 로컬 번들입니다. `@font-face` 패밀리 이름이 `schema.ts`의 `FONT_STACKS`,
+  `fabricSync.ts`의 `document.fonts.load` 게이트, Fabric 캔버스·PNG/PDF·SVG 측정이 참조하는 이름과 정확히 일치합니다.
+- 한국어 글꼴은 현대 한글 음절 전체(U+AC00–D7A3)와 라틴·문장부호를 포함하도록 `pyftsubset`(woff2)으로 서브셋했습니다
+  (Black Han Sans는 원본이 KS X 1001 2,581자만 수록 → 없는 음절은 스택의 번들 Pretendard로 폴백).
+- 라틴 전용 표시 글꼴(Playfair Display · Bebas Neue · Space Grotesk)은 스택에서 번들 한국어 글꼴을 바로 뒤에 두어
+  한글 혼용 문구도 시스템 비트맵 폴백 없이 렌더됩니다.
+- 기존 `Noto Serif KR` 키는 REV02부터 **번들 Noto Serif KR 가변 woff2**를 실제로 사용합니다(이전에는 시스템 세리프 폴백에 의존).
+
+## 5. 재현 방법
+
+- 템플릿 원본 렌더(증거용 PNG 24장 + 콘택트 시트): `node tools/thumbs/render.mjs --mode full` →
+  `work/pk27-r10-0002-rev02-evidence/templates/t01…t24-*.png`, `python3 work/pk27-r10-0002-rev02-evidence/scripts/make-contact-sheet.py`
+- 썸네일 재생성: `node tools/thumbs/render.mjs --mode thumbs` (→ `public/templates/thumbs/*.webp`)
+- 자산 가공: `python3 work/pk27-r10-0002-rev02-evidence/scripts/build-art.py` (원본 `raw-art/` → `public/templates/art/*.jpg` + `art-manifest.json`)

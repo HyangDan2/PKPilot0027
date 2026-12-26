@@ -52,7 +52,9 @@ export type IconName =
   | 'home'
   | 'message'
   | 'settings'
-  | 'arrow-up';
+  | 'arrow-up'
+  | 'arrow-right'
+  | 'search';
 
 const PATH: Record<IconName, React.ReactNode> = {
   plus: <path d="M12 5v14M5 12h14" />,
@@ -228,6 +230,13 @@ const PATH: Record<IconName, React.ReactNode> = {
     </>
   ),
   'arrow-up': <path d="M12 19V5m0 0-6 6m6-6 6 6" />,
+  'arrow-right': <path d="M5 12h14m0 0-6-6m6 6-6 6" />,
+  search: (
+    <>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+    </>
+  ),
 };
 
 export function Icon({

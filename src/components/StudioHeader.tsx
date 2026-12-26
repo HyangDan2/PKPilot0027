@@ -47,6 +47,15 @@ export function StudioHeader() {
 
       <div className="header-actions">
         <IconButton
+          icon="panel-left"
+          label={state.chatCollapsed ? '대화 패널 펼치기' : '대화 패널 접기'}
+          disabled={false}
+          active={!state.chatCollapsed}
+          onClick={() => editorStore.toggleChatPanel()}
+          testId="toggle-chat"
+          className="desktop-only"
+        />
+        <IconButton
           icon="undo"
           label="실행 취소 (Ctrl+Z)"
           disabled={!canUndo}

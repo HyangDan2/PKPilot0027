@@ -59,7 +59,7 @@ import {
 } from '../domain/schema';
 import { evaluateExportBudget, downloadBlob, exportPdf, exportPng, exportSvg, safeFileName } from '../editor/exporters';
 import { measureImageDataUrl } from '../editor/imageMeta';
-import { findExample } from '../examples';
+import { findTemplate, templateAssetUrl, type TemplateAsset } from '../examples';
 
 export type Screen = 'home' | 'studio';
 export type EditTab = 'layers' | 'props' | 'brand';
@@ -146,6 +146,8 @@ export interface EditorState {
   zoomMode: 'fit' | 'manual';
   editPanelOpen: boolean;
   editTab: EditTab;
+  /** PC only: collapse the conversational panel to give the canvas the whole width. */
+  chatCollapsed: boolean;
   mobileChatOpen: boolean;
   exportMenuOpen: boolean;
   settingsOpen: boolean;
@@ -154,6 +156,8 @@ export interface EditorState {
   ai: AiState;
   exporting: boolean;
   lastExport: ExportResultInfo | null;
+  /** Template id currently being fetched/opened from the gallery (for the card's busy state). */
+  openingTemplate: string | null;
 }
 
 const SESSION_KEY = 'hd2-design-ai-session';
@@ -190,6 +194,7 @@ function initialState(): EditorState {
     zoomMode: 'fit',
     editPanelOpen: false,
     editTab: 'layers',
+    chatCollapsed: false,
     mobileChatOpen: false,
     exportMenuOpen: false,
     settingsOpen: false,
@@ -212,6 +217,7 @@ function initialState(): EditorState {
     },
     exporting: false,
     lastExport: null,
+    openingTemplate: null,
   };
 }
 
@@ -1052,6 +1058,7 @@ export class EditorStore {
       settingsOpen: false,
       resizeOpen: false,
       zoomMode: 'fit',
+      openingTemplate: null,
     });
     this.setAi({
       homeChat: [],
@@ -1113,28 +1120,75 @@ export class EditorStore {
   }
 
   /* ------------------------------------------------------------------ */
-  /* Examples                                                            */
+  /* Templates                                                           */
   /* ------------------------------------------------------------------ */
 
-  async openExample(exampleId: string): Promise<void> {
-    const example = findExample(exampleId);
-    if (!example) return;
+  /**
+   * Fetch one shipped template photo and turn it into the same raster
+   * AssetRecord the rest of the app (Fabric canvas, exports, IndexedDB, package
+   * import/export) already understands. The photo stays a data URL only after
+   * the user actually opens that template — the gallery itself never fetches it.
+   */
+  private async fetchTemplateAsset(meta: TemplateAsset): Promise<AssetRecord> {
+    const res = await fetch(templateAssetUrl(meta));
+    if (!res.ok) throw new Error(`사진을 불러오지 못했어요 (${meta.name})`);
+    const blob = await res.blob();
+    const dataUrl = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(new Error('사진을 변환하지 못했어요.'));
+      reader.readAsDataURL(blob);
+    });
+    const mime = blob.type === 'image/png' ? 'image/png' : blob.type === 'image/webp' ? 'image/webp' : 'image/jpeg';
+    return {
+      id: meta.id,
+      name: meta.name,
+      mime,
+      dataUrl,
+      width: meta.width,
+      height: meta.height,
+      size: blob.size || meta.bytes,
+      createdAt: nowIso(),
+    };
+  }
+
+  /**
+   * Open a gallery template as a fresh editable copy. The library document is
+   * never mutated: every layer id is re-issued and the copy is saved as a new
+   * project. Works with zero API key and zero credits.
+   */
+  async openTemplate(templateId: string): Promise<void> {
+    const template = findTemplate(templateId);
+    if (!template) return;
+    if (this.state.openingTemplate) return;
+    this.set({ openingTemplate: templateId });
     try {
-      if (isIndexedDbAvailable()) {
-        await putAssetRecord(example.asset);
+      // Photos arrive as plain files in public/templates/art — fetch them only now.
+      const records = await Promise.all(template.assets.map((meta) => this.fetchTemplateAsset(meta)));
+      const freshAssets: Record<string, AssetRecord> = {};
+      for (const record of records) {
+        const checked = AssetSchema.safeParse(record);
+        if (!checked.success) throw new Error(`사진 형식이 올바르지 않아요 (${record.name})`);
+        freshAssets[checked.data.id] = checked.data;
+        if (isIndexedDbAvailable()) await putAssetRecord(checked.data);
       }
       const now = nowIso();
-      const doc = cloneDoc(example.doc);
+      const doc = cloneDoc(template.doc);
       doc.id = uid('proj');
-      doc.name = example.title;
+      doc.name = template.title;
       doc.createdAt = now;
       doc.updatedAt = now;
-      for (const layer of doc.layers) layer.id = uid('l');
+      for (const layer of doc.layers) {
+        layer.id = uid('l');
+        layer.groupId = null;
+      }
       const record: ProjectRecord = { id: doc.id, name: doc.name, doc, createdAt: now, updatedAt: now };
       await this.saveProjectRecord(record);
-      const welcome = newMessage('assistant', '예시 디자인으로 시작했어요. 바꾸고 싶은 부분을 아래에 편하게 적어 보세요.', {
-        kind: 'text',
-      });
+      const welcome = newMessage(
+        'assistant',
+        `‘${template.title}’ 템플릿을 열었어요. 글자나 사진을 눌러 바로 고치거나, 아래에 바꿀 내용을 적어 보세요.`,
+        { kind: 'text' },
+      );
       this.lastCoalesce = null;
       this.set({
         screen: 'studio',
@@ -1143,7 +1197,7 @@ export class EditorStore {
         docSource: 'ui',
         selection: [],
         history: { past: [], future: [] },
-        assets: { ...this.state.assets, [example.asset.id]: example.asset },
+        assets: { ...this.state.assets, ...freshAssets },
         assetsRev: this.state.assetsRev + 1,
         saveState: 'saved',
         saveError: null,
@@ -1153,12 +1207,14 @@ export class EditorStore {
         mobileChatOpen: false,
         exportMenuOpen: false,
         settingsOpen: false,
+        openingTemplate: null,
       });
       this.setAi({ chat: [welcome], chatDrafts: {}, busy: false, stage: null, error: null, needsKey: false, attachment: null });
       await setKv('lastProjectId', doc.id).catch(() => undefined);
       await this.persistChat(doc.id, [welcome], {});
     } catch (error) {
-      this.toast('error', `예시를 열지 못했어요: ${error instanceof Error ? error.message : '오류'}`);
+      this.set({ openingTemplate: null });
+      this.toast('error', `템플릿을 열지 못했어요: ${error instanceof Error ? error.message : '오류'}`);
     }
   }
 
@@ -1387,6 +1443,10 @@ export class EditorStore {
 
   setMobileChatOpen(open: boolean): void {
     this.set({ mobileChatOpen: open, exportMenuOpen: false });
+  }
+
+  toggleChatPanel(): void {
+    this.set({ chatCollapsed: !this.state.chatCollapsed });
   }
 
   setExportMenuOpen(open: boolean): void {

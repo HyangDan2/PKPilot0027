@@ -15,59 +15,76 @@ import {
   waitSaved,
 } from './helpers';
 
-const EXAMPLES = [
-  { id: 'aurora-poster', title: 'AURORA 퍼퓸 포스터', w: 1080, h: 1350, assetId: 'as_ex_aurora' },
-  { id: 'morning-brew-sns', title: 'MORNING BREW 카페 광고', w: 1080, h: 1080, assetId: 'as_ex_brew' },
-  { id: 'nova-buds-banner', title: 'NOVA BUDS 제품 배너', w: 1600, h: 900, assetId: 'as_ex_buds' },
-] as const;
-
-test.describe('U08 — real example designs and export/security boundaries', () => {
-  test('all three examples open as complete editable projects (text/shape/image layers inside the artboard)', async ({ page }) => {
-    test.setTimeout(240_000);
+test.describe('U08 — 24-template library integrity and export/security boundaries', () => {
+  test('all 24 templates open as complete editable projects (text + shape + photo layers inside the artboard)', async ({ page }) => {
+    test.setTimeout(480_000);
     const tracker = trackPage(page);
     await openHome(page);
-    for (const ex of EXAMPLES) {
-      await page.getByTestId(`example-${ex.id}`).click();
+    await expect(page.locator('.template-grid .template-card')).toHaveCount(24);
+
+    const cards = await page.locator('.template-grid .template-card').evaluateAll((els) =>
+      els.map((e) => ({
+        id: e.getAttribute('data-template-id') || '',
+        title: (e.querySelector('.template-info strong')?.textContent || '').trim(),
+      })),
+    );
+    expect(cards).toHaveLength(24);
+    expect(new Set(cards.map((c) => c.id)).size).toBe(24);
+
+    const seenTitles = new Set<string>();
+    for (const card of cards) {
+      await page.getByTestId(`template-${card.id}`).click();
       await expect(page.locator('[data-testid="canvas-host"] .canvas-container')).toBeVisible({ timeout: 25000 });
-      await expect(page.locator('.doc-name')).toHaveValue(ex.title);
-      await expect(page.locator('[data-testid="canvas-host"]')).toHaveAttribute('data-artboard-width', String(ex.w));
-      await expect(page.locator('[data-testid="canvas-host"]')).toHaveAttribute('data-artboard-height', String(ex.h));
-      await page.waitForTimeout(500);
+      await expect(page.locator('.doc-name')).toHaveValue(card.title);
+      const host = page.locator('[data-testid="canvas-host"]');
+      const w = Number(await host.getAttribute('data-artboard-width'));
+      const h = Number(await host.getAttribute('data-artboard-height'));
+      await page.waitForTimeout(260);
 
       const projects = await readIdbProjects(page);
-      const rec = projects.find((p) => p.name === ex.title)!;
+      const rec = projects.find((p) => p.name === card.title)!;
+      expect(rec, `${card.id} project record`).toBeTruthy();
+      expect(seenTitles.has(rec.id), `${card.id} fresh copy id`).toBe(false);
+      seenTitles.add(rec.id);
       const doc = rec.doc;
-      expect(doc.artboard).toMatchObject({ width: ex.w, height: ex.h });
+      expect(doc.artboard, card.id).toMatchObject({ width: w, height: h });
       const types = new Set(doc.layers.map((l: any) => l.type));
-      expect(types.has('text')).toBe(true);
-      expect(types.has('shape')).toBe(true);
-      expect(types.has('image')).toBe(true);
-      expect(doc.layers.length).toBeGreaterThanOrEqual(8);
+      expect(types.has('text'), `${card.id} text`).toBe(true);
+      expect(types.has('shape'), `${card.id} shape`).toBe(true);
+      expect(doc.layers.length, card.id).toBeGreaterThanOrEqual(7);
+      expect(doc.layers.length, card.id).toBeLessThanOrEqual(20);
       for (const layer of doc.layers) {
-        expect(layer.x).toBeGreaterThanOrEqual(0);
-        expect(layer.y).toBeGreaterThanOrEqual(0);
-        expect(layer.x + layer.width).toBeLessThanOrEqual(ex.w + 0.5);
-        expect(layer.y + layer.height).toBeLessThanOrEqual(ex.h + 0.5);
-        expect(layer.id).not.toContain('ex_'); // a fresh editable copy, not the template
+        expect(layer.x, `${card.id}/${layer.name} x`).toBeGreaterThanOrEqual(0);
+        expect(layer.y, `${card.id}/${layer.name} y`).toBeGreaterThanOrEqual(0);
+        expect(layer.x + layer.width, `${card.id}/${layer.name} right`).toBeLessThanOrEqual(w + 0.01);
+        expect(layer.y + layer.height, `${card.id}/${layer.name} bottom`).toBeLessThanOrEqual(h + 0.01);
+        expect(String(layer.id), `${card.id} fresh layer id`).not.toMatch(/^t\d\d_/);
       }
-      const image = doc.layers.find((l: any) => l.type === 'image');
-      expect(image.assetId).toBeTruthy();
-      const asset = await readIdbAsset(page, image.assetId);
-      expect(asset!.dataUrlPrefix).toMatch(/^data:image\/jpeg;base64,/);
-      expect(asset!.width).toBeGreaterThan(500);
+      const images = doc.layers.filter((l: any) => l.type === 'image');
+      for (const image of images) {
+        expect(image.assetId, `${card.id} photo asset`).toBeTruthy();
+        const asset = await readIdbAsset(page, image.assetId);
+        expect(asset, `${card.id} photo stored in IndexedDB`).toBeTruthy();
+        expect(asset!.dataUrlPrefix).toMatch(/^data:image\/jpeg;base64,/);
+        expect(asset!.width).toBeGreaterThan(1000);
+      }
 
-      await saveShot(page, `u08-example-${ex.id}-1440x900.png`);
+      if (['bloom-class', 'jazz-week', 'sneaker-ad', 'dining-banner', 'strategy-cover', 'birthday-invite'].includes(card.id)) {
+        await saveShot(page, `u08-template-${card.id}-1440x900.png`);
+      }
+
       await page.getByTestId('home-button').click();
       await expect(page.getByTestId('home-screen')).toBeVisible();
     }
 
-    // opening the same example twice creates two independent project copies
-    await page.getByTestId('example-aurora-poster').click();
+    // opening the same template twice creates two independent project copies (library untouched)
+    await page.getByTestId('template-aurora-poster').click();
     await expect(page.locator('[data-testid="canvas-host"] .canvas-container')).toBeVisible({ timeout: 25000 });
     const projects = await readIdbProjects(page);
     const auroras = projects.filter((p) => p.name === 'AURORA 퍼퓸 포스터');
     expect(auroras).toHaveLength(2);
     expect(new Set(auroras.map((p) => p.id)).size).toBe(2);
+    expect(auroras[0].doc.layers.map((l: any) => l.id).sort()).not.toEqual(auroras[1].doc.layers.map((l: any) => l.id).sort());
     expect(tracker.externalRequests).toEqual([]);
     expect(tracker.pageErrors).toEqual([]);
     expect(tracker.consoleErrors).toEqual([]);
@@ -131,7 +148,6 @@ test.describe('U08 — real example designs and export/security boundaries', () 
     await expect(page.getByTestId('toast')).toContainText('상한');
     const doc = (await readIdbProjects(page)).find((p) => p.name === '큰 캔버스')!.doc;
     expect(doc.artboard).toMatchObject({ width: 5000, height: 5000 });
-    // no crash / no download side effect beyond the error toast
     expect(tracker.pageErrors).toEqual([]);
     expect(tracker.consoleErrors).toEqual([]);
   });

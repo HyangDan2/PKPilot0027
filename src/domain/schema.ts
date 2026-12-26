@@ -12,7 +12,7 @@ export const SCHEMA_VERSION = 1 as const;
 export const PACKAGE_FORMAT = 'hd2lab.design-package' as const;
 export const PACKAGE_VERSION = 1 as const;
 export const APP_NAME = 'HD2Lab AI Design Studio';
-export const APP_VERSION = '1.2.0-r10.rev01';
+export const APP_VERSION = '1.3.0-r10.rev02';
 export const DB_NAME = 'hd2-design-studio';
 
 export const ARTBOARD_MIN = 16;
@@ -23,26 +23,44 @@ export const MAX_ASSET_BASE64_LENGTH = 4 * Math.ceil(MAX_ASSET_BYTES / 3);
 export const MAX_ASSET_DATA_URL_LENGTH = 64 + MAX_ASSET_BASE64_LENGTH; // header + base64 payload
 export const MAX_TEXT_LENGTH = 2000;
 
-export const FONT_KEYS = ['Noto Sans KR', 'Noto Serif KR', 'Pretendard', 'Georgia', 'Arial'] as const;
+export const FONT_KEYS = [
+  'Noto Sans KR',
+  'Noto Serif KR',
+  'Pretendard',
+  'Georgia',
+  'Arial',
+  'Gowun Batang',
+  'Black Han Sans',
+  'Nanum Pen Script',
+  'Playfair Display',
+  'Bebas Neue',
+  'Space Grotesk',
+] as const;
 export type FontKey = (typeof FONT_KEYS)[number];
 
 /**
  * CSS font stacks resolved at render/export time (no network fetch).
- * "Pretendard Variable" is bundled locally (src/styles/fonts.css, SIL OFL 1.1)
- * as a single full-glyph woff2, so DOM text, the Fabric canvas, PNG/PDF and SVG
- * export all use the same real Korean outline font on every device.
+ * Every family named first in a stack is bundled locally (src/styles/fonts.css,
+ * SIL OFL 1.1) as a woff2, so DOM text, the Fabric canvas, PNG/PDF and SVG
+ * export all use the same real outline font on every device. Latin-only display
+ * faces are paired with a bundled Korean family right after them, so Hangul in
+ * a Playfair/Bebas/Space Grotesk layer never falls back to a system bitmap font.
  */
 export const FONT_STACKS: Record<FontKey, string> = {
   'Noto Sans KR':
     '"Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif',
-  // Latin serif display faces are paired with the bundled Korean family right after them,
-  // so Hangul in a Georgia/Arial layer never falls back to a system bitmap font.
   'Noto Serif KR':
-    '"Noto Serif KR", "Noto Serif CJK KR", "AppleMyungjo", Georgia, "Pretendard Variable", Pretendard, serif',
+    '"Noto Serif KR", "Gowun Batang", "AppleMyungjo", Georgia, "Pretendard Variable", Pretendard, serif',
   Pretendard:
     '"Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif',
-  Georgia: 'Georgia, "Noto Serif KR", "Noto Serif CJK KR", "Pretendard Variable", Pretendard, serif',
+  Georgia: 'Georgia, "Noto Serif KR", "Gowun Batang", "Pretendard Variable", Pretendard, serif',
   Arial: 'Arial, "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif',
+  'Gowun Batang': '"Gowun Batang", "Noto Serif KR", Georgia, "Pretendard Variable", Pretendard, serif',
+  'Black Han Sans': '"Black Han Sans", "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", sans-serif',
+  'Nanum Pen Script': '"Nanum Pen Script", "Gowun Batang", "Pretendard Variable", Pretendard, sans-serif',
+  'Playfair Display': '"Playfair Display", "Noto Serif KR", "Gowun Batang", Georgia, serif',
+  'Bebas Neue': '"Bebas Neue", "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", sans-serif',
+  'Space Grotesk': '"Space Grotesk", "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", sans-serif',
 };
 
 export function fontStack(key: string): string {

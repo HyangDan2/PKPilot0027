@@ -1,11 +1,21 @@
 /* ==========================================================================
-   HD2Lab AI Design Studio — bundled Korean typeface
-   Pretendard Variable (SIL Open Font License 1.1, © Kil Hyung-jin)
-   Bundled locally as a single woff2 (full Hangul + Latin glyph set, weight
-   45–920). No CDN, no system-font dependency: the family name declared here
-   is the exact name the app CSS, the Fabric canvas, PNG/PDF/SVG export and
-   the font-loading gate (`document.fonts.load`) all reference.
-   License text: docs/licenses/OFL-1.1-Pretendard.txt
+   HD2Lab AI Design Studio — bundled typefaces
+   Every family below is SIL Open Font License 1.1 and is bundled locally as a
+   woff2 (no CDN, no system-font dependency). The declared `font-family` names
+   are the exact names the app CSS, the Fabric canvas, PNG/PDF export and the
+   font-loading gate (`document.fonts.load`) all reference.
+
+   1. Pretendard Variable — UI + primary sans (full Hangul + Latin, 45–920)
+   2. Noto Serif KR — Korean editorial serif (variable 200–900, subsetted to
+      every modern Hangul syllable + Latin + punctuation)
+   3. Gowun Batang — warm literary Korean serif (Regular 400 / Bold 700)
+   4. Black Han Sans — heavy Korean display (single weight, used as 100–900)
+   5. Nanum Pen Script — handwritten Korean (single weight, used as 100–900)
+   6. Playfair Display — Latin editorial/luxury serif (variable 400–900)
+   7. Bebas Neue — condensed Latin display caps (single weight)
+   8. Space Grotesk — modern Latin grotesk (variable 300–700)
+
+   License texts: docs/licenses/OFL-1.1-*.txt
    ========================================================================== */
 
 @font-face {
@@ -16,4 +26,74 @@
   src:
     url("../assets/fonts/PretendardVariable.woff2") format("woff2-variations"),
     url("../assets/fonts/PretendardVariable.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Noto Serif KR";
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src:
+    url("../assets/fonts/NotoSerifKR-Variable.woff2") format("woff2-variations"),
+    url("../assets/fonts/NotoSerifKR-Variable.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Gowun Batang";
+  font-style: normal;
+  font-weight: 100 500;
+  font-display: swap;
+  src: url("../assets/fonts/GowunBatang-Regular.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Gowun Batang";
+  font-style: normal;
+  font-weight: 600 900;
+  font-display: swap;
+  src: url("../assets/fonts/GowunBatang-Bold.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Black Han Sans";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../assets/fonts/BlackHanSans-Regular.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Nanum Pen Script";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../assets/fonts/NanumPenScript-Regular.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Playfair Display";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src:
+    url("../assets/fonts/PlayfairDisplay-Variable.woff2") format("woff2-variations"),
+    url("../assets/fonts/PlayfairDisplay-Variable.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Bebas Neue";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../assets/fonts/BebasNeue-Regular.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src:
+    url("../assets/fonts/SpaceGrotesk-Variable.woff2") format("woff2-variations"),
+    url("../assets/fonts/SpaceGrotesk-Variable.woff2") format("woff2");
 }

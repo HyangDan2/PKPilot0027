@@ -6,7 +6,7 @@ import path from 'node:path';
 // (this sandbox), else a writable folder inside the project so CI / local runs work anywhere.
 function resolveOutDir(): string {
   if (process.env.PK27_OUT && process.env.PK27_OUT.trim()) return process.env.PK27_OUT.trim();
-  if (fs.existsSync('/workspace/work')) return '/workspace/work/pk27-r10-0002-rev01-evidence';
+  if (fs.existsSync('/workspace/work')) return '/workspace/work/pk27-r10-0002-rev02-evidence';
   return path.resolve(process.cwd(), '.qa-evidence');
 }
 export const OUT_DIR = resolveOutDir();
@@ -78,12 +78,34 @@ export async function readIdbAsset(page: Page, assetId: string): Promise<any | n
   }, assetId);
 }
 
-/** Open an example from the home gallery and wait for the studio canvas. */
-export async function openExample(page: Page, exampleId: string): Promise<void> {
+/** Open a template from the home gallery and wait for the studio canvas. */
+export async function openExample(page: Page, templateId: string): Promise<void> {
   await openHome(page);
-  await page.getByTestId(`example-${exampleId}`).click();
+  await page.getByTestId(`template-${templateId}`).click();
   await page.waitForSelector('[data-testid="studio"] [data-testid="canvas-host"] .canvas-container', { timeout: 25000 });
   await page.waitForTimeout(700);
+}
+
+/** Scroll the home scroller from top to bottom so lazy-loading thumbnails decode. */
+export async function scrollHomeThrough(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    const el = document.querySelector('.home') as HTMLElement | null;
+    if (!el) return;
+    for (let y = 0; y <= el.scrollHeight; y += 500) {
+      el.scrollTop = y;
+      await new Promise((r) => setTimeout(r, 90));
+    }
+    el.scrollTop = 0;
+    await new Promise((r) => setTimeout(r, 600));
+  });
+}
+
+/** Click a point given in artboard scene coordinates on the live Fabric canvas. */
+export async function clickScene(page: Page, sx: number, sy: number): Promise<void> {
+  const box = await canvasBox(page);
+  const zoom = await activeZoom(page);
+  await page.mouse.click(box.x + sx * zoom, box.y + sy * zoom);
+  await page.waitForTimeout(450);
 }
 
 export async function openEditTab(page: Page, tab: 'layers' | 'props' | 'brand'): Promise<void> {

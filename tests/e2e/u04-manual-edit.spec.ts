@@ -140,7 +140,7 @@ test.describe('U04 — optional direct editing (on-demand edit panel)', () => {
     // image asset replacement + crop on the real image layer
     await selectLayerByName(page, '배경 아트');
     await openEditTab(page, 'props');
-    await expect(page.getByTestId('image-asset-name')).toHaveText('aurora-art.jpg');
+    await expect(page.getByTestId('image-asset-name')).toHaveText('aurora-poster-art.jpg');
     const cropW = page.getByTestId('crop-w');
     await cropW.focus();
     for (let i = 0; i < 10; i += 1) await cropW.press('ArrowLeft');

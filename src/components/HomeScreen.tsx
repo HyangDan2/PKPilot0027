@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { inferRatioIdFromPrompt, ratioById } from '../domain/defaults';
+import { inferRatioIdFromPrompt } from '../domain/defaults';
 import type { AssetRecord, DesignDocument, ProjectRecord } from '../domain/schema';
-import { EXAMPLES, type ExampleDesign } from '../examples';
 import { editorStore, renderThumbnail } from '../store/store';
 import { useEditor } from '../store/useEditor';
 import { ChatThread } from './ChatThread';
 import { Composer } from './Composer';
+import { TemplateGallery } from './TemplateGallery';
 import { ThemeSlideToggle } from './ThemeSlideToggle';
 import { Icon } from './icons';
 import { IconButton } from './ui';
@@ -44,35 +44,9 @@ function formatTime(iso: string): string {
   }
 }
 
-function ExampleCard({ example }: { example: ExampleDesign }) {
-  const assets = useMemo(() => ({ [example.asset.id]: example.asset }), [example]);
-  const thumb = useThumb(`example:${example.id}`, example.doc, assets, 640);
-  const ratio = ratioById(example.ratioId);
-  return (
-    <button
-      type="button"
-      className="example-card"
-      data-testid={`example-${example.id}`}
-      data-example-id={example.id}
-      aria-label={`${example.title} 예시 열기`}
-      onClick={() => void editorStore.openExample(example.id)}
-    >
-      <span className="example-thumb">
-        {thumb ? <img src={thumb} alt={`${example.title} 예시`} /> : <span className="thumb-skeleton" aria-hidden="true" />}
-      </span>
-      <span className="example-info">
-        <span className="example-cat">
-          {example.category} · {ratio.label}
-        </span>
-        <strong>{example.title}</strong>
-      </span>
-    </button>
-  );
-}
-
 function RecentCard({ project, assets }: { project: ProjectRecord; assets: Record<string, AssetRecord> }) {
   // Wait until every image asset this document references is in memory before rendering the
-  // thumbnail — otherwise an early render (e.g. right as an example is copied) would cache a
+  // thumbnail — otherwise an early render (e.g. right as a template is copied) would cache a
   // placeholder thumbnail under the same key.
   const needed = useMemo(
     () =>
@@ -107,6 +81,10 @@ function RecentCard({ project, assets }: { project: ProjectRecord; assets: Recor
   );
 }
 
+/**
+ * First screen: one-line prompt + the real design gallery as the star.
+ * Browsing / opening any template needs no key, no setup and no onboarding.
+ */
 export function HomeScreen() {
   const state = useEditor();
   const sessionRef = useRef<HTMLDivElement>(null);
@@ -132,7 +110,7 @@ export function HomeScreen() {
         </div>
       </header>
 
-      <main className="home-main">
+      <main className={`home-main${hasSession ? ' is-session' : ''}`}>
         <section className={`home-hero ${hasSession ? 'is-compact' : ''}`}>
           <h1 className="home-title">무엇을 만들까요?</h1>
           <Composer
@@ -166,22 +144,11 @@ export function HomeScreen() {
           </section>
         ) : (
           <>
-            <section className="home-section" aria-label="디자인 예시">
-              <div className="section-head">
-                <h2>예시로 시작하기</h2>
-                <span className="section-sub">눌러서 바로 편집해 보세요</span>
-              </div>
-              <div className="example-grid">
-                {EXAMPLES.map((ex) => (
-                  <ExampleCard key={ex.id} example={ex} />
-                ))}
-              </div>
-            </section>
-
             {state.projects.length > 0 ? (
               <section className="home-section home-recent" aria-label="최근 작업">
                 <div className="section-head">
                   <h2>최근 작업</h2>
+                  <span className="section-sub">이어서 편집하기</span>
                 </div>
                 <div className="recent-grid">
                   {state.projects.slice(0, 6).map((p) => (
@@ -190,6 +157,8 @@ export function HomeScreen() {
                 </div>
               </section>
             ) : null}
+
+            <TemplateGallery />
           </>
         )}
       </main>
