@@ -73,7 +73,7 @@ export async function openMoreMenu(page: Page): Promise<void> {
 /** Studio dialogs (agent / campaign / resize / projects / settings) live in the 더보기 menu (REV04). */
 export async function openHeaderDialog(
   page: Page,
-  testId: 'open-agent' | 'open-campaign' | 'open-resize' | 'open-projects' | 'open-settings',
+  testId: 'open-agent' | 'open-campaign' | 'open-resize' | 'open-layout-review' | 'open-projects' | 'open-settings',
 ): Promise<void> {
   await openMoreMenu(page);
   await page.getByTestId(testId).click();

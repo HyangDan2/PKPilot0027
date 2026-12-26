@@ -136,6 +136,62 @@ export function deriveGenerationPlan(userText: string): Plan {
   };
 }
 
+/**
+ * REV06 campaign plan for the E2E transport mock: ONE art direction + 2 shared
+ * asset briefs (backdrop, product) + one adapted page per requested ratio.
+ * The real engine generates one image call per shared asset — never per ratio.
+ */
+export function deriveCampaignPlan(userText: string): Plan {
+  const ratios = [...userText.matchAll(/ratio="([^"]+)" · \S+ (\d+) × (\d+) px/g)].map((m) => ({ key: m[1], w: Number(m[2]), h: Number(m[3]) }));
+  const list = ratios.length ? ratios : [{ key: '1:1', w: 1080, h: 1080 }];
+  const pages = list.map(({ key, w, h }) => {
+    const wide = key === '16:9';
+    const tall = key === '9:16';
+    const product = wide
+      ? { x: 1020, y: 220, width: 480, height: 560, focus: { x: 0.66, y: 0.5 }, zoom: 1.1 }
+      : tall
+        ? { x: 360, y: 980, width: 360, height: 520, focus: { x: 0.5, y: 0.5 }, zoom: 1 }
+        : key === '4:5'
+          ? { x: 560, y: 520, width: 420, height: 620, focus: { x: 0.5, y: 0.6 }, zoom: 1.15 }
+          : { x: 560, y: 420, width: 420, height: 480, focus: { x: 0.62, y: 0.56 }, zoom: 1.1 };
+    const title = wide
+      ? { x: 76, y: 220, width: 900, height: 180, size: 104 }
+      : tall
+        ? { x: 76, y: 240, width: 900, height: 300, size: 86 }
+        : key === '4:5'
+          ? { x: 76, y: 150, width: 660, height: 180, size: 72 }
+          : { x: 76, y: 150, width: 660, height: 170, size: 68 };
+    const subY = wide ? 450 : tall ? 1550 : key === '4:5' ? 1080 : 880;
+    const ctaY = wide ? 720 : tall ? 1700 : key === '4:5' ? 1190 : 990;
+    const name = wide ? '가로 배너' : tall ? '스토리' : key === '4:5' ? '세로 포스터' : '정사각 게시물';
+    return {
+      ratio: key,
+      name,
+      background: '#140D24',
+      layers: [
+        { type: 'image', name: '공용 배경', assetKey: 'backdrop', x: 0, y: 0, width: w, height: h, focus: { x: 0.5, y: 0.5 }, zoom: 1 },
+        { type: 'shape', shape: 'rect', name: '텍스트 스크림', x: 0, y: 0, width: w, height: Math.round(h * 0.5), fill: '#0E0818', opacity: 0.78, cornerRadius: 0 },
+        { type: 'image', name: '공용 제품 아트', assetKey: 'product', ...product },
+        { type: 'shape', shape: 'rect', name: '골드 라인', x: 84, y: title.y - 52, width: 80, height: 4, fill: '#E2B04A', cornerRadius: 2 },
+        { type: 'text', name: '아이브로우', text: 'AURA · WINTER 2027', x: 84, y: title.y - 98, width: 520, height: 34, fontSize: 24, fontWeight: 600, color: '#E9C586', letterSpacing: 4 },
+        { type: 'text', name: '제목', text: '겨울의 잔향을 피우다', x: title.x, y: title.y, width: title.width, height: title.height, fontSize: title.size, fontWeight: 800, color: '#FFFFFF', fontFamily: 'Noto Serif KR', lineHeight: 1.15 },
+        { type: 'text', name: '부제', text: '오렌지 블로섬 · 시더우드 · 앰버', x: 84, y: subY, width: 640, height: 44, fontSize: 26, fontWeight: 500, color: '#EADBC8' },
+        { type: 'shape', shape: 'rect', name: 'CTA 버튼', x: 84, y: ctaY, width: 320, height: 78, fill: '#E2B04A', cornerRadius: 39 },
+        { type: 'text', name: 'CTA 문구', text: '지금 만나보기', x: 84, y: ctaY + 20, width: 320, height: 40, fontSize: 27, fontWeight: 700, color: '#1A1230', textAlign: 'center' },
+      ],
+    };
+  });
+  return {
+    direction: '미드나잇 플럼과 골드를 하나의 캠페인 아트 방향으로 묶고, 공용 배경·제품 비주얼을 비율마다 다시 구성했어요.',
+    brandNote: '공용 비주얼 2종을 모든 비율이 재사용합니다.',
+    assets: [
+      { key: 'backdrop', name: '플럼 실크 배경', prompt: 'deep plum silk backdrop with warm golden studio light, soft bokeh, clean negative space, no text', style: 'background' },
+      { key: 'product', name: '앰버 향수병', prompt: 'luxury glass perfume bottle on dark plum silk, warm golden glow, studio product photography, no text', style: 'photo' },
+    ],
+    pages,
+  };
+}
+
 function parseDoc(userText: string): any | null {
   const match = /현재 문서\(JSON\):\n(\{[\s\S]*\})\n위 계약을/.exec(userText);
   if (!match) return null;
@@ -276,10 +332,13 @@ export async function installGeminiMock(page: Page): Promise<GeminiMockState> {
       const system = body?.systemInstruction?.parts?.[0]?.text ?? '';
       const user = body?.contents?.[0]?.parts?.[0]?.text ?? '';
       const isEdit = /refining an existing design/.test(system);
+      const isCampaign = /campaign art director/.test(system);
       state.textRequests.push({ url: req.url(), headers, body, system, user });
-      const plan = isEdit
-        ? state.queuedEdits.shift() ?? deriveEditPlan(user)
-        : state.queuedGenerations.shift() ?? deriveGenerationPlan(user);
+      const plan = isCampaign
+        ? deriveCampaignPlan(user)
+        : isEdit
+          ? state.queuedEdits.shift() ?? deriveEditPlan(user)
+          : state.queuedGenerations.shift() ?? deriveGenerationPlan(user);
       await route.fulfill({
         status: 200,
         contentType: 'application/json',

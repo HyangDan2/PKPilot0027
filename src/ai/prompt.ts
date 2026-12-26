@@ -230,3 +230,72 @@ export function buildImagePrompt(input: ImagePromptInput): string {
   parts.push('Do NOT render any text, letters, numbers, logos, UI elements or watermarks inside the image.');
   return parts.join(' ');
 }
+
+/* ------------------------------------------------------------------ */
+/* REV06 campaign set — shared art direction + shared visual assets     */
+/* ------------------------------------------------------------------ */
+
+export interface CampaignPromptInput {
+  brandName: string;
+  headline: string;
+  sub: string;
+  cta: string;
+  ratios: Array<{ id: string; label: string; name: string; ratio: string; width: number; height: number }>;
+  brandKit: BrandKit | null;
+  name?: string;
+}
+
+const CAMPAIGN_LAYER_CONTRACT = `CAMPAIGN LAYER SHAPES (JSON):
+1) text: { "type": "text", "name"?: string, "text": string, "x": number, "y": number, "width": number, "height": number, "fontSize": number, "fontWeight"?: 400|500|600|700|800|900, "color"?: "#RRGGBB", "fontFamily"?: one of ${JSON.stringify(FONT_KEYS)}, "textAlign"?: "left"|"center"|"right", "lineHeight"?: number, "letterSpacing"?: number }
+2) shape: { "type": "shape", "shape": "rect"|"ellipse"|"triangle", "name"?: string, "x": number, "y": number, "width": number, "height": number, "fill"?: "#RRGGBB"|"transparent", "stroke"?: "#RRGGBB"|"transparent", "strokeWidth"?: number, "cornerRadius"?: number, "opacity"?: number }
+3) image (ALWAYS references a shared asset key — NEVER carries its own prompt): { "type": "image", "name"?: string, "assetKey": "backdrop"|"product"|..., "x": number, "y": number, "width": number, "height": number, "focus"?: { "x": 0..1, "y": 0..1 }, "zoom"?: 1..2.5, "opacity"?: number }
+   - focus sets which point of the shared image stays visible in this crop (e.g. product on the right of a wide banner vs. centered on a portrait poster).
+   - zoom > 1 tightens the crop so the same visual can frame tighter on small ratios.`;
+
+export const CAMPAIGN_SYSTEM_PROMPT = `You are the campaign art director of "HD2Lab AI Design Studio" (a Korean design app).
+A brand gives one message. You design ONE cohesive campaign that runs across several aspect ratios — like a real agency: one art direction, one shared set of generated visuals, adapted per ratio.
+
+Return ONLY one JSON object:
+{
+  "direction": string,            // 1~2 warm Korean sentences describing the shared art direction
+  "brandNote": string?,           // optional short Korean note on how the look carries across ratios
+  "assets": [                     // 1 to 4 SHARED generated visuals reused by the pages (usually a backdrop + a hero/product art)
+    { "key": "backdrop", "name": "어두운 플럼 실크 배경", "prompt": string (English visual description), "style": "photo"|"illustration"|"graphic"|"texture"|"background" }
+  ],
+  "pages": [                      // exactly one page per requested ratio below, in order
+    { "ratio": "1:1"|"4:5"|"16:9"|"9:16", "name": string, "background": "#RRGGBB", "layers": [ layer, ... ] }
+  ]
+}
+
+${CAMPAIGN_LAYER_CONTRACT}
+
+CAMPAIGN RULES:
+- Shared visuals: define 1~4 assets in "assets". Every page must reuse these same assetKeys; do NOT invent new assetKeys inside pages. Keep generation efficient: total image calls = assets.length — never more.
+- Adapt, don't repeat: each ratio page keeps the same brand, palette, typography and copy hierarchy but re-composes the layout for its shape (1:1 balanced / 4:5 editorial vertical / 16:9 split banner / 9:16 story stack). Use image layer "focus" and "zoom" to reframe the shared art per ratio (e.g. subject focus point shifts to the side that has negative space).
+- Every page is real editable layers, 6~14 layers: headline (the given headline text), supporting copy (the given sub text, if any), CTA (the given cta text, if any), 1~3 shapes (button pill, divider, panel, badge), and at least 1 image layer referencing a shared asset. Put a subtle dark/light scrim shape behind text that sits on top of an image so contrast stays at least 4.5:1.
+- Geometry: all x, y, width, height, fontSize are artboard pixels for THAT ratio. Every layer must stay inside its artboard (x>=0, y>=0, x+width<=W, y+height<=H). Keep safe margins (>= 6% of the shorter side).
+- Text boxes must fit: Korean characters are about 1em wide. Break lines with \\n instead of letting text overflow; box height >= fontSize × lineHeight × lines × 1.15. Use only hex colors (#RRGGBB).
+- Image prompts in "assets" describe finished visuals in English (subject, style, lighting, palette, composition with clean negative space for typography) and must NEVER ask for readable text, letters, logos or watermarks.
+- Layer order bottom → top: background art → panels/scrims → text → foreground accents.
+- Never output HTML, CSS, JavaScript, SVG, URLs, markdown fences or commentary. Return ONLY the JSON object.`;
+
+export function buildCampaignPrompt(input: CampaignPromptInput): { system: string; user: string } {
+  const lines: string[] = [];
+  lines.push(`캠페인 이름: ${input.name?.trim() || input.brandName.trim() || '캠페인 세트'}`);
+  lines.push(`브랜드명: ${input.brandName.trim() || '(없음)'}`);
+  lines.push(`헤드라인: ${input.headline.trim() || '(없음)'}`);
+  lines.push(`서브 카피: ${input.sub.trim() || '(없음)'}`);
+  lines.push(`CTA 문구: ${input.cta.trim() || '(없음)'}`);
+  lines.push('요청한 비율 페이지 (정확히 이 순서대로 pages[] 하나씩):');
+  for (const r of input.ratios) {
+    lines.push(`- ratio="${r.ratio}" · ${r.name} ${r.width} × ${r.height} px (아트보드 ${r.width} × ${r.height} px)`);
+  }
+  if (input.brandKit) {
+    lines.push(
+      `브랜드 키트(선택): 이름="${input.brandKit.name}", 색상=${JSON.stringify(input.brandKit.colors)}, ` +
+        `제목 글꼴="${input.brandKit.fonts.heading}", 본문 글꼴="${input.brandKit.fonts.body}"`,
+    );
+  }
+  lines.push('공용 비주얼은 assets[]에 1~4개만 정의하고, 모든 페이지가 같은 assetKey를 재사용하세요. 위 계약을 만족하는 JSON 객체만 출력하세요.');
+  return { system: CAMPAIGN_SYSTEM_PROMPT, user: lines.join('\n') };
+}

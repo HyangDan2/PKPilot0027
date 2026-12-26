@@ -111,6 +111,80 @@ export const AiGenerationPlanSchema = z
   })
   .strict();
 
+/* ------------------------------------------------------------------ */
+/* REV06 campaign plan — one art direction + shared visual assets      */
+/* ------------------------------------------------------------------ */
+
+/** Shared generated visual used by one or more ratio pages. */
+export const AiCampaignAssetSchema = z
+  .object({
+    /** stable key referenced by page image layers, e.g. "backdrop" or "product" */
+    key: z
+      .string()
+      .min(2)
+      .max(24)
+      .regex(/^[a-z][a-z0-9_]*$/, 'asset key must be lower_snake_case'),
+    name: z.string().min(1).max(40).optional(),
+    prompt: z.string().min(2).max(600),
+    style: z.enum(['photo', 'illustration', 'graphic', 'texture', 'background']).optional(),
+  })
+  .strict();
+
+/** Image layer inside a campaign page: references a shared asset and adapts the crop per ratio. */
+export const AiCampaignImageLayerSchema = z
+  .object({
+    ...DraftBase,
+    type: z.literal('image'),
+    /** which shared asset (from `assets[]`) this layer shows */
+    assetKey: z
+      .string()
+      .min(2)
+      .max(24)
+      .regex(/^[a-z][a-z0-9_]*$/, 'assetKey must be lower_snake_case'),
+    /** crop anchor in 0..1 image space — lets the same photo focus on a different part per ratio */
+    focus: z
+      .object({
+        x: z.number().finite().min(0).max(1),
+        y: z.number().finite().min(0).max(1),
+      })
+      .strict()
+      .optional(),
+    /** optional tighter crop (1 = full cover crop, 2 = zoomed 2×) for per-ratio framing */
+    zoom: z.number().finite().min(1).max(2.5).optional(),
+  })
+  .strict();
+
+export const AiCampaignLayerSchema = z.union([
+  AiTextLayerSchema,
+  AiShapeLayerSchema,
+  AiCampaignImageLayerSchema,
+]);
+
+export const AiCampaignPageSchema = z
+  .object({
+    /** requested ratio key — one page per output ratio */
+    ratio: z.enum(RATIO_KEYS),
+    name: z.string().min(1).max(60).optional(),
+    background: LooseColorSchema,
+    layers: z.array(AiCampaignLayerSchema).min(1).max(40),
+  })
+  .strict();
+
+export const AiCampaignPlanSchema = z
+  .object({
+    direction: z.string().min(1).max(500),
+    brandNote: z.string().max(300).optional(),
+    assets: z.array(AiCampaignAssetSchema).min(1).max(4),
+    pages: z.array(AiCampaignPageSchema).min(1).max(4),
+  })
+  .strict();
+
+export type AiCampaignAsset = z.infer<typeof AiCampaignAssetSchema>;
+export type AiCampaignImageLayer = z.infer<typeof AiCampaignImageLayerSchema>;
+export type AiCampaignLayer = z.infer<typeof AiCampaignLayerSchema>;
+export type AiCampaignPage = z.infer<typeof AiCampaignPageSchema>;
+export type AiCampaignPlan = z.infer<typeof AiCampaignPlanSchema>;
+
 /** Patchable layer fields for `update_layer` (no type/id/assetId — assets cannot be swapped in via a patch). */
 export const AiLayerPatchSchema = z
   .object({
