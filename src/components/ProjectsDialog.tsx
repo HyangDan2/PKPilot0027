@@ -121,7 +121,7 @@ export function ProjectsDialog() {
           })}
         </div>
       )}
-      <p className="prop-hint">이름은 입력칸에서 바로 고치고 Enter를 누르면 저장돼요. 프로젝트·이미지는 이 브라우저에만 저장됩니다.</p>
+      <p className="prop-hint">이름은 입력칸에서 바로 고치고 Enter로 저장해요. 프로젝트·이미지는 이 브라우저에만 저장됩니다.</p>
     </Modal>
   );
 }

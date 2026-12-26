@@ -31,14 +31,7 @@ export function SelectionBar({ variant = 'floating' }: { variant?: 'floating' | 
   const single = selected.length === 1 ? selected[0] : null;
   const fileRef = useRef<HTMLInputElement>(null);
 
-  if (!selected.length) {
-    if (variant === 'mobile') return null;
-    return (
-      <div className="selection-hint" data-testid="selection-hint" aria-hidden="true">
-        요소를 눌러 선택하세요 · 두 번 누르면 글자를 바로 고칠 수 있어요
-      </div>
-    );
-  }
+  if (!selected.length) return null;
 
   const locked = selected.some((l) => l.locked);
 

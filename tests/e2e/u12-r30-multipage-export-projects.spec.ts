@@ -14,6 +14,10 @@ import {
   saveShot,
   trackPage,
   waitSaved,
+  openHeaderDialog,
+  openPageAddMenu,
+  openPageMenu,
+  openSettingsDialog,
 } from './helpers';
 
 async function storedDocs(page: Page): Promise<Array<{ id: string; name: string; doc: any }>> {
@@ -30,7 +34,7 @@ async function currentDoc(page: Page): Promise<any> {
 
 /** Local campaign set → a 3-page project (1:1 · 4:5 · 16:9) in the studio. */
 async function createCampaign(page: Page): Promise<string> {
-  await page.getByTestId('open-campaign').click();
+  await openHeaderDialog(page, 'open-campaign');
   await expect(page.getByTestId('campaign-dialog')).toBeVisible();
   await page.getByTestId('campaign-brand').fill('STRIDE');
   await page.getByTestId('campaign-headline').fill('새 시즌을 위한 한 걸음');
@@ -61,7 +65,8 @@ test.describe('U12 — R3.0 multi-page engine, commercial exports, project manag
     expect(doc0.pages).toHaveLength(3);
     expect(doc0.activePageIndex).toBe(0);
 
-    // 1) add a blank 1:1 page
+    // 1) add a blank 1:1 page (REV04: ratio is chosen inside the ＋ menu)
+    await openPageAddMenu(page);
     await page.getByTestId('page-new-ratio').selectOption('square');
     await page.getByTestId('page-add-blank').click();
     await expect(page.locator('.page-chip')).toHaveCount(4);
@@ -74,6 +79,7 @@ test.describe('U12 — R3.0 multi-page engine, commercial exports, project manag
     expect(doc.pages[3].layers).toHaveLength(0);
 
     // 2) rename the active page
+    await openPageMenu(page);
     await page.getByTestId('page-rename').click();
     await page.getByTestId('page-rename-input').fill('부록 표지');
     await page.getByTestId('page-rename-input').press('Enter');
@@ -83,6 +89,7 @@ test.describe('U12 — R3.0 multi-page engine, commercial exports, project manag
     expect(doc.pages[3].name).toBe('부록 표지');
 
     // 3) duplicate → a copy right after, with fresh layer-less page and fresh id
+    await openPageMenu(page);
     await page.getByTestId('page-duplicate').click();
     await expect(page.locator('.page-chip')).toHaveCount(5);
     await expect(page.getByTestId('page-chip-4')).toContainText('부록 표지 복사');
@@ -92,6 +99,7 @@ test.describe('U12 — R3.0 multi-page engine, commercial exports, project manag
     expect(new Set(ids).size).toBe(5);
 
     // 4) move the active page left (order changes, active page follows)
+    await openPageMenu(page);
     await page.getByTestId('page-move-left').click();
     await expect(page.getByTestId('page-chip-3')).toContainText('부록 표지 복사');
     await waitSaved(page);
@@ -101,6 +109,7 @@ test.describe('U12 — R3.0 multi-page engine, commercial exports, project manag
     expect(doc.activePageIndex).toBe(3);
 
     // 5) add a page from the template picker (new 16:9 template)
+    await openPageAddMenu(page);
     await page.getByTestId('page-add-template').click();
     await expect(page.getByTestId('page-template-picker')).toBeVisible();
     await page.getByTestId('page-template-search').fill('연간 리포트');
@@ -126,6 +135,7 @@ test.describe('U12 — R3.0 multi-page engine, commercial exports, project manag
     await saveShot(page, 'u12-multipage-strip-1440x900.png');
 
     // 7) delete the active page (still 5 left) and undo → restored
+    await openPageMenu(page);
     await page.getByTestId('page-delete').click();
     await expect(page.locator('.page-chip')).toHaveCount(5);
     await waitSaved(page);
@@ -276,7 +286,7 @@ test.describe('U12 — R3.0 multi-page engine, commercial exports, project manag
     expect(docAfterSwap.layers.some((l: any) => l.type === 'image' && l.assetId === replacementId)).toBe(true);
 
     // ---------- multi-page package export → import as a new project ----------
-    await page.getByTestId('open-settings').click();
+    await openSettingsDialog(page);
     const settings = page.getByTestId('settings-dialog');
     const pkg = await downloadTo(page, () => settings.getByTestId('settings-export-package').click(), 'u12-multipage.hd2design.json');
     const parsed = JSON.parse(fs.readFileSync(pkg.path, 'utf8'));

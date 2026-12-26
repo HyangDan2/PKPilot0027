@@ -11,6 +11,7 @@ import {
   setApiKey,
   trackPage,
   waitSaved,
+  openHeaderDialog,
 } from './helpers';
 
 const FAKE_KEY = ['AIza', 'FAKE', 'TEST', 'KEY', 'R20'].join('_');
@@ -34,6 +35,7 @@ test.describe('U11 — R2.0 Brand Studio, AI Design Agent, ratio reconfiguration
     // lock '제목' so the brand apply must leave it untouched
     await openEditTab(page, 'layers');
     const titleRow = page.locator('[data-testid="layer-row"][data-layer-name="제목"]');
+    await titleRow.locator('.layer-main').click();
     await titleRow.getByTestId('layer-lock').click();
     await waitSaved(page);
 
@@ -99,7 +101,7 @@ test.describe('U11 — R2.0 Brand Studio, AI Design Agent, ratio reconfiguration
     const docName = (await page.locator('.doc-name').inputValue()) || 'GARDEN 브런치 메뉴';
     const before = await storedDoc(page, docName);
 
-    await page.getByTestId('open-agent').click();
+    await openHeaderDialog(page, 'open-agent');
     const dialog = page.getByTestId('agent-dialog');
     await expect(dialog).toBeVisible();
     await expect(page.getByTestId('agent-mode-banner')).toContainText('Gemini 키 없음');
@@ -135,7 +137,7 @@ test.describe('U11 — R2.0 Brand Studio, AI Design Agent, ratio reconfiguration
     await page.getByTestId('undo').click();
     await waitSaved(page);
     expect((await storedDoc(page, docName)).artboard.background).toBe(before.artboard.background);
-    await page.getByTestId('open-agent').click();
+    await openHeaderDialog(page, 'open-agent');
     await expect(page.getByTestId('agent-directions')).toBeVisible();
 
     // apply the first direction → replaces the active page in one Undo step
@@ -169,12 +171,13 @@ test.describe('U11 — R2.0 Brand Studio, AI Design Agent, ratio reconfiguration
 
     // lock '부제' so the partial edit must preserve it
     await openEditTab(page, 'layers');
+    await page.locator('[data-testid="layer-row"][data-layer-name="부제"] .layer-main').click();
     await page.locator('[data-testid="layer-row"][data-layer-name="부제"]').getByTestId('layer-lock').click();
     await waitSaved(page);
     const beforePartial = await storedDoc(page, docName);
     const lockedBefore = beforePartial.layers.find((l: any) => l.name === '부제');
 
-    await page.getByTestId('open-agent').click();
+    await openHeaderDialog(page, 'open-agent');
     await expect(page.getByTestId('agent-mode-banner')).toContainText('BYOK Gemini 연결됨');
     await page.getByTestId('agent-brief').fill('겨울 향수 신제품 포스터를 우아하게');
     await page.getByTestId('agent-reference-input').setInputFiles(path.join(FIXTURE_DIR, 'photo-240x120.png'));
@@ -218,7 +221,7 @@ test.describe('U11 — R2.0 Brand Studio, AI Design Agent, ratio reconfiguration
     expect((await storedDoc(page, docName)).artboard.width).toBe(1080);
 
     // ---------- partial scope: only the requested change, locked layers kept ----------
-    await page.getByTestId('open-agent').click();
+    await openHeaderDialog(page, 'open-agent');
     await page.getByTestId('agent-scope-partial').click();
     await page.getByTestId('agent-brief').fill("제목을 '에이전트 수정'으로 바꿔줘");
     await page.getByTestId('agent-generate-live').click();
@@ -294,7 +297,7 @@ test.describe('U11 — R2.0 Brand Studio, AI Design Agent, ratio reconfiguration
     await waitSaved(page);
 
     // ---------- LOCAL campaign set: one brief → 3 linked ratio pages in ONE project ----------
-    await page.getByTestId('open-campaign').click();
+    await openHeaderDialog(page, 'open-campaign');
     const campaign = page.getByTestId('campaign-dialog');
     await expect(campaign).toBeVisible();
     await expect(page.getByTestId('campaign-mode-note')).toContainText('AI 미사용');

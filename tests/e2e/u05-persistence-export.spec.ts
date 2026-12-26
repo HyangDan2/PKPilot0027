@@ -4,8 +4,10 @@ import path from 'node:path';
 import { installGeminiMock } from './geminiMock';
 import {
   downloadTo,
+  ensureChatPanel,
   importPackageViaSettings,
   layerNames,
+  openSettingsDialog,
   openExample,
   openHome,
   readIdbProjects,
@@ -41,6 +43,7 @@ test.describe('U05 — auto-save, reopen, chat persistence and one-click PNG/PDF
     await page.waitForTimeout(600);
 
     // one chat edit so the conversation has history to persist
+    await ensureChatPanel(page);
     await page.getByTestId('chat-input').fill("제목을 '겨울 한정판'으로 바꿔줘");
     await page.getByTestId('chat-send').click();
     await expect(page.locator('[data-testid="chat-panel"] [data-testid="chat-message"][data-role="assistant"]')).toHaveCount(2, { timeout: 45000 });
@@ -72,6 +75,7 @@ test.describe('U05 — auto-save, reopen, chat persistence and one-click PNG/PDF
     expect(docAfterReload.layers.map((l: any) => l.id)).toEqual(idsBefore);
     expect(docAfterReload.layers.find((l: any) => l.name === '제목').text).toBe('겨울 한정판');
     // chat history (user prompt + assistant reply + draft card) was persisted
+    await ensureChatPanel(page);
     const chatText = await page.getByTestId('chat-panel').innerText();
     expect(chatText).toContain('겨울 향수 신제품 포스터');
     expect(chatText).toContain('겨울 한정판');
@@ -141,7 +145,7 @@ test.describe('U05 — auto-save, reopen, chat persistence and one-click PNG/PDF
     await page.waitForTimeout(500);
 
     // export the project package from the settings menu (single JSON with embedded image, no API key)
-    await page.getByTestId('open-settings').click();
+    await openSettingsDialog(page);
     const dialog = page.getByTestId('settings-dialog');
     await expect(dialog).toBeVisible();
     const pkg = await downloadTo(page, () => dialog.getByTestId('settings-export-package').click(), 'u05-nova-buds.hd2design.json');

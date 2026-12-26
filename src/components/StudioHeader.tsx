@@ -1,7 +1,9 @@
+import { useEffect, useRef, useState } from 'react';
 import { editorStore } from '../store/store';
 import { useEditor } from '../store/useEditor';
+import { AddElementButton } from './AddElementMenu';
 import { ThemeSlideToggle } from './ThemeSlideToggle';
-import { Icon } from './icons';
+import { Icon, type IconName } from './icons';
 import { IconButton } from './ui';
 
 const SAVE_LABEL: Record<string, string> = {
@@ -16,6 +18,25 @@ export function StudioHeader() {
   const { doc, saveState, history, editPanelOpen, exportMenuOpen } = state;
   const canUndo = history.past.length > 0;
   const canRedo = history.future.length > 0;
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMoreOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [moreOpen]);
+
+  const moreItems: Array<{ id: string; label: string; icon: IconName; action: () => void }> = [
+    { id: 'open-agent', label: 'AI 디자인 에이전트', icon: 'sparkles', action: () => editorStore.openAgent() },
+    { id: 'open-campaign', label: '캠페인 세트', icon: 'layers', action: () => editorStore.openCampaign() },
+    { id: 'open-resize', label: '크기 변경 · 비율 재구성', icon: 'resize', action: () => editorStore.openResize() },
+    { id: 'open-projects', label: '내 프로젝트', icon: 'folder', action: () => editorStore.openProjects() },
+    { id: 'open-settings', label: '설정', icon: 'settings', action: () => editorStore.openSettings() },
+  ];
 
   return (
     <header className="app-header studio-header" data-testid="studio-header">
@@ -23,7 +44,6 @@ export function StudioHeader() {
         <IconButton icon="home" label="홈으로" onClick={() => editorStore.goHome()} testId="home-button" />
         <div className="brand brand-compact desktop-only" aria-label="HD2Lab AI Design Studio">
           <span className="mark" aria-hidden="true" />
-          <span className="brand-name">HD2Lab</span>
         </div>
         <div className="doc-title-wrap">
           <input
@@ -47,15 +67,6 @@ export function StudioHeader() {
 
       <div className="header-actions">
         <IconButton
-          icon="panel-left"
-          label={state.chatCollapsed ? '대화 패널 펼치기' : '대화 패널 접기'}
-          disabled={false}
-          active={!state.chatCollapsed}
-          onClick={() => editorStore.toggleChatPanel()}
-          testId="toggle-chat"
-          className="desktop-only"
-        />
-        <IconButton
           icon="undo"
           label="실행 취소 (Ctrl+Z)"
           disabled={!canUndo}
@@ -70,56 +81,82 @@ export function StudioHeader() {
           testId="redo"
         />
         <span className="header-divider desktop-only" aria-hidden="true" />
+        <IconButton
+          icon="message"
+          label={state.chatCollapsed ? '대화로 고치기 열기' : '대화로 고치기 접기'}
+          active={!state.chatCollapsed}
+          onClick={() => {
+            setMoreOpen(false);
+            editorStore.toggleChatPanel();
+          }}
+          testId="toggle-chat"
+          className="desktop-only"
+        />
+        <IconButton
+          icon="sliders"
+          label="편집 패널"
+          active={editPanelOpen}
+          onClick={() => {
+            setMoreOpen(false);
+            if (editPanelOpen) editorStore.closeEditPanel();
+            else editorStore.openEditPanel('layers');
+          }}
+          testId="edit-toggle"
+        />
+        <AddElementButton testId="open-add" />
+
         <button
           type="button"
-          className="header-action"
-          aria-label="AI 디자인 에이전트"
-          title="AI 디자인 에이전트 (브리프 → 3방향 · BYOK Gemini / 로컬 제안)"
-          data-testid="open-agent"
-          onClick={() => editorStore.openAgent()}
-        >
-          <Icon name="sparkles" size={17} />
-          <span className="desktop-only">AI 에이전트</span>
-        </button>
-        <button
-          type="button"
-          className="header-action desktop-only"
-          aria-label="캠페인 세트 만들기"
-          title="캠페인 세트 — 한 브리프로 1:1 · 4:5 · 16:9 · 9:16 페이지를 한 번에"
-          data-testid="open-campaign"
-          onClick={() => editorStore.openCampaign()}
-        >
-          <Icon name="layers" size={17} />
-          <span className="desktop-only">캠페인</span>
-        </button>
-        <button
-          type="button"
-          className={`header-action ${editPanelOpen ? 'is-active' : ''}`}
-          aria-label="편집"
-          aria-pressed={editPanelOpen}
-          title="직접 편집 패널"
-          data-testid="edit-toggle"
-          onClick={() => (editPanelOpen ? editorStore.closeEditPanel() : editorStore.openEditPanel('layers'))}
-        >
-          <Icon name="sliders" size={17} />
-          <span className="desktop-only">편집</span>
-        </button>
-        <button
-          type="button"
-          className={`header-action header-action-primary ${exportMenuOpen ? 'is-active' : ''}`}
-          aria-label="다운로드 (PNG·PDF·SVG)"
+          className={`header-action header-action-primary header-download ${exportMenuOpen ? 'is-active' : ''}`}
+          aria-label="다운로드"
           aria-expanded={exportMenuOpen}
-          title="다운로드 (PNG·PDF·SVG)"
+          title="다운로드"
           data-testid="open-export"
-          onClick={() => editorStore.setExportMenuOpen(!exportMenuOpen)}
+          onClick={() => {
+            setMoreOpen(false);
+            editorStore.setExportMenuOpen(!exportMenuOpen);
+          }}
         >
           <Icon name="download" size={17} />
           <span className="desktop-only">다운로드</span>
         </button>
-        <div className="header-theme-slot desktop-only">
-          <ThemeSlideToggle />
+
+        <div className="header-pop-wrap" ref={moreRef}>
+          <IconButton
+            icon="more"
+            label="더보기"
+            active={moreOpen}
+            onClick={() => setMoreOpen((v) => !v)}
+            testId="open-more"
+          />
+          {moreOpen ? (
+            <>
+              <div className="pop-backdrop" onClick={() => setMoreOpen(false)} aria-hidden="true" />
+              <div className="header-pop more-pop" role="menu" aria-label="더보기" data-testid="more-menu">
+                {moreItems.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="menuitem"
+                    className="header-pop-item"
+                    data-testid={item.id}
+                    onClick={() => {
+                      setMoreOpen(false);
+                      item.action();
+                    }}
+                  >
+                    <Icon name={item.icon} size={16} />
+                    <span>{item.label}</span>
+                  </button>
+                ))}
+                <div className="header-pop-theme">
+                  <span>테마</span>
+                  <ThemeSlideToggle />
+                </div>
+              </div>
+            </>
+          ) : null}
         </div>
-        <IconButton icon="settings" label="설정" onClick={() => editorStore.openSettings()} testId="open-settings" />
       </div>
     </header>
   );

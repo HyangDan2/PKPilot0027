@@ -310,7 +310,7 @@ function initialState(): EditorState {
     zoomMode: 'fit',
     editPanelOpen: false,
     editTab: 'layers',
-    chatCollapsed: false,
+    chatCollapsed: true,
     mobileChatOpen: false,
     exportMenuOpen: false,
     settingsOpen: false,
@@ -1243,6 +1243,7 @@ export class EditorStore {
         editPanelOpen: false,
         editTab: 'layers',
         mobileChatOpen: false,
+        chatCollapsed: true,
         exportMenuOpen: false,
         settingsOpen: false,
       });
@@ -1320,6 +1321,7 @@ export class EditorStore {
         zoomMode: 'fit',
         editPanelOpen: false,
         mobileChatOpen: false,
+        chatCollapsed: true,
       });
       this.setAi({ chat: [], chatDrafts: {}, error: null, needsKey: false, attachment: null });
       this.toast('ok', `복제본 "${copy.name}"을(를) 열었어요. 원본은 그대로 있어요.`);
@@ -1426,6 +1428,7 @@ export class EditorStore {
         editPanelOpen: false,
         editTab: 'layers',
         mobileChatOpen: false,
+        chatCollapsed: true,
         exportMenuOpen: false,
         settingsOpen: false,
         openingTemplate: null,
@@ -1808,6 +1811,7 @@ export class EditorStore {
         zoomMode: 'fit',
         editPanelOpen: false,
         mobileChatOpen: false,
+        chatCollapsed: true,
         settingsOpen: false,
       });
       this.setAi({ chat: [], chatDrafts: {}, busy: false, error: null, needsKey: false, attachment: null });
@@ -2247,6 +2251,7 @@ export class EditorStore {
         editPanelOpen: false,
         editTab: 'layers',
         mobileChatOpen: false,
+        chatCollapsed: true,
         exportMenuOpen: false,
       });
       this.setAi({
@@ -2645,7 +2650,7 @@ export class EditorStore {
       editTab: 'layers',
       mobileChatOpen: false,
       exportMenuOpen: false,
-      chatCollapsed: false,
+      chatCollapsed: true,
       campaignOpen: false,
     });
     this.setAi({ chat: [], chatDrafts: {}, busy: false, error: null, needsKey: false, attachment: null });

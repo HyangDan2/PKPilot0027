@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openEditTab, openHome, saveShot, trackPage } from './helpers';
+import { closeGalleryFilters, openEditTab, openGalleryFilters, openHeaderDialog, openHome, openPageAddMenu, saveShot, trackPage } from './helpers';
 
 /**
  * U13 — mobile (390×844) R1.1–R3.0 flows: gallery discovery, preview sheet,
@@ -24,18 +24,23 @@ test.describe('U13 — mobile R1.1–R3.0 (390×844)', () => {
     await page.locator('.home-header .hd2-theme-toggle').tap();
     await page.waitForTimeout(300);
 
-    // ratio chip + favorites on mobile
-    await page.getByTestId('ratio-16x9').scrollIntoViewIfNeeded();
+    // ratio chip + favorites live in the compact filter sheet (REV04)
+    await openGalleryFilters(page);
     await page.getByTestId('ratio-16x9').tap();
     await expect(page.getByTestId('gallery-count')).toHaveText('34종');
     await page.getByTestId('ratio-all').tap();
+    await closeGalleryFilters(page);
     await page.getByTestId('template-favorite-design-tip-thumb').tap();
     await expect(page.getByTestId('template-favorite-design-tip-thumb')).toHaveAttribute('aria-pressed', 'true');
+    await openGalleryFilters(page);
     await page.getByTestId('favorites-only').tap();
+    await closeGalleryFilters(page);
     await expect(page.locator('.template-grid .template-card')).toHaveCount(1);
     expect(await overflowX()).toBeLessThanOrEqual(0);
     await saveShot(page, 'u13-gallery-favorites-mobile-390x844.png');
+    await openGalleryFilters(page);
     await page.getByTestId('favorites-only').tap();
+    await closeGalleryFilters(page);
 
     // quick preview as a bottom sheet
     await page.getByTestId('template-preview-brew-drink-menu').scrollIntoViewIfNeeded();
@@ -49,12 +54,16 @@ test.describe('U13 — mobile R1.1–R3.0 (390×844)', () => {
     await expect(page.getByTestId('studio')).toBeVisible({ timeout: 25000 });
     await expect(page.locator('[data-testid="canvas-host"] .canvas-container')).toBeVisible({ timeout: 25000 });
     await expect(page.getByTestId('page-strip')).toBeVisible();
-    await expect(page.locator('.page-chip')).toHaveCount(1);
+    // REV04: a 1-page document keeps only an index + ＋ (no page chips, no ratio dropdown)
+    await expect(page.getByTestId('page-count')).toHaveText('1 / 1');
+    await expect(page.locator('.page-chip')).toHaveCount(0);
+    await expect(page.getByTestId('page-new-ratio')).toHaveCount(0);
     expect(await overflowX()).toBeLessThanOrEqual(0);
     await page.waitForTimeout(600);
     await saveShot(page, 'u13-studio-page-strip-mobile-390x844.png');
 
-    // add a blank page from the strip (tap)
+    // add a blank page from the ＋ menu (tap)
+    await openPageAddMenu(page);
     await page.getByTestId('page-add-blank').tap();
     await expect(page.locator('.page-chip')).toHaveCount(2);
     await expect(page.locator('[data-testid="canvas-host"]')).toHaveAttribute('data-artboard-width', '1080');
@@ -88,7 +97,7 @@ test.describe('U13 — mobile R1.1–R3.0 (390×844)', () => {
     await expect(sheet).toHaveCount(0);
 
     // AI agent in local mode (no key) — 3 catalog directions as a bottom sheet
-    await page.getByTestId('open-agent').tap();
+    await openHeaderDialog(page, 'open-agent');
     const agent = page.getByTestId('agent-dialog');
     await expect(agent).toBeVisible();
     await expect(page.getByTestId('agent-mode-banner')).toContainText('Gemini 키 없음');

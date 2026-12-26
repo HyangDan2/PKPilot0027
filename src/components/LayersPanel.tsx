@@ -36,7 +36,7 @@ export function LayersPanel() {
   if (!ordered.length) {
     return (
       <div className="prop-body">
-        <p className="prop-hint">레이어가 없습니다. 왼쪽 도구에서 텍스트·도형·이미지를 추가해 보세요.</p>
+        <p className="prop-hint">레이어가 없습니다. 상단 ＋ 버튼으로 텍스트·도형·이미지를 추가해 보세요.</p>
       </div>
     );
   }
@@ -64,6 +64,8 @@ export function LayersPanel() {
             >
               <Icon name={layerIcon(layer)} size={16} />
               <span className="layer-name">{layer.name}</span>
+              {layer.locked ? <Icon name="lock" size={13} className="layer-flag" /> : null}
+              {!layer.visible ? <Icon name="eyeoff" size={13} className="layer-flag" /> : null}
               {hasGroup ? (
                 <span className="layer-chip" title="그룹">
                   그룹
@@ -141,7 +143,7 @@ export function LayersPanel() {
           </div>
         );
       })}
-      <p className="panel-note layers-foot">위쪽 레이어가 캔버스 앞(위)에 그려집니다.</p>
+      <p className="panel-note layers-foot">위쪽 레이어가 캔버스 앞(위)에 그려집니다. 레이어를 고르면 조작 버튼이 나타나요.</p>
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { Icon } from './icons';
 
 /**
  * Shared one-line composer for the first screen and the studio.
- * Text + optional reference image icon button + send (or stop while busy).
+ * Single compact row: attach icon · one-line input · send icon.
  */
 export function Composer({
   prefix,
@@ -33,7 +33,7 @@ export function Composer({
     const el = textareaRef.current;
     if (!el) return;
     el.style.height = '0px';
-    el.style.height = `${Math.min(compact ? 108 : 160, Math.max(compact ? 24 : 26, el.scrollHeight))}px`;
+    el.style.height = `${Math.min(compact ? 84 : 112, Math.max(compact ? 22 : 24, el.scrollHeight))}px`;
   };
 
   const submit = async () => {
@@ -71,28 +71,7 @@ export function Composer({
         </div>
       ) : null}
 
-      <textarea
-        ref={textareaRef}
-        className="composer-input"
-        rows={1}
-        value={text}
-        placeholder={placeholder}
-        aria-label={prefix === 'home' ? '만들고 싶은 디자인' : '수정할 내용'}
-        data-testid={`${prefix}-input`}
-        disabled={busy}
-        onChange={(e) => {
-          setText(e.target.value);
-          autoSize();
-        }}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' && !e.shiftKey && !(e.nativeEvent as { isComposing?: boolean }).isComposing) {
-            e.preventDefault();
-            void submit();
-          }
-        }}
-      />
-
-      <div className="composer-bar">
+      <div className="composer-row">
         <button
           type="button"
           className={`composer-attach ${attachment ? 'is-active' : ''}`}
@@ -116,7 +95,28 @@ export function Composer({
             if (file) void editorStore.attachReference(file);
           }}
         />
-        <div className="composer-spacer" />
+
+        <textarea
+          ref={textareaRef}
+          className="composer-input"
+          rows={1}
+          value={text}
+          placeholder={placeholder}
+          aria-label={prefix === 'home' ? '만들고 싶은 디자인' : '수정할 내용'}
+          data-testid={`${prefix}-input`}
+          disabled={busy}
+          onChange={(e) => {
+            setText(e.target.value);
+            autoSize();
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.shiftKey && !(e.nativeEvent as { isComposing?: boolean }).isComposing) {
+              e.preventDefault();
+              void submit();
+            }
+          }}
+        />
+
         {busy ? (
           <button
             type="button"
@@ -126,8 +126,7 @@ export function Composer({
             data-testid={`${prefix}-stop`}
             onClick={() => editorStore.cancelGeneration()}
           >
-            <Icon name="stop" size={16} />
-            {!compact ? <span>멈추기</span> : null}
+            <Icon name="stop" size={15} />
           </button>
         ) : (
           <button
@@ -139,8 +138,7 @@ export function Composer({
             disabled={submitting || (!text.trim() && !attachment)}
             onClick={() => void submit()}
           >
-            <Icon name={compact ? 'arrow-up' : 'sparkles'} size={17} />
-            {!compact ? <span>{submitLabel}</span> : null}
+            <Icon name="arrow-up" size={17} />
           </button>
         )}
       </div>

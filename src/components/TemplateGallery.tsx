@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   TEMPLATE_CATEGORIES,
   TEMPLATE_META,
@@ -13,7 +13,7 @@ import {
 import { editorStore } from '../store/store';
 import { useEditor } from '../store/useEditor';
 import { Icon } from './icons';
-import { Button, Modal } from './ui';
+import { Button, IconButton, Modal } from './ui';
 
 type CategoryFilter = TemplateCategoryId | 'all';
 type RatioFilter = TemplateRatio | 'all';
@@ -64,6 +64,7 @@ function TemplateCard({ design, featured = false, onPreview }: { design: Templat
         data-featured={featured ? 'true' : undefined}
         aria-label={`${design.title} 템플릿으로 시작하기`}
         aria-busy={opening || undefined}
+        title={`${design.title} · ${design.style} · ${design.ratio}`}
         disabled={busy}
         onClick={() => void editorStore.openTemplate(design.id)}
       >
@@ -87,9 +88,6 @@ function TemplateCard({ design, featured = false, onPreview }: { design: Templat
         </span>
         <span className="template-info">
           <strong>{design.title}</strong>
-          <span className="template-meta">
-            {design.style} · {design.ratio}
-          </span>
         </span>
       </button>
       <div className="template-card-tools">
@@ -119,7 +117,7 @@ function TemplateCard({ design, featured = false, onPreview }: { design: Templat
   );
 }
 
-/** Curated top strip: one large portrait hero, one wide banner, two smaller cards. */
+/** Curated top row: four featured artworks, tight so several designs show above the fold. */
 function FeaturedStrip({ designs, onPreview }: { designs: TemplateMeta[]; onPreview: (id: string) => void }) {
   const hero = designs.find((d) => d.ratio === '4:5') ?? designs[0];
   const wide = designs.find((d) => d.ratio === '16:9');
@@ -214,8 +212,18 @@ export function TemplateGallery() {
   const [ratio, setRatio] = useState<RatioFilter>('all');
   const [query, setQuery] = useState('');
   const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [filterOpen, setFilterOpen] = useState(false);
   const [previewId, setPreviewId] = useState<string | null>(null);
   const trimmed = query.trim();
+
+  useEffect(() => {
+    if (!filterOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setFilterOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [filterOpen]);
 
   const featured = useMemo(() => TEMPLATE_META.filter((t) => t.featured), []);
   const ratios = useMemo(() => ratiosInCatalog(), []);
@@ -225,6 +233,8 @@ export function TemplateGallery() {
     return list.filter((t) => state.favorites.includes(t.id));
   }, [query, category, ratio, favoritesOnly, state.favorites]);
   const showingFeatured = category === 'all' && !trimmed && ratio === 'all' && !favoritesOnly;
+
+  const activeFilters = (ratio !== 'all' ? 1 : 0) + (favoritesOnly ? 1 : 0);
 
   const groups = useMemo(() => {
     return TEMPLATE_CATEGORIES.map((cat) => ({
@@ -245,20 +255,15 @@ export function TemplateGallery() {
 
   return (
     <section className="gallery" aria-label="템플릿 갤러리" data-testid="template-gallery">
-      <div className="gallery-head">
-        <div className="gallery-title">
-          <h2>템플릿 갤러리</h2>
-          <p>
-            템플릿 {TEMPLATE_META.length}종 · 마음에 드는 시안을 누르면 바로 편집할 수 있어요
-          </p>
-        </div>
+      <h2 className="visually-hidden">템플릿 갤러리</h2>
+      <div className="gallery-top">
         <label className="gallery-search">
-          <Icon name="search" size={17} />
+          <Icon name="search" size={16} />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="템플릿 검색 — 카페, 썸네일, 메뉴, 럭셔리…"
+            placeholder="템플릿 검색 — 카페, 썸네일, 메뉴…"
             aria-label="템플릿 검색"
             data-testid="template-search"
           />
@@ -273,74 +278,110 @@ export function TemplateGallery() {
             </button>
           ) : null}
         </label>
-      </div>
 
-      <div className="gallery-filters" role="tablist" aria-label="템플릿 용도">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={category === 'all'}
-          className={`filter-chip${category === 'all' ? ' is-active' : ''}`}
-          data-testid="filter-all"
-          onClick={() => setCategory('all')}
-        >
-          전체
-        </button>
-        {TEMPLATE_CATEGORIES.map((cat) => (
+        <div className="gallery-filters" role="tablist" aria-label="템플릿 용도">
           <button
-            key={cat.id}
             type="button"
             role="tab"
-            aria-selected={category === cat.id}
-            className={`filter-chip${category === cat.id ? ' is-active' : ''}`}
-            data-testid={`filter-${cat.id}`}
-            onClick={() => setCategory(cat.id)}
-          >
-            {cat.label}
-            <em>{TEMPLATE_META.filter((m) => m.category === cat.id).length}</em>
-          </button>
-        ))}
-      </div>
-
-      <div className="gallery-subfilters" role="group" aria-label="비율과 즐겨찾기 필터">
-        <div className="ratio-chips">
-          <span className="subfilter-label">비율</span>
-          <button
-            type="button"
-            className={`ratio-filter-chip${ratio === 'all' ? ' is-active' : ''}`}
-            data-testid="ratio-all"
-            aria-pressed={ratio === 'all'}
-            onClick={() => setRatio('all')}
+            aria-selected={category === 'all'}
+            className={`filter-chip${category === 'all' ? ' is-active' : ''}`}
+            data-testid="filter-all"
+            onClick={() => setCategory('all')}
           >
             전체
           </button>
-          {ratios.map((r) => (
+          {TEMPLATE_CATEGORIES.map((cat) => (
             <button
-              key={r}
+              key={cat.id}
               type="button"
-              className={`ratio-filter-chip${ratio === r ? ' is-active' : ''}`}
-              data-testid={`ratio-${r.replace(':', 'x')}`}
-              aria-pressed={ratio === r}
-              onClick={() => setRatio(ratio === r ? 'all' : r)}
+              role="tab"
+              aria-selected={category === cat.id}
+              className={`filter-chip${category === cat.id ? ' is-active' : ''}`}
+              data-testid={`filter-${cat.id}`}
+              onClick={() => setCategory(cat.id)}
             >
-              {r}
+              {cat.label}
             </button>
           ))}
         </div>
+
         <button
           type="button"
-          className={`favorites-toggle${favoritesOnly ? ' is-active' : ''}`}
-          data-testid="favorites-only"
-          aria-pressed={favoritesOnly}
-          onClick={() => setFavoritesOnly(!favoritesOnly)}
+          className={`gallery-filter-btn${activeFilters ? ' is-active' : ''}`}
+          aria-label="필터 — 비율·즐겨찾기"
+          title="필터 — 비율·즐겨찾기"
+          aria-expanded={filterOpen}
+          aria-haspopup="dialog"
+          data-testid="open-filters"
+          onClick={() => setFilterOpen((v) => !v)}
         >
-          <Icon name="star" size={15} />
-          즐겨찾기 {state.favorites.length > 0 ? <em>{state.favorites.length}</em> : null}
+          <Icon name="sliders" size={17} />
+          {activeFilters ? <span className="filter-badge">{activeFilters}</span> : null}
         </button>
-        <span className="gallery-count" data-testid="gallery-count">
-          {results.length}종
-        </span>
       </div>
+
+      {filterOpen ? (
+        <>
+          <div className="pop-backdrop" onClick={() => setFilterOpen(false)} aria-hidden="true" />
+          <div className="gallery-filter-panel" role="dialog" aria-label="템플릿 필터" data-testid="gallery-filter-panel">
+            <div className="filter-panel-head">
+              <strong>필터</strong>
+              <span className="gallery-count" data-testid="gallery-count">
+                {results.length}종
+              </span>
+              <IconButton icon="x" label="필터 닫기" size={15} onClick={() => setFilterOpen(false)} testId="close-filters" />
+            </div>
+            <div className="ratio-chips" role="group" aria-label="비율 필터">
+              <span className="subfilter-label">비율</span>
+              <button
+                type="button"
+                className={`ratio-filter-chip${ratio === 'all' ? ' is-active' : ''}`}
+                data-testid="ratio-all"
+                aria-pressed={ratio === 'all'}
+                onClick={() => setRatio('all')}
+              >
+                전체
+              </button>
+              {ratios.map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  className={`ratio-filter-chip${ratio === r ? ' is-active' : ''}`}
+                  data-testid={`ratio-${r.replace(':', 'x')}`}
+                  aria-pressed={ratio === r}
+                  onClick={() => setRatio(ratio === r ? 'all' : r)}
+                >
+                  {r}
+                </button>
+              ))}
+            </div>
+            <div className="filter-panel-foot">
+              <button
+                type="button"
+                className={`favorites-toggle${favoritesOnly ? ' is-active' : ''}`}
+                data-testid="favorites-only"
+                aria-pressed={favoritesOnly}
+                onClick={() => setFavoritesOnly(!favoritesOnly)}
+              >
+                <Icon name="star" size={15} />
+                즐겨찾기 {state.favorites.length > 0 ? <em>{state.favorites.length}</em> : null}
+              </button>
+              {activeFilters || query || category !== 'all' ? (
+                <button
+                  type="button"
+                  className="chip-text filter-reset"
+                  onClick={() => {
+                    reset();
+                    setFilterOpen(false);
+                  }}
+                >
+                  필터 초기화
+                </button>
+              ) : null}
+            </div>
+          </div>
+        </>
+      ) : null}
 
       {showingFeatured ? <FeaturedStrip designs={featured} onPreview={setPreviewId} /> : null}
 

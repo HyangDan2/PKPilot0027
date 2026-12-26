@@ -203,7 +203,8 @@ test.describe('U01 — gallery-first home (PC)', () => {
     await expect(page.locator('[data-testid="canvas-host"] .canvas-container')).toBeVisible({ timeout: 25000 });
     await expect(page.locator('.doc-name')).toHaveValue('AURORA 퍼퓸 포스터');
     await expect(page.locator('[data-testid="edit-drawer"]')).toHaveCount(0);
-    await expect(page.getByTestId('selection-hint')).toBeVisible();
+    // REV04: the AI chat panel no longer occupies the canvas by default
+    await expect(page.locator('[data-testid="chat-panel"]')).toHaveCount(0);
 
     const names = await layerNames(page);
     expect(names).toContain('제목');

@@ -48,7 +48,13 @@ export function Studio() {
                 <Icon name="sparkles" size={15} />
                 대화로 고치기
               </span>
-              <span className="chat-panel-sub">예: “제목을 더 크게”, “가격 바꿔줘”</span>
+              <IconButton
+                icon="x"
+                label="대화 패널 닫기"
+                size={16}
+                onClick={() => editorStore.toggleChatPanel()}
+                testId="close-chat"
+              />
             </div>
             <ChatThread messages={messages} variant="studio" />
             <div className="chat-composer-wrap">
@@ -71,7 +77,7 @@ export function Studio() {
                   data-testid="mobile-reply"
                   onClick={() => editorStore.setMobileChatOpen(true)}
                 >
-                  <span className="mobile-reply-dot" aria-hidden="true" />
+                  <Icon name="sparkles" size={13} />
                   <span className="mobile-reply-text">{latestText || '대화를 열어 보세요'}</span>
                   {latestAssistant.drafts?.length ? (
                     <span className="mobile-reply-chip">시안 {latestDrafts.length}</span>

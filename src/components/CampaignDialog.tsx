@@ -72,8 +72,7 @@ export function CampaignDialog() {
     >
       <div className="campaign-dialog" data-testid="campaign-body">
         <p className="dialog-lead">
-          한 줄 브리프와 브랜드 키트로 <strong>비율이 다른 여러 페이지</strong>를 하나의 프로젝트로 만들어요. 각 페이지는 텍스트·도형·사진이
-          모두 편집 가능한 레이어로 구성됩니다.
+          브리프와 브랜드 키트로 <strong>비율이 다른 여러 페이지</strong>를 한 프로젝트로 만들어요. 모두 편집 가능한 레이어예요.
         </p>
         <div className="field-grid-2">
           <label className="field">
@@ -155,8 +154,8 @@ export function CampaignDialog() {
         </div>
         <p className={`campaign-note${hasKey ? ' is-live' : ''}`} data-testid="campaign-mode-note">
           {hasKey
-            ? '로컬 레이아웃은 AI 없이 즉시 만들고, ‘AI로 세트 만들기’는 BYOK Gemini로 비율마다 새 디자인을 생성해요.'
-            : 'Gemini 키가 없어 AI 생성은 잠겨 있어요. ‘로컬 레이아웃으로 세트 만들기’는 키 없이 오프라인에서 동작합니다 (AI 미사용).'}
+            ? '로컬 레이아웃은 AI 없이 즉시 만들고, ‘AI로 세트 만들기’는 BYOK Gemini로 비율마다 새로 생성해요.'
+            : 'Gemini 키가 없어 AI 생성은 잠겨 있어요. 로컬 레이아웃은 키 없이 오프라인에서 동작합니다 (AI 미사용).'}
         </p>
       </div>
     </Modal>

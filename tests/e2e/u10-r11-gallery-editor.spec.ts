@@ -3,8 +3,11 @@ import {
   activeZoom,
   canvasBox,
   clickScene,
+  closeGalleryFilters,
+  hoverCard,
   openEditTab,
   openExample,
+  openGalleryFilters,
   openHome,
   readIdbProjects,
   saveShot,
@@ -27,6 +30,7 @@ test.describe('U10 — R1.1 design library & effortless editor', () => {
     await page.waitForSelector('.featured-hero .template-media img', { timeout: 20000 });
 
     // ratio filter chips narrow every shelf to templates of that aspect (16:9 = banner 12 + thumb 10 + cover 12)
+    await openGalleryFilters(page);
     await page.getByTestId('ratio-16x9').click();
     await expect(page.getByTestId('gallery-count')).toHaveText('34종');
     const shownRatios = await page.locator('.template-grid .template-card').evaluateAll((els) => els.map((e) => e.getAttribute('data-ratio')));
@@ -36,12 +40,17 @@ test.describe('U10 — R1.1 design library & effortless editor', () => {
     await saveShot(page, 'u10-gallery-ratio-16x9-1440x900.png');
     await page.getByTestId('ratio-all').click();
     await expect(page.getByTestId('gallery-count')).toHaveText('124종');
+    await closeGalleryFilters(page);
 
-    // favorites from the gallery card (persisted in localStorage across reload)
+    // favorites from the gallery card (tools reveal on hover; persisted in localStorage across reload)
+    await hoverCard(page, 'brew-drink-menu');
     await page.getByTestId('template-favorite-brew-drink-menu').click();
+    await hoverCard(page, 'design-tip-thumb');
     await page.getByTestId('template-favorite-design-tip-thumb').click();
     await expect(page.getByTestId('template-favorite-brew-drink-menu')).toHaveAttribute('aria-pressed', 'true');
+    await openGalleryFilters(page);
     await page.getByTestId('favorites-only').click();
+    await closeGalleryFilters(page);
     await expect(page.locator('.template-grid .template-card')).toHaveCount(2);
     await expect(page.getByTestId('template-brew-drink-menu')).toBeVisible();
     await expect(page.getByTestId('template-design-tip-thumb')).toBeVisible();
@@ -49,16 +58,26 @@ test.describe('U10 — R1.1 design library & effortless editor', () => {
 
     await page.reload({ waitUntil: 'load' });
     await page.waitForSelector('.featured-hero .template-media img', { timeout: 20000 });
+    await openGalleryFilters(page);
     await page.getByTestId('favorites-only').click();
+    await closeGalleryFilters(page);
     await expect(page.locator('.template-grid .template-card')).toHaveCount(2);
+    await openGalleryFilters(page);
     await expect(page.getByTestId('favorites-only')).toHaveText(/즐겨찾기\s*2/);
     await page.getByTestId('favorites-only').click();
+    await closeGalleryFilters(page);
+    await hoverCard(page, 'design-tip-thumb');
     await page.getByTestId('template-favorite-design-tip-thumb').click();
+    await openGalleryFilters(page);
     await page.getByTestId('favorites-only').click();
+    await closeGalleryFilters(page);
     await expect(page.locator('.template-grid .template-card')).toHaveCount(1);
+    await openGalleryFilters(page);
     await page.getByTestId('favorites-only').click();
+    await closeGalleryFilters(page);
 
     // preview sheet shows the real rendered thumbnail, metadata and a one-click start
+    await hoverCard(page, 'brew-drink-menu');
     await page.getByTestId('template-preview-brew-drink-menu').click();
     const preview = page.getByTestId('template-preview-dialog');
     await expect(preview).toBeVisible();
@@ -133,9 +152,10 @@ test.describe('U10 — R1.1 design library & effortless editor', () => {
     const rows = page.locator('[data-testid="layer-row"]');
     const count0 = await rows.count();
     const order0 = await rows.evaluateAll((els) => els.map((e) => e.getAttribute('data-layer-name')));
-    // move the second layer to the front
+    // move the second layer to the front (row actions appear on the selected row)
     const secondRow = rows.nth(1);
     const movedName = (await secondRow.getAttribute('data-layer-name'))!;
+    await secondRow.locator('.layer-main').click();
     await secondRow.getByTestId('layer-up').click();
     await expect.poll(async () => (await rows.first().getAttribute('data-layer-name')) ?? '').toBe(movedName);
     await page.getByTestId('undo').click();
@@ -159,6 +179,7 @@ test.describe('U10 — R1.1 design library & effortless editor', () => {
 
     // visibility toggle on the first row
     const visName = (await rows.first().getAttribute('data-layer-name'))!;
+    await rows.first().locator('.layer-main').click();
     await rows.first().getByTestId('layer-visibility').click();
     await waitSaved(page);
     const visDoc = await storedDoc(page, title);
@@ -167,9 +188,12 @@ test.describe('U10 — R1.1 design library & effortless editor', () => {
     await waitSaved(page);
 
     // lock + unlock
+    await rows.first().locator('.layer-main').click();
     await rows.first().getByTestId('layer-lock').click();
     await waitSaved(page);
     expect((await storedDoc(page, title)).layers.find((l: any) => l.name === visName).locked).toBe(true);
+    // locking drops the layer from the canvas selection — select it again in the layer list to unlock
+    await rows.first().locator('.layer-main').click();
     await rows.first().getByTestId('layer-lock').click();
     await waitSaved(page);
     await saveShot(page, 'u10-r11-layer-panel-1440x900.png');
