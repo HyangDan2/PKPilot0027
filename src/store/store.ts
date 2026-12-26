@@ -1,4 +1,11 @@
-import { editDesign, generateDesigns, type EditResult, type GeneratedDraft, type GenerationResult } from '../ai/engine';
+import {
+  editDesign,
+  generateCampaignSet,
+  generateDesigns,
+  type EditResult,
+  type GeneratedDraft,
+  type GenerationResult,
+} from '../ai/engine';
 import {
   describeAiError,
   AiError,
@@ -94,6 +101,8 @@ import {
 import { measureImageDataUrl } from '../editor/imageMeta';
 import { loadTemplate as loadRegistryTemplate, templateAssetUrl } from '../templates/registry';
 import type { TemplateAsset, TemplateRatio } from '../templates/types';
+import type { LibraryEntry } from '../library';
+import { autoFixLayout, createCanvasTextMeasure } from '../domain/layoutReview';
 
 export type Screen = 'home' | 'studio';
 export type EditTab = 'layers' | 'props' | 'tokens' | 'brand' | 'assets';
@@ -224,6 +233,7 @@ export interface EditorState {
   exportMenuOpen: boolean;
   settingsOpen: boolean;
   resizeOpen: boolean;
+  layoutReviewOpen: boolean;
   agentOpen: boolean;
   campaignOpen: boolean;
   projectsOpen: boolean;
@@ -382,6 +392,7 @@ function initialState(): EditorState {
     exportMenuOpen: false,
     settingsOpen: false,
     resizeOpen: false,
+    layoutReviewOpen: false,
     agentOpen: false,
     campaignOpen: false,
     projectsOpen: false,
@@ -1214,6 +1225,89 @@ export class EditorStore {
     this.toast('ok', `선택한 이미지 레이어에 “${asset.name}”을(를) 적용했어요.`);
   }
 
+  /** Fetch a bundled library asset once and keep it in the local (IndexedDB) asset store. */
+  private async fetchLibraryAssetRecord(entry: LibraryEntry): Promise<AssetRecord> {
+    const existing = this.state.assets[entry.assetId];
+    if (existing) return existing;
+    const { libraryFileUrl } = await import('../library');
+    const res = await fetch(libraryFileUrl(entry, 'file'));
+    if (!res.ok) throw new Error(`에셋을 불러오지 못했어요 (${entry.name})`);
+    const blob = await res.blob();
+    const dataUrl = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(new Error('에셋을 변환하지 못했어요.'));
+      reader.readAsDataURL(blob);
+    });
+    const ext = entry.file.split('.').pop()?.toLowerCase();
+    const mime =
+      blob.type === 'image/png' || ext === 'png'
+        ? 'image/png'
+        : blob.type === 'image/webp' || ext === 'webp'
+          ? 'image/webp'
+          : ext === 'gif'
+            ? 'image/gif'
+            : 'image/jpeg';
+    const record: AssetRecord = {
+      id: entry.assetId,
+      name: entry.name,
+      mime,
+      dataUrl,
+      width: entry.width,
+      height: entry.height,
+      size: blob.size || entry.bytes,
+      createdAt: nowIso(),
+    };
+    const checked = AssetSchema.safeParse(record);
+    if (!checked.success) throw new Error(`에셋 형식이 올바르지 않아요 (${entry.name})`);
+    return checked.data;
+  }
+
+  /**
+   * REV06 reusable library → native image layer.
+   *  - insert: fetch the bundled file once (lazy), store it locally, add an editable image layer
+   *  - replace: swap the selected unlocked image layer's asset and reset its crop
+   */
+  async placeLibraryAsset(entryKey: string, mode: 'insert' | 'replace' = 'insert'): Promise<void> {
+    const { libraryEntryByKey } = await import('../library');
+    const entry = libraryEntryByKey(entryKey);
+    if (!entry) {
+      this.toast('error', '라이브러리 에셋을 찾지 못했어요.');
+      return;
+    }
+    if (mode === 'replace') {
+      const target = this.state.selection
+        .map((id) => this.state.doc.layers.find((l) => l.id === id))
+        .find((l): l is Extract<Layer, { type: 'image' }> => Boolean(l && l.type === 'image' && !l.locked));
+      if (!target) {
+        this.toast('info', '교체할 이미지 레이어를 먼저 선택해 주세요.');
+        return;
+      }
+    }
+    try {
+      const record = await this.fetchLibraryAssetRecord(entry);
+      await this.saveAssetsToStore([record]);
+      if (mode === 'replace') {
+        const target = this.state.selection
+          .map((id) => this.state.doc.layers.find((l) => l.id === id))
+          .find((l): l is Extract<Layer, { type: 'image' }> => Boolean(l && l.type === 'image' && !l.locked));
+        if (!target) return;
+        this.updateDoc((d) => {
+          const layer = d.layers.find((l) => l.id === target.id);
+          if (!layer || layer.type !== 'image' || layer.locked) return false;
+          layer.assetId = record.id;
+          layer.crop = { x: 0, y: 0, w: 1, h: 1 };
+          return true;
+        });
+        this.toast('ok', `선택한 이미지 레이어에 “${entry.name}”을(를) 적용했어요.`);
+        return;
+      }
+      this.addAssetToCanvas(record.id);
+    } catch (error) {
+      this.toast('error', `에셋을 불러오지 못했어요: ${error instanceof Error ? error.message : '오류'}`);
+    }
+  }
+
   /** Remove an asset from the local library when no layer in any project still uses it. */
   async deleteAsset(assetId: string): Promise<void> {
     const asset = this.state.assets[assetId];
@@ -1348,6 +1442,7 @@ export class EditorStore {
       exportMenuOpen: false,
       settingsOpen: false,
       resizeOpen: false,
+    layoutReviewOpen: false,
       zoomMode: 'fit',
       openingTemplate: null,
       agentOpen: false,
@@ -1542,6 +1637,7 @@ export class EditorStore {
         saveState: 'saved',
         zoomMode: 'fit',
         resizeOpen: false,
+    layoutReviewOpen: false,
       });
       this.setAi({ chat: [], chatDrafts: {} });
       this.toast('ok', `복제본(${doc.artboard.width}×${doc.artboard.height})을 만들었어요. 원본은 그대로 있어요.`);
@@ -1564,7 +1660,8 @@ export class EditorStore {
       return r.changed;
     });
     if (ok) {
-      this.set({ resizeOpen: false, selection: [] });
+      this.set({ resizeOpen: false,
+    layoutReviewOpen: false, selection: [] });
       this.toast('ok', `비율을 ${width}×${height}로 재구성했어요 · 레이어 ${result.layers}개 유지 · Undo로 되돌리기`);
     } else {
       this.toast('info', '이미 같은 비율이에요.');
@@ -1955,6 +2052,32 @@ export class EditorStore {
     this.set({ resizeOpen: true, exportMenuOpen: false, mobileChatOpen: false });
   }
 
+  openLayoutReview(): void {
+    this.set({ layoutReviewOpen: true, exportMenuOpen: false, mobileChatOpen: false, selection: [] });
+  }
+
+  closeLayoutReview(): void {
+    this.set({ layoutReviewOpen: false });
+  }
+
+  /** Apply the bounded, single-pass layout auto-fix to the open document (Undo restores it). */
+  applyLayoutAutoFix(): { fixes: number; remaining: number } | null {
+    const result = autoFixLayout(this.state.doc, this.state.assets, { measureText: createCanvasTextMeasure() });
+    if (!result.fixes.length) return { fixes: 0, remaining: result.remaining.length };
+    const active = Math.min(this.state.doc.activePageIndex ?? 0, Math.max(0, result.doc.pages.length - 1));
+    this.updateDoc((d) => {
+      d.pages = structuredClone(result.doc.pages);
+      const page = d.pages[active];
+      if (page) {
+        d.artboard = { ...page.artboard };
+        d.layers = structuredClone(page.layers);
+      }
+      return true;
+    });
+    this.toast('ok', `레이아웃 자동 보정 ${result.fixes.length}건을 적용했어요 · 남은 항목 ${result.remaining.length}건`);
+    return { fixes: result.fixes.length, remaining: result.remaining.length };
+  }
+
   closeResize(): void {
     this.set({ resizeOpen: false });
   }
@@ -2168,7 +2291,7 @@ export class EditorStore {
       );
       await this.saveAssetsToStore(result.drafts.flatMap((d) => d.assets));
       const { cards, payloads } = await this.buildDraftCards(result.drafts);
-      const assistant = newMessage('assistant', result.direction, { kind: 'drafts', drafts: cards });
+      const assistant = newMessage('assistant', result.direction + warningSuffix(result.warnings), { kind: 'drafts', drafts: cards });
       const fresh = this.state.ai.homeChat;
       this.setAi({
         homeChat: replaceMessage(fresh, pending.id, assistant),
@@ -2250,7 +2373,7 @@ export class EditorStore {
       if (result.scope === 'full' && result.drafts?.length) {
         await this.saveAssetsToStore(result.drafts.flatMap((d) => d.assets));
         const { cards, payloads } = await this.buildDraftCards(result.drafts);
-        const assistant = newMessage('assistant', result.direction, { kind: 'drafts', drafts: cards });
+        const assistant = newMessage('assistant', result.direction + warningSuffix(result.warnings), { kind: 'drafts', drafts: cards });
         const nextChat = replaceMessage(this.state.ai.chat, pending.id, assistant);
         this.setAi({
           chat: nextChat,
@@ -2277,7 +2400,7 @@ export class EditorStore {
           { history: true, source: 'ui' },
         );
       }
-      const assistant = newMessage('assistant', result.direction, { kind: 'edit' });
+      const assistant = newMessage('assistant', result.direction + warningSuffix(result.warnings), { kind: 'edit' });
       const nextChat = replaceMessage(this.state.ai.chat, pending.id, assistant);
       this.setAi({ chat: nextChat, busy: false, stage: null, error: null });
       if (changed) await this.persistNow();
@@ -2616,7 +2739,7 @@ export class EditorStore {
             directions.push({
               id: uid('dir'),
               label: d.label,
-              description: result.direction,
+              description: result.direction + warningSuffix(result.warnings),
               source: 'byok',
               previewDataUrl: await renderThumbnail(d.doc, this.state.assets, 560),
               doc: d.doc,
@@ -2670,7 +2793,7 @@ export class EditorStore {
         directions.push({
           id: uid('dir'),
           label: d.label,
-          description: result.direction,
+          description: result.direction + warningSuffix(result.warnings),
           source: 'byok',
           previewDataUrl: await renderThumbnail(d.doc, this.state.assets, 560),
           doc: d.doc,
@@ -2807,30 +2930,38 @@ export class EditorStore {
         this.toast('ok', `로컬 레이아웃으로 ${specs.length}페이지 캠페인 세트를 만들었어요 (AI 미사용).`);
         return;
       }
-      const pages: Array<{ name: string; artboard: DesignDocument['artboard']; layers: Layer[] }> = [];
-      const brief = [input.headline, input.sub, input.cta].filter((v) => v.trim()).join(' / ');
-      for (const ratioId of input.ratios) {
-        const ratio = ratioById(ratioId);
-        const result = await generateDesigns(
-          {
-            prompt: `캠페인 세트 · ${name}: ${brief || input.brandName}`,
-            artboard: { width: ratio.width, height: ratio.height },
-            brandKit: kit,
-            name: ratio.name,
-          },
-          { config: this.geminiConfig(), decodeImage: measureImageDataUrl },
-        );
-        const draft = result.drafts[0];
-        if (!draft) continue;
-        await this.saveAssetsToStore(draft.assets);
-        pages.push({ name: `${ratio.ratio} · ${draft.label}`, artboard: draft.doc.artboard, layers: draft.doc.layers });
-      }
+      // REV06 Phase 2 — ONE art direction + SHARED visual assets reused and
+      // re-framed per ratio (previously: generateDesigns per ratio + discarded drafts).
+      this.toast('info', '캠페인 방향과 공용 비주얼을 설계하는 중…', 30000);
+      const result = await generateCampaignSet(
+        {
+          brandName: input.brandName,
+          headline: input.headline,
+          sub: input.sub,
+          cta: input.cta,
+          ratios: input.ratios,
+          brandKit: kit,
+          name,
+        },
+        { config: this.geminiConfig(), decodeImage: measureImageDataUrl },
+      );
+      await this.saveAssetsToStore(result.assets);
+      const pages: Array<{ name: string; artboard: DesignDocument['artboard']; layers: Layer[] }> = result.pages.map((p) => ({
+        name: `${p.ratioLabel} · ${p.name}`,
+        artboard: { width: p.artboard.width, height: p.artboard.height, background: p.background },
+        layers: p.layers,
+      }));
       if (!pages.length) {
         this.toast('error', 'AI가 페이지를 만들지 못했어요. 다시 시도해 주세요.');
         return;
       }
       await this.createProjectFromPages(`${name} 캠페인 세트`, pages, kit?.id ?? null);
-      this.toast('ok', `BYOK Gemini로 ${pages.length}페이지 캠페인 세트를 만들었어요.`);
+      const warnNote = result.warnings.length ? ` · 참고: ${result.warnings[0]}` : '';
+      this.toast(
+        'ok',
+        `BYOK Gemini로 ${pages.length}페이지 캠페인 세트를 만들었어요 · 공용 비주얼 ${result.assets.length}개 재사용${warnNote}`,
+        result.warnings.length ? 8000 : undefined,
+      );
     } catch (error) {
       this.toast('error', `캠페인 세트를 만들지 못했어요: ${error instanceof Error ? error.message : '오류'} · 기존 프로젝트는 그대로예요.`, 7000);
     }
@@ -2858,6 +2989,10 @@ export class EditorStore {
     this.state = initialState();
     for (const listener of this.listeners) listener();
   }
+}
+
+export function warningSuffix(warnings?: string[]): string {
+  return warnings && warnings.length ? `\n\n${warnings.join('\n')}` : '';
 }
 
 export const editorStore = new EditorStore();

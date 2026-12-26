@@ -15,12 +15,12 @@ import {
   waitSaved,
 } from './helpers';
 
-test.describe('U08 — 124-template library integrity and export/security boundaries', () => {
+test.describe('U08 — 145-template library integrity and export/security boundaries', () => {
   test('all 24 R1.0 templates + a sample of R1.1–R3.0 templates open as complete editable projects (text + shape + photo layers inside the artboard)', async ({ page }) => {
     test.setTimeout(480_000);
     const tracker = trackPage(page);
     await openHome(page);
-    await expect(page.locator('.template-grid .template-card')).toHaveCount(124);
+    await expect(page.locator('.template-grid .template-card')).toHaveCount(145);
 
     const cards = await page.locator('.template-grid .template-card').evaluateAll((els) =>
       els.map((e) => ({
@@ -28,10 +28,10 @@ test.describe('U08 — 124-template library integrity and export/security bounda
         title: (e.querySelector('.template-info strong')?.textContent || '').trim(),
       })),
     );
-    expect(cards).toHaveLength(124);
-    expect(new Set(cards.map((c) => c.id)).size).toBe(124);
+    expect(cards).toHaveLength(145);
+    expect(new Set(cards.map((c) => c.id)).size).toBe(145);
 
-    // every R1.0 template (24) + first & last of each new R1.1–R3.0 shelf (10) — the full 124-document audit runs in unit tests
+    // every R1.0 template (24) + first & last of each new shelf (10) — the full 145-document audit runs in unit tests
     const sampleIds = await page.evaluate(() => {
       const out: string[] = [];
       for (const sec of ['sns', 'poster', 'product', 'banner', 'cover', 'invite']) {
@@ -96,12 +96,20 @@ test.describe('U08 — 124-template library integrity and export/security bounda
     }
 
     // opening the same template twice creates two independent project copies (library untouched)
-    await page.getByTestId('template-aurora-poster').click();
-    await expect(page.locator('[data-testid="canvas-host"] .canvas-container')).toBeVisible({ timeout: 25000 });
+    const beforeCopies = (await readIdbProjects(page)).filter((p) => p.name === 'AURORA 퍼퓸 포스터').length;
+    for (let k = 0; k < 2; k += 1) {
+      await page.getByTestId('template-aurora-poster').click();
+      await expect(page.locator('[data-testid="canvas-host"] .canvas-container')).toBeVisible({ timeout: 25000 });
+      await expect(page.locator('.doc-name')).toHaveValue('AURORA 퍼퓸 포스터');
+      if (k === 0) {
+        await page.getByTestId('home-button').click();
+        await expect(page.getByTestId('home-screen')).toBeVisible();
+      }
+    }
     const projects = await readIdbProjects(page);
     const auroras = projects.filter((p) => p.name === 'AURORA 퍼퓸 포스터');
-    expect(auroras).toHaveLength(2);
-    expect(new Set(auroras.map((p) => p.id)).size).toBe(2);
+    expect(auroras).toHaveLength(beforeCopies + 2);
+    expect(new Set(auroras.map((p) => p.id)).size).toBe(beforeCopies + 2);
     expect(auroras[0].doc.layers.map((l: any) => l.id).sort()).not.toEqual(auroras[1].doc.layers.map((l: any) => l.id).sort());
     expect(tracker.externalRequests).toEqual([]);
     expect(tracker.pageErrors).toEqual([]);

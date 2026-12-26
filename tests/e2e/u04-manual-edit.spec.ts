@@ -31,7 +31,7 @@ test.describe('U04 — optional direct editing (on-demand edit panel)', () => {
     await page.getByTestId('edit-toggle').click();
     await expect(page.getByTestId('edit-drawer')).toBeVisible();
     await expect(page.getByTestId('tab-layers')).toHaveAttribute('aria-selected', 'true');
-    expect((await layerNames(page)).length).toBe(10);
+    expect((await layerNames(page)).length).toBe(11);
 
     // ---------- add text + edit its properties ----------
     await openAddMenu(page);

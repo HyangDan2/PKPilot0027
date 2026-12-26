@@ -50,14 +50,25 @@ function sampleDoc(family: string) {
   };
 }
 
-describe('REV04 font catalog (data registry, lazy OFL families)', () => {
-  it('expands from a fixed enum to 60 bundled families: 27 Korean-capable + 33 Latin', () => {
-    expect(BUNDLED_FONTS.length).toBe(60);
-    expect(KOREAN_FONTS.length).toBe(27);
-    expect(LATIN_FONTS.length).toBe(33);
-    // 100+ is the long-term #5 target; the bundled count is reported honestly, never padded.
-    expect(BUNDLED_FONTS.length).toBeLessThan(100);
+describe('REV04 → REV06 font catalog (data registry, lazy OFL families)', () => {
+  it('REV06 hits the R1.1 font target: 120 bundled families — 39 Korean-capable + 81 Latin', () => {
+    expect(BUNDLED_FONTS.length).toBe(120);
+    expect(KOREAN_FONTS.length).toBe(39);
+    expect(LATIN_FONTS.length).toBe(81);
+    expect(BUNDLED_FONTS.length).toBeGreaterThanOrEqual(100);
+    expect(KOREAN_FONTS.length).toBeGreaterThanOrEqual(20);
     expect(new Set(FONT_CATALOG.map((f) => f.family)).size).toBe(FONT_CATALOG.length);
+    // every bundled family is a distinct real family (no weight-duplication padding)
+    expect(new Set(BUNDLED_FONTS.map((f) => f.id)).size).toBe(BUNDLED_FONTS.length);
+    // Noto Sans KR was promoted from a legacy alias to a real bundled OFL family
+    const noto = BUNDLED_FONTS.find((f) => f.family === 'Noto Sans KR');
+    expect(noto).toBeTruthy();
+    expect(noto!.files.length).toBeGreaterThan(0);
+    expect(noto!.variable).toBe(true);
+    // REV06 additions: all 12 new Korean families + 48 Latin families are bundled
+    for (const family of ['Asta Sans', 'Cute Font', 'Diphylleia', 'Gasoek One', 'Grandiflora One', 'Moirai One', 'Orbit', 'Single Day', 'Stylish', 'Roboto', 'Open Sans', 'Lato', 'Montserrat', 'Spectral', 'EB Garamond', 'Bungee', 'Dancing Script', 'Space Mono']) {
+      expect(BUNDLED_FONTS.some((f) => f.family === family), family).toBe(true);
+    }
   });
 
   it('every bundled family has license + source + hashed local woff2 files that exist on disk', () => {

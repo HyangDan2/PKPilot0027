@@ -27,7 +27,7 @@ test.describe('U13 — mobile R1.1–R3.0 (390×844)', () => {
     // ratio chip + favorites live in the compact filter sheet (REV04)
     await openGalleryFilters(page);
     await page.getByTestId('ratio-16x9').tap();
-    await expect(page.getByTestId('gallery-count')).toHaveText('34종');
+    await expect(page.getByTestId('gallery-count')).toHaveText('42종');
     await page.getByTestId('ratio-all').tap();
     await closeGalleryFilters(page);
     await page.getByTestId('template-favorite-design-tip-thumb').tap();

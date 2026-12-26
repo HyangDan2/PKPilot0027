@@ -52,7 +52,7 @@ test.describe('U15 — REV04 simple-but-strong UI', () => {
     await expect(page.getByTestId('ratio-all')).toHaveCount(0);
     await openGalleryFilters(page);
     await expect(page.locator('[data-testid="gallery-filter-panel"]')).toBeVisible();
-    await expect(page.getByTestId('gallery-count')).toContainText('124');
+    await expect(page.getByTestId('gallery-count')).toContainText('145');
     await expect(page.getByTestId('ratio-all')).toBeVisible();
     await expect(page.getByTestId('favorites-only')).toBeVisible();
     await page.keyboard.press('Escape');

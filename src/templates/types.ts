@@ -15,7 +15,8 @@ export type TemplateCategoryId =
   | 'thumb'
   | 'cover'
   | 'invite'
-  | 'brand';
+  | 'brand'
+  | 'presentation';
 
 export type TemplateRatio = '1:1' | '4:5' | '16:9' | '9:16';
 
@@ -41,12 +42,16 @@ export interface TemplateMeta {
   prompt: string;
   keywords: string[];
   featured?: boolean;
-  /** 'r1.0' = hand-authored template inherited from R1.0; 'r1.1-r3.0' = new curated layout. */
-  source: 'r1.0' | 'r1.1-r3.0';
+  /** 'r1.0' = R1.0 originals; 'r1.1-r3.0' = R1.1–R3.0 first pack (124); 'rev06' = REV06 content pack & presentation decks. */
+  source: 'r1.0' | 'r1.1-r3.0' | 'rev06';
   /** Keys into `ART` (src/templates/art.ts). */
   art: string[];
   /** Optional campaign-series label shown on the card (e.g. AURORA 캠페인 01). */
   series?: string;
+  /** Campaign-series group key used to group derivatives in Home curation/search. */
+  seriesId?: string;
+  /** Number of pages (presentation decks; single-page templates leave this undefined). */
+  pages?: number;
 }
 
 /** A fully materialised template: meta + asset files + editable document. */
