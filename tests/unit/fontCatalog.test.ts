@@ -106,12 +106,13 @@ describe('REV04 font catalog (data registry, lazy OFL families)', () => {
   });
 });
 
-describe('REV04 art catalog scale-up', () => {
-  it('holds 73 original plates (21 photos + 12 R1.1 graphics + 40 REV04 plates) with files on disk', async () => {
+describe('REV04–REV05 art catalog scale-up', () => {
+  it('holds 74 original plates (21 photos + 12 R1.1 graphics + 40 REV04 plates + 1 REV05 blueprint) with files on disk', async () => {
     const { ART } = await import('../../src/templates/registry');
     const keys = Object.keys(ART);
-    expect(keys.length).toBe(73);
-    expect(new Set(Object.values(ART).map((a) => a.id)).size).toBe(73);
+    expect(keys.length).toBe(74);
+    expect(new Set(Object.values(ART).map((a) => a.id)).size).toBe(74);
+    expect(ART['arch-blueprint']).toMatchObject({ file: 'templates/art/gen-arch-blueprint.jpg', width: 1400, height: 1400 });
     for (const [key, a] of Object.entries(ART)) {
       const abs = path.join(REPO, 'public', a.file);
       expect(fs.existsSync(abs), `${key} ${a.file}`).toBe(true);

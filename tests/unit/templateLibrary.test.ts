@@ -7,7 +7,9 @@ import {
   TEMPLATE_CATEGORIES,
   TEMPLATE_META,
   categoryById,
+  findTemplateMeta,
   loadAllTemplates,
+  loadTemplate,
   metaByCategory,
   ratiosInCatalog,
   searchTemplates,
@@ -26,6 +28,8 @@ const OLD_EDITORIAL = [
   'mesh-warm', 'mesh-ocean', 'mesh-iris', 'mesh-sage', 'bauhaus', 'sunrise', 'halftone', 'riso',
   'grid-paper', 'aurora-ribbon', 'ink-brush', 'checker-pop',
 ];
+/** REV05 original plate (blueprint elevation) — added on top of the 40 REV04 plates. */
+const REV05_PLATES = ['arch-blueprint'];
 
 /** Normalised layout signature: where text/images sit, their hierarchy and alignment. */
 function layoutSignature(doc: DesignDocument): string {
@@ -151,19 +155,68 @@ describe('R1.1–R3.0 curated template library (124 templates)', () => {
     expect(categoryById('brand').label).toContain('브랜드');
   });
 
-  it('every shelf mixes photo-led and graphic-led designs (70+ of the 73 art assets are used, all 40 REV04 plates included)', async () => {
+  it('every shelf mixes photo-led and graphic-led designs (70+ of the 74 art assets are used, all 40 REV04 plates + REV05 plate included)', async () => {
     const all: TemplateDesign[] = await loadAllTemplates();
     const used = new Set(all.flatMap((t) => t.art));
     const artKeys = Object.keys(ART);
-    expect(artKeys.length).toBeGreaterThanOrEqual(73);
-    expect(used.size).toBeGreaterThanOrEqual(65);
-    const rev04 = artKeys.filter((k) => !OLD_EDITORIAL.includes(k) && !LEGACY_PHOTO_KEYS.includes(k));
+    expect(artKeys.length).toBeGreaterThanOrEqual(74);
+    expect(used.size).toBeGreaterThanOrEqual(66);
+    const rev04 = artKeys.filter((k) => !OLD_EDITORIAL.includes(k) && !LEGACY_PHOTO_KEYS.includes(k) && !REV05_PLATES.includes(k));
     expect(rev04.length).toBe(40);
     for (const key of rev04) expect(used.has(key), `REV04 asset used: ${key}`).toBe(true);
+    for (const key of REV05_PLATES) expect(used.has(key), `REV05 asset used: ${key}`).toBe(true);
     for (const cat of TEMPLATE_CATEGORIES) {
       const items = all.filter((t) => t.category === cat.id);
       const withPhoto = items.filter((t) => t.doc.layers.some((l) => l.type === 'image' && t.art.some((k) => ART[k].id === l.assetId && !k.startsWith('gen-'))));
       expect(withPhoto.length, cat.id).toBeGreaterThanOrEqual(1);
     }
+  });
+});
+
+describe('REV05 — art direction polish', () => {
+  it('t087 cooking uses the pasta photo, t093/t099 architecture covers are genuinely distinct, AURORA is an explicit campaign series', async () => {
+    const cooking = await loadTemplate('cooking-episode-thumb');
+    expect(cooking?.art).toEqual(['pasta']);
+    expect(cooking?.doc.layers.some((l) => l.type === 'image' && cooking!.art.some((k) => ART[k].id === (l as { assetId?: string }).assetId))).toBe(true);
+
+    const archPortfolio = await loadTemplate('architecture-cover');
+    const archProposal = await loadTemplate('architect-proposal-cover');
+    expect(archPortfolio?.art).toEqual(['arch']);
+    expect(archProposal?.art).toEqual(['arch-blueprint']);
+    expect(archPortfolio!.doc.artboard.background).not.toBe(archProposal!.doc.artboard.background);
+    const fontsOf = (t: TemplateDesign) => [...new Set(t.doc.layers.filter((l) => l.type === 'text').map((l) => (l as { fontFamily: string }).fontFamily))].sort();
+    expect(fontsOf(archPortfolio!)).not.toEqual(fontsOf(archProposal!));
+
+    // AURORA campaign series: numbered and labeled, with distinct composition/colorway per piece
+    expect(findTemplateMeta('aurora-poster')?.series).toBe('AURORA 캠페인 01');
+    expect(findTemplateMeta('aurora-edp-perfume-ad')?.series).toBe('AURORA 캠페인 02');
+    expect(findTemplateMeta('aurora-note-detail')?.series).toBe('AURORA 캠페인 03');
+    expect(TEMPLATE_META.filter((m) => m.series).map((m) => m.id)).toEqual([
+      'aurora-poster',
+      'aurora-edp-perfume-ad',
+      'aurora-note-detail',
+    ]);
+    const note = await loadTemplate('aurora-note-detail');
+    expect(note!.art).toEqual([]);
+    expect(note!.doc.layers.some((l) => l.type === 'image')).toBe(false);
+    const ad = await loadTemplate('aurora-edp-perfume-ad');
+    expect(ad!.doc.artboard.background).toBe('#0B2A24');
+    const poster = await loadTemplate('aurora-poster');
+    expect(poster!.doc.artboard.background).toBe('#140D24');
+
+    // AURORA poster typography refinement stays on editable text layers
+    const title = poster!.doc.layers.find((l) => l.type === 'text' && (l as { text: string }).text === 'AURORA') as { letterSpacing: number; fontSize: number };
+    expect(title.letterSpacing).toBe(14);
+    expect(poster!.doc.layers.some((l) => l.type === 'text' && (l as { text: string }).text === '겨울의 첫 빛을 담은')).toBe(true);
+    expect(poster!.doc.layers.some((l) => l.type === 'text' && (l as { text: string }).text === '오 드 퍼퓸')).toBe(true);
+    expect(poster!.doc.layers.some((l) => l.type === 'text' && (l as { text: string }).text === '₩128,000')).toBe(true);
+  });
+
+  it('the weakest repeated layouts were diversified (t121 renewal no longer repeats the rust-bauhaus plate)', async () => {
+    const renewal = await loadTemplate('brand-renewal-card');
+    const numbers = await loadTemplate('brand-numbers-card');
+    expect(renewal?.art).toEqual(['dunes-warm']);
+    expect(numbers?.art).toEqual(['rust-bauhaus']);
+    expect(renewal!.doc.artboard.background).not.toBe(numbers!.doc.artboard.background);
   });
 });

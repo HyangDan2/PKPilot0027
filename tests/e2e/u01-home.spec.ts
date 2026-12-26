@@ -32,14 +32,21 @@ test.describe('U01 — gallery-first home (PC)', () => {
     const ids = await page.locator('.template-grid .template-card').evaluateAll((els) => els.map((e) => e.getAttribute('data-template-id')));
     expect(new Set(ids).size).toBe(124);
 
-    // Featured showcase is above the fold on 1440×900 — the gallery is the star right under the prompt.
+    // Featured showcase is above the fold on 1440×900 — the whole uniform row of 4 artworks is fully visible.
     const fold = await page.evaluate(() => {
+      const cards = [...document.querySelectorAll('.gallery-featured .template-card')].map((c) => c.getBoundingClientRect());
       const hero = document.querySelector('.featured-hero .template-media') as HTMLElement;
       const r = hero.getBoundingClientRect();
-      return { top: r.top, h: r.height, vh: window.innerHeight };
+      return {
+        top: r.top,
+        h: r.height,
+        vh: window.innerHeight,
+        fullyVisible: cards.filter((c) => c.top >= 0 && c.bottom <= window.innerHeight).length,
+      };
     });
     expect(fold.top).toBeLessThan(fold.vh - 250);
-    expect(fold.h).toBeGreaterThan(300);
+    expect(fold.h).toBeGreaterThanOrEqual(200);
+    expect(fold.fullyVisible, 'all 4 featured artworks fit in the first viewport').toBe(4);
 
     // no dev-tool jargon / metric counters in visible copy
     const bodyText = await page.locator('body').innerText();
@@ -209,7 +216,7 @@ test.describe('U01 — gallery-first home (PC)', () => {
     const names = await layerNames(page);
     expect(names).toContain('제목');
     expect(names).toContain('배경 아트');
-    expect(names.length).toBe(8);
+    expect(names.length).toBe(10);
     await page.getByTestId('close-edit').click();
     await saveShot(page, 'u01-template-studio-1440x900.png');
 

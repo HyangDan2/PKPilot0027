@@ -157,11 +157,11 @@ R1.1–R3.0 템플릿 100종이 같은 사진 8종(퍼퓸·커피·꽃·러닝·
 | `blob-pastel` | `gen-blob-pastel.jpg` | 45,870 B | `a3a1fe8ee80e377a…` | brand-services-card |
 | `botanical-line` | `gen-botanical-line.jpg` | 69,963 B | `01bf2bf20d9e42c2…` | bloom-care-detail |
 | `cafe-tile` | `gen-cafe-tile.jpg` | 63,140 B | `0c23ab3867f70dd8…` | cafe-review-thumb |
-| `citrus-pop` | `gen-citrus-pop.jpg` | 120,080 B | `112783cbae3f2181…` | cooking-episode-thumb |
+| `citrus-pop` | `gen-citrus-pop.jpg` | 120,080 B | `112783cbae3f2181…` | sunpress-juice-sns |
 | `coin-gold` | `gen-coin-gold.jpg` | 42,723 B | `2287ae20f69fac45…` | 10th-anniversary-invite |
 | `diagonal-ink` | `gen-diagonal-ink.jpg` | 75,206 B | `a8f9ba23c0a67bc7…` | risoprint-workshop-poster |
 | `dots-navy` | `gen-dots-navy.jpg` | 104,561 B | `59fb39810fc0633a…` | ai-research-cover |
-| `dunes-warm` | `gen-dunes-warm.jpg` | 26,461 B | `354258ba03a0b8e2…` | sunrise-tour-banner |
+| `dunes-warm` | `gen-dunes-warm.jpg` | 26,461 B | `354258ba03a0b8e2…` | sunrise-tour-banner, brand-renewal-card |
 | `emerald-leaf` | `gen-emerald-leaf.jpg` | 41,120 B | `14ed69e9b90381e0…` | bloom-story-class |
 | `fold-cream` | `gen-fold-cream.jpg` | 20,366 B | `b81e343a28bf1579…` | housewarming-invite |
 | `frame-brass` | `gen-frame-brass.jpg` | 54,501 B | `cb6e61c7ac571487…` | brand-book-cover |
@@ -179,7 +179,7 @@ R1.1–R3.0 템플릿 100종이 같은 사진 8종(퍼퓸·커피·꽃·러닝·
 | `petals-blush` | `gen-petals-blush.jpg` | 37,598 B | `1ba95e24b3bd9f00…` | one-day-class-invite |
 | `postmark-ink` | `gen-postmark-ink.jpg` | 55,200 B | `0ec8961e00df6869…` | vintage-archive-sale-banner |
 | `riso-circles` | `gen-riso-circles.jpg` | 54,552 B | `080d1eb1b1e58517…` | brand-process-card |
-| `rust-bauhaus` | `gen-rust-bauhaus.jpg` | 44,726 B | `394f9c9af69459ce…` | brand-numbers-card, brand-renewal-card |
+| `rust-bauhaus` | `gen-rust-bauhaus.jpg` | 44,726 B | `394f9c9af69459ce…` | brand-numbers-card |
 | `stars-night` | `gen-stars-night.jpg` | 46,229 B | `64c8421980330119…` | gallery-night-story |
 | `stripe-retro` | `gen-stripe-retro.jpg` | 48,322 B | `40601e04ec0d7c1c…` | workshop-deck-cover |
 | `sunburst-sand` | `gen-sunburst-sand.jpg` | 69,416 B | `e9870b1eeb9065cb…` | brand-thanks-card |
@@ -191,7 +191,21 @@ R1.1–R3.0 템플릿 100종이 같은 사진 8종(퍼퓸·커피·꽃·러닝·
 | `window-light` | `gen-window-light.jpg` | 31,436 B | `71a23b9ecf167219…` | seoul-vlog-thumb |
 
 - **라이선스·출처**: 40종 전부 HD2Lab 자체 제작(절차적 벡터풍 그래픽)이며 제3자 사진·스톡·브랜드·인물·워터마크가 없습니다. API 키·Live AI 생성 결과가 아닙니다.
-- **배치**: 40종 모두 템플릿 124종 중 최소 1종 이상에 실제 배치되었습니다(테스트 `fontCatalog.test.ts`가 40종 사용 여부를 강제). 자산 풀은 21장 사진 + 12종 R1.1 그래픽 + 40종 REV04 = **73종**입니다.
+- **배치**: 40종 모두 템플릿 124종 중 최소 1종 이상에 실제 배치되었습니다(테스트 `fontCatalog.test.ts`·`templateLibrary.test.ts`가 사용 여부를 강제). 자산 풀은 21장 사진 + 12종 R1.1 그래픽 + 40종 REV04 + 1종 REV05 = **74종**입니다.
 - **인쇄물 CTA 관례 분리**: 웹 CTA 알약(pill)은 디지털 매체(SNS·스토리·배너·썸네일)에만 남기고, 포스터는 각진 테두리 `stamp`, 메뉴·초대·표지·상품광고·브랜드 카드는 구분선+활자 `note`, 상세 페이지는 각진 채움 `stamp`로 바꿨습니다(`src/templates/layouts/kit.ts`의 `stamp()`·`note()`). R1.0 인쇄 템플릿(t05·t07·t09·t10·t12·t22·t23)도 같은 관례로 정리했습니다.
 - **재렌더**: `node tools/thumbs/render.mjs --mode both` → 썸네일 124장(`public/templates/thumbs/*.webp`) + 대표 콘택트 시트 `docs/template-contact-sheet-rev04.jpg`.
 - REV04에서 템플릿 아트 재배치는 카탈로그(`src/templates/catalog.data.ts`의 art 배열·설명)와 레이아웃 `pic()` 키를 함께 바꿔 메타와 렌더가 일치하도록 했습니다. 템플릿 id·레이어 구조·v2 문서 호환은 유지합니다.
+
+---
+
+## 8. REV05 오리지널 플레이트 1종 — `public/templates/art/gen-arch-blueprint.jpg` (1400×1400, 자체 제작)
+
+건축 제안서 표지(t099 `architect-proposal-cover`)가 R1.0 건축 포트폴리오(t093 `architecture-cover`)와 같은 `arch.jpg` 파사드 + 검정 좌측 타이틀 구도를 반복하던 문제를 끊기 위한 **블루프린트 입면 도면 플레이트 1종**입니다. 글자·얼굴·로고 없이 격자·치수선·계단식 입면만 절차적으로 그립니다(Canvas 2D API, 헤드리스 Chromium). 생성 스크립트: `tools/assets/gen-rev05-assets.mjs`.
+
+| 키 | 파일 | 크기 | SHA-256(앞 16) | 배치 템플릿 |
+| --- | --- | --- | --- | --- |
+| `arch-blueprint` | `gen-arch-blueprint.jpg` | 157,660 B | `e83b37fa95faac41…` | architect-proposal-cover |
+
+- **라이선스·출처**: HD2Lab 자체 제작(절차적 벡터풍 그래픽), 제3자 사진·스톡·브랜드·인물·워터마크 0. API 키·Live AI 생성 결과가 아닙니다.
+- **REV05 아트 재배치**: t087 `cooking-episode-thumb`는 `citrus-pop` → `pasta` 사진으로 교체(파스타 요리 주제와 일치), `citrus-pop`은 주스 카드 t010 `sunpress-juice-sns`로 이동. t093 건축 포트폴리오 표지는 웜 아이보리+테라코타 에디토리얼 구도로, t099 건축 제안서 표지는 블루프린트 구도로 전면 재설계. AURORA 3종(t025 포스터·t046 광고·t079 상세)은 **`AURORA 캠페인 01–03` 시리즈로 카탈로그에 명시**하고, t046은 에메랄드 프레임 광고, t079는 사진 없는 편집형 노트 피라미드로 팔레트·구성·시각을 분리했습니다. t121 `brand-renewal-card`는 `rust-bauhaus`(t117과 중복) → `dunes-warm` 샌드 그라데이션 띠 구도로 변경했습니다.
+- **재렌더**: `node tools/thumbs/render.mjs --mode both --out /workspace/work/pk27-rev05-evidence` → 썸네일 124장 + `contact-sheet-rev05.jpg`(증거 폴더). `docs/template-contact-sheet-rev04.jpg`는 REV04 시점 스냅샷으로 유지합니다.

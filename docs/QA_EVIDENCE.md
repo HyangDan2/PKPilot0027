@@ -1,3 +1,96 @@
+# QA 증거 기록 — PKPilot0027 #5 REV05 (UI 마감 · 아트 정련)
+
+> 이 문서의 **맨 앞부분이 REV05 최종 기록**입니다. REV04·REV02·R1.1–R3.0 기록은 아래에 이력으로 보존되어 있습니다.
+
+## REV05 — 메타
+
+- 근거: `HyangDan2/PKPilot0027#5` 코멘트 `issuecomment-8090667447` (REV05 — UI 마감·아트 정련) · `handoffs/✨-pkpilot0027-5-rev05-ui-마감-아트-정련/plan.md`
+- 브랜치: `feat/r11-r30-creative-studio` (base `e33673911c20460595c567c88683c1e925d1c182`) · **Draft PR #6** (`DO NOT MERGE`) — `main`·Pages·Release·`.github/`·Draft PR #4 미변경
+- 앱 버전: `1.5.0-rev05.polish` (정직한 사전 릴리스 표기, GA/R3.0 승인 아님)
+- 실행일: 2026-12-26 (KST) · 증거 폴더 `/workspace/work/pk27-rev05-evidence/`
+- 환경: Node v22.20.0 · Vite 8.4.5 · TypeScript 5.9.3 · Vitest 5.1.2 · Playwright 1.65.1 (Chromium 1259 헤드리스)
+
+## REV05 — 명령 결과
+
+| 항목 | 명령 | 결과 |
+| --- | --- | --- |
+| TypeScript | `npm run typecheck` | **PASS** (오류 0) — `logs/typecheck.log` |
+| 단위 테스트 | `npm run test` | **PASS — 13 files / 109 tests** (REV04 107 + REV05 아트 정련 가드 2) — `logs/unit-rev05.log` |
+| 프로덕션 빌드 | `npm run build` | **PASS** — `logs/build.log` |
+| E2E (Playwright) | `npx playwright test` (배치 7회, `webServer: vite preview` 4179) | **PASS — 16 files / 40 tests** (데스크톱 37 + 모바일 3) — `logs/e2e-A..G.log` |
+| 신규 REV05 E2E | `tests/e2e/u16-rev05-ui.spec.ts` | **PASS — 4 tests** (모바일 홈 placeholder·자동확장·작품 비가림, PC 균형 그리드, 모바일 컴팩트 편집 시트·핸들·Escape·환영 배너 제거, 캠페인 시리즈 라벨·t087 편집 레이어) |
+| 템플릿 렌더 | `node tools/thumbs/render.mjs --mode thumbs` + 14종 배치 full PNG (`scripts/render_full_chunks.py`) | **PASS** — 썸네일 124장 WebP 재생성 + 2000px PNG 124장 → `contact-sheet-rev05.jpg` · `focus-t087-cooking.jpg` · `focus-t093-t099-architecture.jpg` · `focus-t025-t046-t079-aurora.jpg` |
+| PII grep 감사 | 14개 패턴 · repo+evidence 210파일 | **total_matches = 0** — `logs/pii-audit.txt` |
+| **Live BYOK Gemini** | 실키 필요 | **NOT RUN** — 키 없음. `geminiMock` 목 전송 계약 테스트만 통과. 배너 `Live AI NOT RUN` 표기 유지 |
+| **물리 iOS/Android 기기** | — | **NOT RUN** — Chromium iPhone 13 지표 에뮬레이션만 |
+| **main 병합·Pages·Release** | — | **NOT RUN** — Draft PR #6만 갱신 |
+
+### REV05 E2E 40개 (모두 PASS) — `logs/e2e-A..G.log`
+
+- A (13): `u01`(4) · `u04`(1) · `u15`(4) · **`u16`(4 — REV05 UI·아트 가드)**
+- B (7): `u02`(3) · `u03`(2) · `u05`(2)
+- C (3, mobile 390×844): `u06`(2) · `u13`(1)
+- D (7): `u07`(3) · `u09`(1) · `u10`(3)
+- E (7): `u11`(4) · `u12`(3)
+- F (1): `u14`(1)
+- G (2): `u08`(2 — 124 템플릿 무결성·보안 경계)
+
+## REV05 — Before / After 실측 (`metrics/before-metrics.json` → `metrics/after-metrics.json`)
+
+Before는 `e336739` worktree 빌드(`/workspace/.worktrees/pk27-rev05-before`)를 4180에서, After는 최종 빌드를 4179에서 같은 스크립트(`scripts/rev05-capture.mjs`)로 측정했습니다.
+
+| 화면 · 뷰포트 | 지표 | Before | After |
+| --- | --- | --- | --- |
+| 홈 PC 1440×900 | 첫 화면에 **완전히 보이는** 카드 수 | 2 | **4** |
+| 홈 PC 1440×900 | 폴드 위 카드 수(일부 포함) | 4 | **8** |
+| 홈 PC 1440×900 | 대표 4종 썸네일 높이 | 537 / 483 / 421 / 527 (비균일 모자이크) | **252 × 4 (균일 행)** |
+| 홈 PC 1440×900 | 첫 선반(SNS) 카드 상단 y | 1345 | **550** |
+| **홈 모바일 390×844** | placeholder 글자 폭 / 가용 폭 | 382 / 273px → **2줄 잘림** (`scrollH 62` ≠ `clientH 39`) | **128 / 273px → 1줄** (`scrollH 39 = clientH 39`) |
+| 홈 모바일 390×844 | 긴 입력 자동 확장 / 자연 최대높이 | 112px 상한(JS), CSS `max-height: none` | **CSS `max-height: 120px` + 내부 스크롤** (`scrollH 178`, `clientH 120`, `overflow-y: auto`) |
+| 홈 모바일 390×844 | 카드 도구 버튼 ↔ 작품(썸네일) 겹침 | 1,920 px² × 8카드 | **0 px² × 8카드** (캡션 행 전용, 영역 100% 비가림) |
+| 홈 모바일 390×844 | 첫 선반 카드 상단 y | 817 | **771** |
+| **스튜디오 모바일 390×844** | 하단 잘린 환영 배너(`mobile-reply`) | 표시(true) | **미표시(false)** (대화 결과·오류 맥락에서만 표시) |
+| 스튜디오 모바일 390×844 | 편집 시트 높이 / 뷰포트 비율 | 640px / 75.8% | **228px / 27.0%** (`clamp(196px,27dvh,240px)`) |
+| 스튜디오 모바일 390×844 | 시트 위로 보이는 캔버스 높이 | 40px | **433px** (캔버스 458px의 94.5%) |
+| 스튜디오 모바일 390×844 | 핸들 버튼 / 펼침 / Escape | 없음(장식 div) | **있음** · 228→**540px** 펼침 · Escape 1회 접힘(aria=false), 2회 닫힘 |
+| 스튜디오 모바일 390×844 | 편집 시트 배경 딤(`sheet-backdrop`) | true | **false** (캔버스 직접 선택 유지) |
+| 스튜디오 PC 1440×900 | 편집 패널 / 캔버스 | 328px 사이드 · 캔버스 601×751 | **유지** (선택 시 속성 탭 즉시, 5탭+＋+닫기 잘림 수정) |
+| 모든 뷰포트 | 가로 overflow | 0 | **0** |
+
+## REV05 — 구현 요약
+
+1. **모바일 홈 프롬프트** (`HomeScreen.tsx`·`Composer.tsx`·`app.css`): placeholder `예: 겨울 향수 포스터`(128px, 1줄). `useLayoutEffect`+`scrollHeight` 자동 확장, CSS `max-height:120px`(컴팩트 84px) 상한 후 내부 스크롤. `visualViewport` resize/scroll·window resize에서 재측정 + 포커스 필드 `scrollIntoView`로 키보드 열림/닫힘 대응.
+2. **PC 홈 균형 그리드** (`TemplateGallery.tsx`·`app.css`): 2fr 모자이크 대신 대표 4종을 동일 4열 행(썸네일 252px, `object-fit: contain`, 라운드 패널)으로. 첫 화면에 4 대표 + 첫 선반 4 = 8카드, 실제 썸네일 720px WebP·`loading="lazy"` 유지.
+3. **카드 도구 캡션 행 이동**: 즐겨찾기·미리보기 버튼을 썸네일 위 플로팅에서 캡션 행 오른쪽으로 이동(작품·제목과 겹침 0px²). 데스크톱은 호버/포커스, 터치/모바일은 상시 표시·제목 2줄 클램프. 카드에 `AURORA 캠페인 01–03` 시리즈 라벨 추가.
+4. **컴팩트 편집 시트** (`EditDrawer.tsx`·`StudioHeader.tsx`·`Studio.tsx`·`app.css`): 모바일 하단 시트 기본 228px(약 27%) — 탭·핵심 속성만 보이고 캔버스 433px 노출, 딤 배경 제거로 캔버스 직접 선택 유지. 핸들 버튼(탭·드래그 ±26px)으로 540px 펼침/접힘, Escape는 펼침→접힘→닫힘, `×` 닫기. 캔버스에서 요소 선택 후 상단 편집 토글을 누르면 속성 탭이 바로 열림.
+5. **모바일 하단 상태줄**: 템플릿 열기 환영 메시지(`kind: 'text'`)는 `mobile-reply`에서 제외 — 대화 결과(`edit`·`drafts`)·오류일 때만 표시.
+6. **아트 디렉션** (`catalog.data.ts`·`layouts/thumb.ts`·`layouts/cover.ts`·`layouts/product.ts`·`layouts/detail.ts`·`layouts/brand.ts`·`layouts/sns.ts`·`examples/templates/{poster,cover}.ts`):
+   - t087 쿠킹 썸네일: `citrus-pop` → `pasta` 파스타 접시 사진 + EP 배지·어두운 하단 띠·8분 완성 pill. `citrus-pop`은 주스 카드 t010으로 이동.
+   - t093 건축 포트폴리오: 웜 아이보리+테라코타 에디토리얼 구도(대형 Space Grotesk + 우측 파사드 사진 + 테라코타 바). t099 건축 제안서: 신규 `gen-arch-blueprint.jpg`(1400×1400, 157,660 B) 블루프린트 입면 도면 + 흰 제목·치수선·옐로 포인트 — 자산·팔레트·서체·구도 완전 분리.
+   - t025·t046·t079 AURORA: **`AURORA 캠페인 01–03` 시리즈로 명시**(카드 라벨·미리보기 칩·`TemplateMeta.series`). t025는 편집 레이어 타이포 교정(제목 Playfair 158px·자간 14, 한글 부제 2단 분리 + `오 드 퍼퓸` 자간 10, CTA 스탬프·가격 34px·용량 캡션 위계, 10레이어), t046은 에메랄드+골드 프레임 인셋 광고(팔레트·구도 분리), t079는 사진 없는 편집형 노트 피라미드 상세(지속시간·확산·계절 지표 + 가격·CTA).
+   - t121 리뉴얼 공지: t117과 중복이던 `rust-bauhaus` → `dunes-warm` 샌드 그라데이션 띠 + 공지 패널 구도로 변경.
+   - 나머지 124종 콘택트 시트 전수 육안 감사(`contact-sheet-rev05.jpg`), 주제-비주얼 불일치·동일 구도는 위 항목에서 수정. 새 자산은 `tools/assets/gen-rev05-assets.mjs`, `docs/EXAMPLE_ASSETS.md` §8, `src/templates/art.ts`에 정확한 바이트·해시로 기록. 편집 레이어 전면 유지(평면 이미지 대체 0).
+7. **테스트·문서**: `tests/unit/templateLibrary.test.ts` REV05 가드 2건, `fontCatalog.test.ts` 자산 74종, `u01`/`u04` AURORA 10레이어·첫 화면 4대표 완전 노출, 신규 `u16-rev05-ui.spec.ts` 4건, `docs/EXAMPLE_ASSETS.md` §7–8, `package.json`·`APP_VERSION` `1.5.0-rev05.polish`.
+
+## REV05 — NOT RUN · 한계 (정직 표기)
+
+1. **Live BYOK Gemini — NOT RUN**: 실키 없음. 목 전송 계약 테스트만 통과, 화면 배너 `Live AI NOT RUN` 유지.
+2. **물리 iOS/Android 기기 — NOT RUN**: Chromium iPhone 13 지표(390×844, 844×390) 에뮬레이션만. 소프트 키보드 실제 동작은 `visualViewport` 코드 경로·리사이즈 시뮬레이션으로만 확인.
+3. **목표 미달 유지**: 글꼴 60 패밀리(100+ 목표 미달) · 템플릿 124종(300/1000 목표 미달) · 아트 74종.
+4. **124종 전수 재설계 아님**: 콘택트 시트 전수 감사 후 명시된 약점(t087·t093·t099·t025·t046·t079·t121·t010)과 중복 구도를 수정했고, 다른 템플릿의 사진 재사용(예: 카페·세럼 계열)은 구도·용도 차이를 유지했습니다.
+5. **PDF 한글 임베드 없음**(고해상도 래스터, 벡터는 SVG) — REV04와 동일.
+6. **`main` 병합 · Pages · Release 없음**: Draft PR #6만 갱신.
+
+### REV05 증거 파일 (`/workspace/work/pk27-rev05-evidence/`)
+
+- Before→After 동일 화면: `screenshots/before-*` · `screenshots/after-*` — `home-pc-1440x900.png`, `home-mobile-390x844.png`, `home-mobile-390x844-autogrow.png`, `studio-mobile-390x844.png`, `studio-mobile-390x844-edit.png`, `studio-mobile-390x844-edit-expanded.png`, `studio-pc-1440x900.png`, `studio-pc-1440x900-aurora-zoom.png`, `studio-pc-aurora-canvas-zoom.png`
+- 실측: `metrics/before-metrics.json`, `metrics/after-metrics.json`, `logs/capture-before.out`, `logs/capture-after.out`
+- 아트: `contact-sheet-rev05.jpg` (124종), `focus-t087-cooking.jpg`, `focus-t093-t099-architecture.jpg`, `focus-t025-t046-t079-aurora.jpg`, `templates/t001…t124-*.png`
+- 로그: `logs/typecheck.log`, `logs/unit-rev05.log`, `logs/build.log`, `logs/e2e-A..G.log`, `logs/thumbs-rev05.log`, `logs/pii-audit.txt`
+- 스크립트: `scripts/rev05-capture.mjs`, `scripts/render_full_chunks.py`, `scripts/make-contact-sheet-rev05.py`, `scripts/pii-audit.py`
+
+---
+
 # QA 증거 기록 — PKPilot0027 #5 REV04 (UI/UX · 아트 디렉션 교정)
 
 > 이 문서의 **맨 앞부분이 REV04 최종 기록**입니다. R1.1–R3.0·R10 REV02 기록은 아래에 이력으로 보존되어 있습니다.

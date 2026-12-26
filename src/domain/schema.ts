@@ -19,7 +19,7 @@ export const PACKAGE_FORMAT = 'hd2lab.design-package' as const;
 export const PACKAGE_VERSION = 2 as const;
 export const LEGACY_PACKAGE_VERSION = 1 as const;
 export const APP_NAME = 'HD2Lab AI Design Studio';
-export const APP_VERSION = '1.5.0-rev04.rework';
+export const APP_VERSION = '1.5.0-rev05.polish';
 export const DB_NAME = 'hd2-design-studio';
 export const MAX_PAGES = 24;
 
