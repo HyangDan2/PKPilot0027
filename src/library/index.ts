@@ -1,19 +1,22 @@
 import existingRaw from './existing.json';
 import generatedRaw from './generated.json';
+import rev07PhotosRaw from './rev07-photos.json';
+import rev07ChartsRaw from './rev07-charts.json';
 
 /**
- * REV06 — reusable asset library catalog (314 HD2Lab original assets).
+ * Reusable asset library catalog (REV07: 364 HD2Lab original assets).
  *
- * 74 existing R1.0–REV05 plates (photos / backgrounds / textures / patterns /
- * illustrations / frames / badges / decor) + 240 REV06 original plates drawn
- * with the Canvas 2D API (tools/assets/gen-rev06-library.mjs):
- * 32 backgrounds, 26 textures, 30 patterns, 40 illustrations, 50 icons,
- * 16 frames, 16 badges and 30 editable decor elements.
+ * 74 existing R1.0–REV05 plates + 240 REV06 procedural plates + 30 REV07
+ * photography plates (8 industries: gastronomy/cafe, skincare/cosmetics,
+ * fashion/apparel, electronics/workspace, interior/architecture,
+ * travel/nature, fitness/wellness, stationery/books/floral; built by
+ * tools/assets/build_rev07_library.py) + 12 REV07 vector-style chart
+ * components and 8 business icons (tools/assets/gen-rev07-charts.mjs).
  *
  * Every entry is bundled locally under public/ — nothing is fetched from a
  * CDN. Files are loaded lazily only when a thumbnail scrolls into view or the
  * asset is placed on the canvas. Licenses: HD2Lab original, CC0-1.0 dedication
- * (docs/EXAMPLE_ASSETS.md §9, THIRD_PARTY_NOTICES.md).
+ * (docs/EXAMPLE_ASSETS.md §9·§11, THIRD_PARTY_NOTICES.md).
  */
 
 export type LibraryCategory =
@@ -23,6 +26,7 @@ export type LibraryCategory =
   | 'pattern'
   | 'illustration'
   | 'icon'
+  | 'chart'
   | 'frame'
   | 'badge'
   | 'decor';
@@ -62,6 +66,7 @@ export const LIBRARY_CATEGORIES: LibraryCategoryDef[] = [
   { id: 'pattern', label: '패턴' },
   { id: 'illustration', label: '일러스트' },
   { id: 'icon', label: '아이콘' },
+  { id: 'chart', label: '차트' },
   { id: 'frame', label: '프레임' },
   { id: 'badge', label: '배지' },
   { id: 'decor', label: '편집 요소' },
@@ -74,15 +79,18 @@ const CATEGORY_ORDER: Record<LibraryCategory, number> = {
   pattern: 3,
   illustration: 4,
   icon: 5,
-  frame: 6,
-  badge: 7,
-  decor: 8,
+  chart: 6,
+  frame: 7,
+  badge: 8,
+  decor: 9,
 };
 
 const EXISTING = existingRaw as unknown as LibraryEntry[];
 const GENERATED = Object.values(generatedRaw as unknown as Record<string, LibraryEntry>);
+const REV07_PHOTOS = rev07PhotosRaw as unknown as LibraryEntry[];
+const REV07_CHARTS = Object.values(rev07ChartsRaw as unknown as Record<string, LibraryEntry>);
 
-export const LIBRARY: LibraryEntry[] = [...EXISTING, ...GENERATED].sort(
+export const LIBRARY: LibraryEntry[] = [...EXISTING, ...GENERATED, ...REV07_PHOTOS, ...REV07_CHARTS].sort(
   (a, b) => CATEGORY_ORDER[a.category] - CATEGORY_ORDER[b.category] || a.key.localeCompare(b.key),
 );
 

@@ -24,8 +24,8 @@ function koriPoster(meta: TemplateMeta) {
     H('pk', '제목', '고요가 남긴 향', [78, 930, 930, 124], 98, '#2A1B14', t, { w: 700, ls: 1 }),
     Bd('pk', '노트', '오렌지 블로섬 · 시더우드 · 앰버', [84, 1064, 860, 40], 29, '#6B4A33', t, { w: 600 }),
     rule('pk', '구분선', [84, 1124, 912, 1], '#C9B8A2'),
-    T('pk_size', '용량', '50ml · EAU DE PARFUM', [84, 1146, 460, 28], 21, { f: 'Pretendard', w: 600, c: '#7C5E49', ls: 2 }),
-    T('pk_price', '가격', '₩98,000', [84, 1184, 420, 46], 36, { f: 'Playfair Display', w: 700, c: '#2A1B14' }),
+    T('pk_size', '용량', '220g · 45시간 연소 · SOY WAX CANDLE', [84, 1146, 560, 28], 21, { f: 'Pretendard', w: 600, c: '#7C5E49', ls: 2 }),
+    T('pk_price', '가격', '₩58,000', [84, 1184, 420, 46], 36, { f: 'Playfair Display', w: 700, c: '#2A1B14' }),
     ...stamp('pk_cta', '지금 만나보기', [756, 1176, 240, 68], '#2A1B14', t, { size: 24, r: 4 }),
     T('pk_place', '매장', 'MAISON KŌRI · 서울시 강남구', [84, 1284, 700, 28], 20, { w: 500, c: '#7C5E49', ls: 1 }),
   ]);
@@ -76,10 +76,10 @@ function koriSns(meta: TemplateMeta) {
     T('ks_eyebrow', '아이브로우', 'MAISON KŌRI · CAMPAIGN 02', [572, 126, 460, 26], 19, { f: 'Marcellus', w: 600, c: '#E2B04A', ls: 4 }),
     H('ks', '브랜드', 'KŌRI', [566, 180, 460, 128], 122, '#F6F1E6', t, { w: 700, ls: 4, lh: 1 }),
     H('ks', '제목', '고요함을\n담은 향', [572, 330, 430, 140], 56, '#F6F1E6', t, { w: 700, lh: 1.2, f: 'Gowun Batang' }),
-    Bd('ks', '노트', '오렌지 블로섬 · 시더우드 · 앰버\n하루의 끝에 남는 잔향', [572, 492, 440, 80], 24, '#A9BFA0', t, { lh: 1.5 }),
+    Bd('ks', '노트', '오렌지 블로섬 · 시더우드 · 앰버\n220g 소이 캔들 · 45시간의 고요', [572, 492, 440, 80], 24, '#A9BFA0', t, { lh: 1.5 }),
     S('ks_line', '구분선', [572, 600, 420, 1], '#3D5A4D'),
-    T('ks_price', '가격', '₩98,000', [572, 626, 300, 44], 34, { f: 'Playfair Display', w: 700, c: '#F6F1E6' }),
-    T('ks_size', '용량', '50ml · EAU DE PARFUM', [572, 680, 420, 26], 19, { f: 'Pretendard', w: 500, c: '#A9BFA0', ls: 2 }),
+    T('ks_price', '가격', '₩58,000', [572, 626, 300, 44], 34, { f: 'Playfair Display', w: 700, c: '#F6F1E6' }),
+    T('ks_size', '용량', '220g · SOY WAX CANDLE', [572, 680, 420, 26], 19, { f: 'Pretendard', w: 500, c: '#A9BFA0', ls: 2 }),
     ...pill('ks_cta', '지금 만나보기', [572, 742, 300, 66], '#E2B04A', '#14261F', t, { size: 24 }),
     S('ks_band', '하단 밴드', [0, 900, 1080, 180], '#0E1C16'),
     T('ks_band_1', '하단 문구 1', '겨울 한정 컬렉션', [72, 944, 500, 34], 26, { f: 'Gowun Batang', w: 700, c: '#F6F1E6' }),
@@ -115,7 +115,7 @@ function koriDetailAd(meta: TemplateMeta) {
     S('kd_photo_line', '사진 라인', [72, 72, 480, 1206], 'transparent', { stroke: '#B8863B', sw: 2 }),
     pic('kd', '크래프트 패널', [780, 1010, 228, 268], 'kraft-menu'),
     T('kd_brand', '브랜드', 'KŌRI', [600, 90, 420, 80], 74, { f: 'Playfair Display', w: 700, c: '#2A1B14', ls: 3 }),
-    T('kd_eyebrow', '아이브로우', 'CAMPAIGN 03 · EAU DE PARFUM', [602, 180, 420, 26], 18, { f: 'Marcellus', w: 600, c: '#8C3A28', ls: 3 }),
+    T('kd_eyebrow', '아이브로우', 'CAMPAIGN 03 · SOY WAX CANDLE', [602, 180, 420, 26], 18, { f: 'Marcellus', w: 600, c: '#8C3A28', ls: 3 }),
     H('kd', '제목', '하루의 끝에\n남는 고요', [598, 236, 440, 180], 56, '#2A1B14', t, { w: 700, lh: 1.22 }),
     Bd('kd', '리드', '강한 향이 아니라, 오래 남는 잔향을\n만들었습니다.', [602, 438, 420, 76], 24, '#6B4A33', t, { lh: 1.55 }),
     T('kd_note_h', '노트 라벨', 'FRAGRANCE NOTES', [602, 556, 400, 24], 18, { f: 'Space Grotesk', w: 700, c: '#8C3A28', ls: 4 }),
@@ -125,8 +125,8 @@ function koriDetailAd(meta: TemplateMeta) {
     S('kd_l2', '구분선', [602, 708, 410, 1], '#C9B8A2'),
     T('kd_base', '베이스 노트', 'BASE  앰버 · 화이트 머스크', [602, 726, 420, 32], 21, { f: 'Pretendard', w: 600, c: '#2A1B14' }),
     S('kd_l3', '구분선', [602, 772, 410, 1], '#C9B8A2'),
-    Bd('kd', '용량 설명', '50ml / 8–10시간 지속 · 무광 유리병', [602, 794, 420, 60], 20, '#6B4A33', t),
-    T('kd_price', '가격', '₩98,000', [598, 870, 320, 50], 40, { f: 'Playfair Display', w: 700, c: '#2A1B14' }),
+    Bd('kd', '용량 설명', '220g / 45시간 연소 · 앰버 유리 용기\n첫 연소 2시간 · 심지 5mm 유지', [602, 794, 420, 60], 20, '#6B4A33', t, { lh: 1.35 }),
+    T('kd_price', '가격', '₩58,000', [598, 870, 320, 50], 40, { f: 'Playfair Display', w: 700, c: '#2A1B14' }),
     ...stamp('kd_cta', '구매하기', [602, 934, 196, 58], '#2A1B14', t, { size: 22, r: 3 }),
     T('kd_place', '매장', 'MAISON KŌRI · 서울시 강남구', [602, 1274, 420, 26], 18, { f: 'Pretendard', w: 500, c: '#6B4A33' }),
   ]);
@@ -135,7 +135,7 @@ function koriDetailAd(meta: TemplateMeta) {
 function noirSoundbarAd(meta: TemplateMeta) {
   const t = ty('Space Grotesk', 700, 'Pretendard', 500);
   return buildDoc(meta, '#0E0E14', [
-    pic('ns', '다크 글래스 아트', [0, 0, 1080, 700], 'noir-glass'),
+    pic('ns', '사운드바 사진', [0, 0, 1080, 700], 'rev07-soundbar', { fx: 0.5, fy: 0.55 }),
     S('ns_fade', '하단 페이드', [0, 560, 1080, 140], '#0E0E14', { o: 0.55 }),
     S('ns_badge', '배지 원', [836, 92, 152, 152], 'transparent', { stroke: '#8B7CFF', sw: 3, kind: 'ellipse' }),
     T('ns_badge_tx', '배지 문구', '360°', [836, 140, 152, 44], 36, { f: 'Space Grotesk', w: 700, c: '#D9D4FF', align: 'center' }),
@@ -195,7 +195,7 @@ function speakerSpecDetail(meta: TemplateMeta) {
     ['충전', 'USB-C'],
   ];
   return buildDoc(meta, '#082B3C', [
-    pic('sp', '오비트 그래픽', [0, 0, 1080, 560], 'orbit-tech', { fx: 0.55, fy: 0.4 }),
+    pic('sp', '스피어 스피커 사진', [0, 0, 1080, 560], 'rev07-speaker-sphere', { fx: 0.5, fy: 0.5 }),
     S('sp_fade', '하단 페이드', [0, 420, 1080, 140], '#082B3C', { o: 0.6 }),
     T('sp_eyebrow', '아이브로우', 'NOVA AUDIO · SPEC DETAIL', [72, 68, 620, 28], 21, { f: 'Space Grotesk', w: 600, c: '#4FD1C5', ls: 5 }),
     T('sp_title', '제목', 'PULSE SPHERE', [66, 586, 760, 100], 86, { f: 'Space Grotesk', w: 700, c: '#EAF6F8', ls: 1, lh: 1 }),

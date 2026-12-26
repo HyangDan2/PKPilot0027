@@ -175,7 +175,7 @@ function koriBrandProposal(meta: TemplateMeta): DesignDocument {
         S('cover_rule', '골드 라인', [96, 178, 72, 4], c.gold, { r: 2 }),
         eyebrow('cover', 'BRAND PROPOSAL · 2027', [96, 198, 700, 32], c.gold, t.latin!, { size: 24 }),
         H('cover', '브랜드 제목', 'KŌRI', [88, 250, 780, 200], 170, c.ivory, t, { w: 700, ls: 8, font: 'Playfair Display', lh: 1 }),
-        H('cover', '한글 부제', '고요함을 담은 프래그런스', [96, 462, 760, 72], 50, c.ivory, t, { w: 700 }),
+        H('cover', '한글 부제', '고요함을 담은 소이 캔들', [96, 462, 760, 72], 50, c.ivory, t, { w: 700 }),
         B('cover', '설명', '브랜드 제안서 · 2027 봄 컬렉션', [98, 554, 720, 40], 27, c.sage, t),
         S('cover_frame', '사진 골드 프레임', [944, 56, 608, 788], 'transparent', { stroke: c.gold, sw: 2 }),
         footer('cover', 'MAISON KŌRI · 서울시 강남구', c.sage, t),
@@ -221,8 +221,8 @@ function koriBrandProposal(meta: TemplateMeta): DesignDocument {
         B('insight', '지표 1 라벨', '연평균 성장률', [98, 426, 320, 34], 25, c.ink, t, { w: 700 }),
         B('insight', '지표 1 설명', '조용한 우디·플로럴 카테고리', [98, 464, 320, 30], 20, c.muted, t),
         H('insight', '지표 2 숫자', '2.4배', [464, 300, 330, 120], 108, c.forest, t, { font: 'Playfair Display', w: 700, lh: 1 }),
-        B('insight', '지표 2 라벨', '미니 사이즈 재구매', [466, 426, 320, 34], 25, c.ink, t, { w: 700 }),
-        B('insight', '지표 2 설명', '50ml 구매 90일 내 두 번째 구매', [466, 464, 320, 30], 20, c.muted, t),
+        B('insight', '지표 2 라벨', '미니 캔들 재구매', [466, 426, 320, 34], 25, c.ink, t, { w: 700 }),
+        B('insight', '지표 2 설명', '220g 캔들 구매 90일 내 두 번째 구매', [466, 464, 320, 30], 20, c.muted, t),
         H('insight', '지표 3 숫자', '1,200명', [826, 300, 320, 120], 100, c.forest, t, { font: 'Playfair Display', w: 700, lh: 1 }),
         B('insight', '지표 3 라벨', '사전 설문 응답', [828, 426, 320, 34], 25, c.ink, t, { w: 700 }),
         B('insight', '지표 3 설명', '서울시 강남구·서초구 거주 25–39세', [828, 464, 360, 30], 20, c.muted, t),
@@ -258,7 +258,7 @@ function koriBrandProposal(meta: TemplateMeta): DesignDocument {
         B('strategy', '포인트 2 설명', '귀가 후 첫 호흡을 위한 진정 노트, 시더우드와 앰버', [804, 446, 680, 34], 23, c.sage, t),
         H('strategy', '포인트 3 번호', '03', [724, 536, 64, 42], 34, c.gold, t, { font: t.latin!, w: 600 }),
         H('strategy', '포인트 3 제목', '선물의 순간', [804, 534, 640, 46], 36, c.ivory, t, { w: 700 }),
-        B('strategy', '포인트 3 설명', '포장지 없이도 선물이 되는 무광 패키지와 리본', [804, 586, 680, 34], 23, c.sage, t),
+        B('strategy', '포인트 3 설명', '포장지 없이도 선물이 되는 캔들 전용 박스와 리본', [804, 586, 680, 34], 23, c.sage, t),
         S('strategy_tag_bg', '키워드 배경', [96, 786, 590, 54], c.forest2, { r: 6 }),
         B('strategy', '태그', '캠페인 키워드 · #고요 #잔향 #KŌRI', [118, 798, 560, 32], 22, c.gold, t, { w: 600 }),
         pageNo('strategy', 4, total, c.gold, t.latin!),
@@ -282,7 +282,7 @@ function koriBrandProposal(meta: TemplateMeta): DesignDocument {
         H('roadmap', '단계 1 제목', '브랜드 확정', [96, 356, 336, 44], 34, c.ink, t, { w: 700 }),
         B('roadmap', '단계 1 일정', '네이밍·패키지 시안\n법률 검토와 상표 출원', [96, 414, 336, 96], 22, c.muted, t),
         H('roadmap', '단계 2 제목', '시제품 제작', [468, 356, 336, 44], 34, c.ink, t, { w: 700 }),
-        B('roadmap', '단계 2 일정', '원료 블렌딩 3안 확정\n50ml·10ml 동시 테스트', [468, 414, 336, 96], 22, c.muted, t),
+        B('roadmap', '단계 2 일정', '왁스 블렌딩 3안 확정\n220g·90g 동시 테스트', [468, 414, 336, 96], 22, c.muted, t),
         H('roadmap', '단계 3 제목', '사전 캠페인', [840, 356, 336, 44], 34, c.ink, t, { w: 700 }),
         B('roadmap', '단계 3 일정', '인플루언서 시향 키트\n예약 판매 오픈', [840, 414, 336, 96], 22, c.muted, t),
         H('roadmap', '단계 4 제목', '출시와 쇼룸', [1212, 356, 336, 44], 34, c.ink, t, { w: 700 }),
@@ -316,7 +316,7 @@ const MORU = {
 function studioPortfolio(meta: TemplateMeta): DesignDocument {
   const c = MORU;
   const t = c.type;
-  const total = 4;
+  const total = 5;
   const works: Array<[string, string, string, string]> = [
     ['01', '한남 리노베이션 주거', '주거 · 2026', 'arch'],
     ['02', '플라워 아틀리에', '리테일 · 2025', 'bloom'],
@@ -359,6 +359,22 @@ function studioPortfolio(meta: TemplateMeta): DesignDocument {
       ],
     },
     {
+      name: '공간 쇼케이스',
+      bg: c.ink,
+      layers: [
+        // Image-focused showcase slide: full-bleed photo + a soft editable text panel.
+        photo('show', '공간 사진', [0, 0, 1600, 900], 'rev07-interior-living', 0.5, 0.5),
+        S('show_shade', '하단 명암 패널', [0, 468, 1600, 432], '#1C110C', { o: 0.8 }),
+        S('show_bar', '테라코타 바', [96, 584, 10, 148], c.terra),
+        eyebrow('show', 'FEATURED SPACE · 2026', [136, 512, 800, 30], '#F2B9A4', t.latin!, { size: 22 }),
+        H('show', '쇼케이스 제목', '빛이 머무는 거실, 한남', [132, 556, 1200, 84], 64, '#FFF6EE', t, { w: 700 }),
+        B('show', '쇼케이스 설명', '기존 벽을 절반만 남기고 창을 넓혀, 하루의 빛이 바닥을 따라 천천히 움직이도록 설계했습니다.\n가구는 낮게, 재료는 세 가지로 줄였습니다.', [136, 664, 1120, 84], 25, '#F3DED2', t, { lh: 1.5 }),
+        ...chip('show_tag1', '한남동 · 주거 132㎡', [136, 782, 260, 44], '#3A2318', '#FFF6EE', t, { size: 19 }),
+        ...chip('show_tag2', '2026 · 설계 + 감리', [412, 782, 250, 44], '#3A2318', '#FFF6EE', t, { size: 19 }),
+        pageNo('show', 3, total, '#2B1D14', t.latin!),
+      ],
+    },
+    {
       name: '작업 방식',
       bg: c.espresso,
       layers: [
@@ -379,7 +395,7 @@ function studioPortfolio(meta: TemplateMeta): DesignDocument {
         S('process_quote_bg', '인용 배경', [96, 640, 1408, 120], '#3B2519', { r: 8 }),
         H('process', '인용', '“비워 둔 곳에서 사람의 생활이 시작된다.”', [132, 668, 1320, 46], 34, c.ivory, t, { w: 700 }),
         footer('process', 'STUDIO MORU 포트폴리오', '#9C8472', t),
-        pageNo('process', 3, total, '#E2B04A', t.latin!),
+        pageNo('process', 4, total, '#E2B04A', t.latin!),
       ],
     },
     {
@@ -402,7 +418,7 @@ function studioPortfolio(meta: TemplateMeta): DesignDocument {
         S('contact_d2', '구분선', [1080, 526, 384, 1], '#DCCDB8'),
         H('contact', '작업 라벨', '진행 중', [1080, 548, 380, 30], 20, c.muted, t),
         B('contact', '작업 목록', '2027 봄 — 서초 단독주택\n2027 여름 — 성수 리테일', [1080, 580, 384, 76], 23, c.ink, t),
-        pageNo('contact', 4, total, '#FFD7C6', t.latin!),
+        pageNo('contact', 5, total, '#FFD7C6', t.latin!),
       ],
     },
   ];
@@ -427,7 +443,13 @@ const PITCH = {
 function startupPitch(meta: TemplateMeta): DesignDocument {
   const c = PITCH;
   const t = c.type;
-  const total = 5;
+  const total = 6;
+  const compareRows: Array<[string, string, string, string]> = [
+    ['발주 방식', '경험과 전화 주문', '엑셀 수기 정리', '예측 제안 자동 발송'],
+    ['재고 폐기·할인', '평균 41%', '약 28%', '12% 이하 목표'],
+    ['배송 단위', '박스 단위 고정', '소량 고비용', '골목 공동 배송'],
+    ['도입 기간', '계약 2–4주', '도구 세팅 1주', '3일'],
+  ];
   const slides: Slide[] = [
     {
       name: '피치 표지',
@@ -493,6 +515,33 @@ function startupPitch(meta: TemplateMeta): DesignDocument {
       ],
     },
     {
+      name: '경쟁 비교',
+      bg: '#0E1428',
+      layers: [
+        // Comparison-table slide: every cell is its own editable text layer.
+        eyebrow('compare', 'WHY LOOP CARGO', [96, 76, 600, 28], c.teal, t.latin!),
+        H('compare', '제목', '기존 발주 방식과 무엇이 다른가', [96, 122, 1400, 74], 54, c.white, t, { w: 700 }),
+        S('compare_hdr', '헤더 배경', [96, 246, 1408, 64], c.panel, { r: 12 }),
+        S('compare_hero', 'LOOP 열 배경', [1140, 246, 364, 522], '#1D2B52', { r: 14, stroke: c.blue, sw: 2 }),
+        H('compare', '헤더 항목', '비교 항목', [132, 262, 300, 34], 24, c.muted, t, { w: 700 }),
+        H('compare', '헤더 도매', '기존 도매', [460, 262, 300, 34], 24, c.white, t, { w: 700 }),
+        H('compare', '헤더 직접', '직접 발주', [820, 262, 300, 34], 24, c.white, t, { w: 700 }),
+        H('compare', '헤더 루프', 'LOOP CARGO', [1176, 262, 300, 34], 24, c.yellow, t, { w: 700, font: t.latin!, ls: 2 }),
+        ...compareRows.flatMap(([label, a, b, d], i) => {
+          const y = 326 + i * 106;
+          return [
+            H(`compare${i + 1}`, `${label} 항목`, label, [132, y + 28, 300, 38], 27, c.white, t, { w: 700 }),
+            B(`compare${i + 1}`, `${label} 도매`, a, [460, y + 32, 320, 34], 23, c.muted, t),
+            B(`compare${i + 1}`, `${label} 직접`, b, [820, y + 32, 320, 34], 23, c.muted, t),
+            B(`compare${i + 1}`, `${label} 루프`, d, [1176, y + 32, 310, 34], 23, c.white, t, { w: 700 }),
+            S(`compare${i + 1}_line`, `${label} 구분선`, [96, y + 96, 1408, 1], '#26304D'),
+          ];
+        }),
+        B('compare', '출처', '출처: 2026 자체 고객 인터뷰 48명 · 파일럿 12개 매장 평균', [96, 792, 1000, 30], 20, c.muted, t),
+        pageNo('compare', 4, total, c.muted, t.latin!),
+      ],
+    },
+    {
       name: '트랙션',
       bg: '#0E1428',
       layers: [
@@ -520,7 +569,7 @@ function startupPitch(meta: TemplateMeta): DesignDocument {
         S('traction_quote', '인용 패널', [1080, 470, 424, 260], c.panel, { r: 16 }),
         H('traction', '인용 라벨', 'CUSTOMER SAYS', [1116, 502, 360, 26], 19, c.teal, t, { font: t.latin!, w: 600, ls: 3 }),
         B('traction', '인용 내용', '“새벽 발주 고민이\n사라졌어요. 이제\n커피부터 마십니다.”', [1116, 546, 356, 140], 27, c.white, t, { w: 600 }),
-        pageNo('traction', 4, total, c.muted, t.latin!),
+        pageNo('traction', 5, total, c.muted, t.latin!),
       ],
     },
     {
@@ -545,7 +594,7 @@ function startupPitch(meta: TemplateMeta): DesignDocument {
         H('ask', '마일스톤 2', '2027. 09 · 권역 5개', [1176, 486, 300, 34], 27, c.white, t, { w: 700 }),
         H('ask', '마일스톤 3', '2028. 01 · 손익분기', [1176, 554, 300, 34], 27, c.white, t, { w: 700 }),
         B('ask', '연락', '자료 요청 · 루프 카고 팀\n서울시 강남구 테헤란로', [1176, 646, 300, 76], 21, c.muted, t),
-        pageNo('ask', 5, total, c.muted, t.latin!),
+        pageNo('ask', 6, total, c.muted, t.latin!),
       ],
     },
   ];
@@ -569,7 +618,7 @@ const REPORT = {
 function annualReport(meta: TemplateMeta): DesignDocument {
   const c = REPORT;
   const t = c.type;
-  const total = 4;
+  const total = 5;
   const kpis: Array<[string, string, string]> = [
     ['480억', '연결 매출', '전년 대비 +22%'],
     ['14.2%', '영업이익률', '전년 대비 +3.1p'],
@@ -641,6 +690,24 @@ function annualReport(meta: TemplateMeta): DesignDocument {
       ],
     },
     {
+      name: '대표의 편지',
+      bg: c.white,
+      layers: [
+        // Text-focused editorial slide: pull quote + two-column letter, fully editable type.
+        eyebrow('letter', 'LETTER FROM THE CEO', [96, 76, 700, 28], c.sage, t.latin!),
+        S('letter_rule', '상단 구분선', [96, 126, 1408, 2], c.ink),
+        H('letter', '큰 따옴표', '“', [84, 140, 200, 170], 200, c.gold, t, { font: t.latin!, w: 600, lh: 1 }),
+        H('letter', '제목', '숫자보다 먼저,\n사람의 하루를 봤습니다', [96, 268, 1100, 200], 74, c.ink, t, { w: 700, lh: 1.22 }),
+        B('letter', '본문 1단', '올해의 성장은 한 장의 표가 아니라, 매일 아침 문을 여는 매장과 그 문을 두드리는 고객의 습관에서 시작되었습니다.\n\n작은 매장이 좋은 재료를 고를 수 있게, 그리고 오늘 쓰지 않은 물건이 내일 낭네되지 않게 하는 일. 그 느린 변화를 2027년에도 이어갑니다.', [96, 512, 620, 250], 24, '#4A4B42', t, { lh: 1.7 }),
+        S('letter_div', '세로 구분선', [770, 512, 2, 240], '#D8D2C4'),
+        H('letter', '서명', 'Together, steady.', [828, 512, 620, 60], 46, c.sage, t, { font: t.latin!, w: 600 }),
+        B('letter', '서명자', '사토 렌 · 대표이사 (가상 인물)\nHD2Lab Holdings · 서울시 강남구', [830, 592, 620, 100], 22, c.muted, t, { lh: 1.6 }),
+        S('letter_foot', '하단 구분선', [96, 800, 1408, 1], '#CFC3AC'),
+        footer('letter', 'STEADY GROWTH · 2027 연간 리포트', c.muted, t),
+        pageNo('letter', 4, total, c.muted, t.latin!),
+      ],
+    },
+    {
       name: '전망',
       bg: c.sand,
       layers: [
@@ -659,7 +726,7 @@ function annualReport(meta: TemplateMeta): DesignDocument {
         B('outlook', '전망 3 설명', '분기마다 고객과 파트너가 함께 쓰는 열린 리포트를 발행합니다.', [196, 650, 980, 36], 23, c.muted, t),
         S('outlook_close', '마무리 패널', [96, 760, 1408, 78], c.ink, { r: 10 }),
         H('outlook', '마무리 문구', '함께 만들어 주신 고객과 파트너에게 감사드립니다.', [132, 780, 1340, 40], 30, c.white, t, { w: 700 }),
-        pageNo('outlook', 4, total, c.muted, t.latin!),
+        pageNo('outlook', 5, total, c.muted, t.latin!),
       ],
     },
   ];
@@ -793,7 +860,7 @@ const LAUNCH = {
 function productLaunch(meta: TemplateMeta): DesignDocument {
   const c = LAUNCH;
   const t = c.type;
-  const total = 4;
+  const total = 5;
   const phases: Array<[string, string, string]> = [
     ['D-14', '티저 캠페인', '리드 확보 · 기대감 조성'],
     ['D-7', '사전예약', '얼리버드 20% 오픈'],
@@ -869,6 +936,47 @@ function productLaunch(meta: TemplateMeta): DesignDocument {
       ],
     },
     {
+      name: '런치 플로우',
+      bg: '#0B3346',
+      layers: [
+        // Flowchart / process slide: step boxes, a decision node and a YES/NO branch.
+        eyebrow('flow', 'LAUNCH FLOWCHART', [96, 76, 600, 28], c.aqua, t.latin!),
+        H('flow', '제목', '예약에서 출시까지, 하나의 흐름', [96, 118, 1300, 68], 54, c.white, t, { w: 700 }),
+        S('flow_b1', '단계 1 박스', [96, 256, 256, 138], c.panel, { r: 16, stroke: c.aqua, sw: 2 }),
+        H('flow', '단계 1 라벨', 'STEP 01 · D-14', [124, 276, 220, 24], 17, c.aqua, t, { font: t.latin!, w: 700, ls: 1 }),
+        H('flow', '단계 1 제목', '티저 캠페인', [124, 306, 220, 40], 29, c.white, t, { w: 700 }),
+        B('flow', '단계 1 설명', '리드 5만 · 기대감 조성', [124, 352, 220, 26], 18, c.muted, t),
+        T('flow', '화살표 1', '→', [360, 296, 50, 56], 44, { f: 'Pretendard', w: 700, c: c.aqua, align: 'center' }),
+        S('flow_b2', '단계 2 박스', [420, 256, 256, 138], c.panel, { r: 16, stroke: c.aqua, sw: 2 }),
+        H('flow', '단계 2 라벨', 'STEP 02 · D-7', [448, 276, 220, 24], 17, c.aqua, t, { font: t.latin!, w: 700, ls: 1 }),
+        H('flow', '단계 2 제목', '사전예약 오픈', [448, 306, 220, 40], 29, c.white, t, { w: 700 }),
+        B('flow', '단계 2 설명', '얼리버드 20% · 목표 1.2만', [448, 352, 224, 26], 18, c.muted, t),
+        T('flow', '화살표 2', '→', [684, 296, 50, 56], 44, { f: 'Pretendard', w: 700, c: c.aqua, align: 'center' }),
+        S('flow_d', '판단 노드', [744, 252, 292, 146], '#3A2F12', { r: 73, stroke: c.amber, sw: 2.5 }),
+        H('flow', '판단 라벨', 'DECISION', [800, 276, 180, 22], 16, c.amber, t, { font: t.latin!, w: 700, ls: 2, align: 'center' }),
+        H('flow', '판단 질문', '예약 1.2만 달성?', [778, 306, 224, 44], 30, c.white, t, { w: 700, align: 'center' }),
+        H('flow', '예 분기 라벨', 'YES', [1044, 258, 60, 22], 16, c.aqua, t, { font: t.latin!, w: 700, ls: 2 }),
+        T('flow', '화살표 예', '→', [1044, 296, 50, 56], 44, { f: 'Pretendard', w: 700, c: c.aqua, align: 'center' }),
+        S('flow_b4', '단계 4 박스', [1108, 256, 396, 138], '#0F3D52', { r: 16, stroke: c.amber, sw: 2.5 }),
+        H('flow', '단계 4 라벨', 'STEP 04 · D-DAY', [1136, 276, 340, 24], 17, c.amber, t, { font: t.latin!, w: 700, ls: 1 }),
+        H('flow', '단계 4 제목', '공식 출시 & 리뷰', [1136, 306, 340, 40], 29, c.white, t, { w: 700 }),
+        B('flow', '단계 4 설명', '라이브 커머스 · 매장 체험 · UGC', [1136, 352, 350, 26], 18, c.muted, t),
+        S('flow_no_line', '미달 분기선', [888, 398, 4, 118], c.amber),
+        H('flow', '아니오 분기 라벨', 'NO', [904, 430, 60, 22], 16, c.amber, t, { font: t.latin!, w: 700, ls: 2 }),
+        S('flow_b3', '단계 3 박스', [744, 516, 292, 138], c.panel, { r: 16, stroke: c.amber, sw: 2 }),
+        H('flow', '단계 3 라벨', 'STEP 03 · D-4', [772, 536, 240, 24], 17, c.amber, t, { font: t.latin!, w: 700, ls: 1 }),
+        H('flow', '단계 3 제목', '리타게팅 3일 연장', [772, 566, 250, 40], 29, c.white, t, { w: 700 }),
+        B('flow', '단계 3 설명', '예약 페이지 재오픈 · 예산 15%', [772, 612, 250, 26], 18, c.muted, t),
+        T('flow', '화살표 복귀', '↺', [1046, 560, 50, 56], 44, { f: 'Pretendard', w: 700, c: c.amber, align: 'center' }),
+        B('flow', '복귀 안내', '3일 뒤 자동 재판단', [1104, 574, 380, 30], 21, c.muted, t),
+        S('flow_notes', '하단 요약 바', [96, 704, 1408, 78], c.panel, { r: 12 }),
+        H('flow', '요약 라벨', 'KEY METRIC', [128, 728, 220, 24], 18, c.amber, t, { font: t.latin!, w: 600, ls: 3 }),
+        H('flow', '요약 문구', '예약 전환 6.4% · 예약 단가 ₩159,000 · 노쇼율 3% 이하', [346, 724, 1120, 40], 28, c.white, t, { w: 700 }),
+        footer('flow', 'PULSE WAVE 2 런치 플랜', c.muted, t),
+        pageNo('flow', 4, total, c.muted, t.latin!),
+      ],
+    },
+    {
       name: '채널과 예산',
       bg: c.bg,
       layers: [
@@ -886,7 +994,7 @@ function productLaunch(meta: TemplateMeta): DesignDocument {
         S('budget_msg_bg', '메시지 패널', [96, 740, 1408, 94], c.panel, { r: 12 }),
         H('budget', '메시지 라벨', 'KEY MESSAGE', [128, 762, 260, 24], 18, c.amber, t, { font: t.latin!, w: 600, ls: 3 }),
         H('budget', '메시지', '“42시간, 충전은 잊고 음악만.”', [128, 790, 1320, 40], 30, c.white, t, { w: 700 }),
-        pageNo('budget', 4, total, c.muted, t.latin!),
+        pageNo('budget', 5, total, c.muted, t.latin!),
       ],
     },
   ];

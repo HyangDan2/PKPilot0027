@@ -136,7 +136,7 @@ describe('R1.1–R3.0 curated template library (145 templates incl. REV06 pack)'
 
   it('bundles every art file, thumbnail and asset metadata locally (no external URLs)', async () => {
     for (const [key, asset] of Object.entries(ART)) {
-      expect(asset.file.startsWith('templates/art/'), key).toBe(true);
+      expect(['templates/art/', 'assets/library/'].some((p) => asset.file.startsWith(p)), key).toBe(true);
       const file = path.join(REPO, 'public', asset.file);
       expect(fs.existsSync(file), asset.file).toBe(true);
       expect(fs.statSync(file).size, asset.file).toBe(asset.bytes);
@@ -167,10 +167,11 @@ describe('R1.1–R3.0 curated template library (145 templates incl. REV06 pack)'
     const all: TemplateDesign[] = await loadAllTemplates();
     const used = new Set(all.flatMap((t) => t.art));
     const artKeys = Object.keys(ART);
-    expect(artKeys.length).toBeGreaterThanOrEqual(74);
-    expect(used.size).toBeGreaterThanOrEqual(66);
-    const rev04 = artKeys.filter((k) => !OLD_EDITORIAL.includes(k) && !LEGACY_PHOTO_KEYS.includes(k) && !REV05_PLATES.includes(k));
+    expect(artKeys.length).toBeGreaterThanOrEqual(77);
+    expect(used.size).toBeGreaterThanOrEqual(69);
+    const rev04 = artKeys.filter((k) => !OLD_EDITORIAL.includes(k) && !LEGACY_PHOTO_KEYS.includes(k) && !REV05_PLATES.includes(k) && !k.startsWith('rev07-'));
     expect(rev04.length).toBe(40);
+    for (const key of ['rev07-soundbar', 'rev07-speaker-sphere', 'rev07-interior-living']) expect(used.has(key), `REV07 photo used: ${key}`).toBe(true);
     for (const key of rev04) expect(used.has(key), `REV04 asset used: ${key}`).toBe(true);
     for (const key of REV05_PLATES) expect(used.has(key), `REV05 asset used: ${key}`).toBe(true);
     for (const cat of TEMPLATE_CATEGORIES) {
@@ -233,13 +234,13 @@ describe('REV05 — art direction polish', () => {
 });
 
 describe('REV06 — content pack, presentation decks & series grouping', () => {
-  it('adds 13 single-page templates across Poster/SNS/Product/Detail/Brand/Invite + 8 multi-page presentation decks (34 slides)', () => {
+  it('adds 13 single-page templates across Poster/SNS/Product/Detail/Brand/Invite + 8 multi-page presentation decks (REV07: 38 slides)', () => {
     const rev06 = TEMPLATE_META.filter((m) => m.source === 'rev06');
     expect(rev06).toHaveLength(21);
     const decks = rev06.filter((m) => m.category === 'presentation');
     expect(decks).toHaveLength(8);
-    expect(decks.map((d) => d.pages)).toEqual([5, 4, 5, 4, 4, 4, 4, 4]);
-    expect(decks.reduce((sum, d) => sum + (d.pages ?? 0), 0)).toBe(34);
+    expect(decks.map((d) => d.pages)).toEqual([5, 5, 6, 5, 4, 5, 4, 4]);
+    expect(decks.reduce((sum, d) => sum + (d.pages ?? 0), 0)).toBe(38);
     for (const d of decks) {
       expect(d.ratio).toBe('16:9');
       expect(d.width).toBe(1600);
@@ -282,7 +283,7 @@ describe('REV06 — content pack, presentation decks & series grouping', () => {
       }
     }
     const annual = await loadTemplate('deck-annual-report');
-    expect(annual!.doc.pages.map((p) => p.name)).toEqual(['연간 리포트 표지', '핵심 지표', '영역별 성과', '전망']);
+    expect(annual!.doc.pages.map((p) => p.name)).toEqual(['연간 리포트 표지', '핵심 지표', '영역별 성과', '대표의 편지', '전망']);
     const kpiTexts = annual!.doc.pages[1].layers.filter((l) => l.type === 'text').map((l) => (l as { text: string }).text);
     expect(kpiTexts).toEqual(expect.arrayContaining(['480억', '14.2%', '92만', '47%']));
   });

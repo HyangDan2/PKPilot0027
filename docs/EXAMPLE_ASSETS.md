@@ -484,7 +484,7 @@ R1.1–R3.0 템플릿 100종이 같은 사진 8종(퍼퓸·커피·꽃·러닝·
 
 ---
 
-## 10. REV06 템플릿 21종 — 콘텐츠 팩 13종 + 프레젠테이션 멀티페이지 덱 8종(34슬라이드)
+## 10. REV06 템플릿 21종 — 콘텐츠 팩 13종 + 프레젠테이션 멀티페이지 덱 8종(REV07에서 38슬라이드로 확장)
 
 - **전체 카탈로그 145종** = R1.0 24 + R1.1–R3.0 100 + REV06 21. 선반 12개(프레젠테이션 슬라이드 신설) + 캠페인 시리즈 2묶음(AURORA 3종, **KŌRI 3종** — 향수 포스터·SNS·상세 광고). 시리즈 파생 6종은 선반에서 빼고 홈의 ‘캠페인 시리즈’ 묶음(검색 시에도 묶음)으로 한 번만 보여 중복을 줄였습니다.
 - **프레젠테이션 덱 8종**(16:9 1600×900, 멀티페이지 v2 문서, 34슬라이드): `deck-kori-brand-proposal`(5) · `deck-studio-portfolio`(4) · `deck-startup-pitch`(5) · `deck-annual-report`(4) · `deck-workshop-class`(4) · `deck-product-launch`(4) · `deck-cafe-brandbook`(4) · `deck-event-sponsorship`(4). 표지뿐 아니라 목차·지표·막대 차트(편집 가능한 shape)·타임라인·가격표 등 실제 내용 슬라이드를 포함하며, 모든 글자·도형·사진(기존 ART 74종 재사용)이 개별 편집 레이어입니다(이미지로 플래튼하지 않음).
@@ -492,3 +492,78 @@ R1.1–R3.0 템플릿 100종이 같은 사진 8종(퍼퓸·커피·꽃·러닝·
 - **신규 아트 이미지 0**: REV06 템플릿은 기존 HD2Lab 오리지널 ART 74종만 사용합니다(새 사진·제3자 이미지 없음). 새로 쓴 글꼴 페어링은 모두 번들 OFL 1.1 글꼴(Playfair Display·Marcellus·Noto Serif KR·Gowun Batang·Black Han Sans·Space Grotesk·Bebas Neue·Jost 등)입니다.
 - **썸네일**: `public/templates/thumbs/*.webp` 145장(REV06 21장 추가 렌더). 샘플 렌더·콘택트 시트는 증거 폴더 `pk27-rev06-evidence/templates/`와 `contact-sheet-rev06.jpg`에 보존합니다.
 - **레이아웃 규칙 검증**: 단위 테스트 `tests/unit/templateLibrary.test.ts`가 145종 × 모든 페이지의 문서 스키마(v2), 아트보드 경계, 글꼴 키, 이미지 crop 비율 일치, 페이지당 레이어 수, 시리즈 묶음, KŌRI 3종 교차 선반 그룹, 덱 내용 슬라이드(숫자·차트·편집 텍스트)를 검사합니다.
+
+
+---
+
+## 11. REV07 오리지널 산업 사진 30종 + 차트 12종 + 아이콘 8종 — **364종 라이브러리**
+
+- **라이브러리 총계 364종** = 기존 74 + REV06 절차 생성 240 + **REV07 신규 50종**(사진 30 · 차트 12 · 아이콘 8). 전부 **HD2Lab 오리지널 · CC0-1.0** (`docs/licenses/CC0-1.0-HD2Lab-REV07.txt`), 파일별 SHA-256·출처·라이선스는 `src/library/rev07-photos.json`·`src/library/rev07-charts.json`에 전수 기록.
+- **제3자 스톡 사진·로고·워터마크·글자 0**: 30종 사진은 프로젝트 `images` 도구로 HD2Lab용으로 새로 생성한 뒤 `tools/assets/build_rev07_library.py`로 webp 변환(짧은 변 800px, 30–414 KB)·썸네일 생성. 색 반전·복제본 없이 8개 산업군(식음료/뷰티/패션/테크·작업실/인테리어·건축/여행·자연/웰니스/문구·책·플라워)에 걸쳐 30개 서로 다른 피사체(전부 다른 해시).
+- **차트 12종**(새 선반 `차트`): `chart-bar-vertical`, `chart-bar-horizontal`, `chart-line-up`, `chart-area-stack`, `chart-donut`, `chart-pie`, `chart-stacked-bar`, `chart-funnel`, `chart-radar`, `chart-progress-rings`, `chart-bubble`, `chart-heatmap` — 800×800 투명 PNG(편집 가능한 이미지 레이어 소재, `tools/assets/gen-rev07-charts.mjs`).
+- **아이콘 8종 추가**(`icon-rev07`): `ic-truck`, `ic-credit-card`, `ic-megaphone`, `ic-target`, `ic-lightbulb`, `ic-chart-up`, `ic-box`, `ic-percent` — 800×800 투명 PNG.
+- **템플릿 연결(의미 정합)**: `rev07-soundbar` → `noir-soundbar-ad`, `rev07-speaker-sphere` → `speaker-spec-detail`, `rev07-interior-living` → `deck-studio-portfolio` 공간 쇼케이스 슬라이드(`src/templates/art.ts` ART 77종).
+- **재현**: `python3 tools/assets/build_rev07_library.py` · `node tools/assets/gen-rev07-charts.mjs` · 검증 `npx vitest run tests/unit/libraryCatalog.test.ts`.
+
+### 11.1 사진 30종 (`public/assets/library/ph-*.webp`, 짧은 변 800px)
+
+| 키 | 이름 | 태그(앞 4) | 파일 | 원본 크기 · 바이트 | SHA-256 | 라이선스 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `ph-food-espresso` | 에스프레소 추출 | 카페, 커피, 에스프레소, 바리스타 | `assets/library/ph-food-espresso.webp` | 800×1067 · 84,510 B | `8eb5566fa48b8f41…` | CC0-1.0 · HD2Lab original |
+| `ph-food-bakery` | 베이커리 크루아상 | 베이커리, 빵, 크루아상, 카페 | `assets/library/ph-food-bakery.webp` | 1200×800 · 125,902 B | `a9da8bab206b040c…` | CC0-1.0 · HD2Lab original |
+| `ph-food-brunch` | 브런치 플레이트 | 브런치, 카페, 토스트, 에그 | `assets/library/ph-food-brunch.webp` | 1067×800 · 152,160 B | `0bc13e2bd3513793…` | CC0-1.0 · HD2Lab original |
+| `ph-beauty-dropper` | 앰버 드롭퍼 세럼 | 뷰티, 스킨케어, 세럼, 드롭퍼 | `assets/library/ph-beauty-dropper.webp` | 800×1067 · 33,544 B | `ae9d2e552b2f0880…` | CC0-1.0 · HD2Lab original |
+| `ph-beauty-cream` | 화이트 크림 자 | 뷰티, 스킨케어, 크림, 화장품 | `assets/library/ph-beauty-cream.webp` | 1422×800 · 34,452 B | `248a6b67dfd29f0a…` | CC0-1.0 · HD2Lab original |
+| `ph-beauty-editorial` | 스킨케어 에디토리얼 | 뷰티, 스킨케어, 화장품, 실크 | `assets/library/ph-beauty-editorial.webp` | 800×1067 · 51,546 B | `f4232eee4500be76…` | CC0-1.0 · HD2Lab original |
+| `ph-fashion-coat` | 린넨 코트 | 패션, 의류, 코트, 린넨 | `assets/library/ph-fashion-coat.webp` | 800×1067 · 72,126 B | `fba293579cc6642a…` | CC0-1.0 · HD2Lab original |
+| `ph-fashion-sneaker` | 화이트 스니커즈 | 패션, 신발, 스니커즈, 스트리트 | `assets/library/ph-fashion-sneaker.webp` | 800×1067 · 121,714 B | `5a917cbbc88c5051…` | CC0-1.0 · HD2Lab original |
+| `ph-fashion-bag` | 레더 숄더백 | 패션, 가방, 레더백, 액세서리 | `assets/library/ph-fashion-bag.webp` | 800×1067 · 79,766 B | `dbef318b88f2b0c7…` | CC0-1.0 · HD2Lab original |
+| `ph-fashion-knit` | 캐시미어 니트 | 패션, 니트, 의류, 캐시미어 | `assets/library/ph-fashion-knit.webp` | 800×1067 · 100,176 B | `9668dd5ed5a4d628…` | CC0-1.0 · HD2Lab original |
+| `ph-tech-laptop` | 우드 데스크 랩탑 | 테크, 노트북, 데스크, 워크스페이스 | `assets/library/ph-tech-laptop.webp` | 1422×800 · 91,554 B | `67ee995e3803cca6…` | CC0-1.0 · HD2Lab original |
+| `ph-tech-headphones` | 오버이어 헤드폰 | 테크, 헤드폰, 오디오, 가전 | `assets/library/ph-tech-headphones.webp` | 800×1067 · 31,170 B | `6e8af12e6e157d61…` | CC0-1.0 · HD2Lab original |
+| `ph-tech-speaker-sphere` | 스피어 블루투스 스피커 | 테크, 스피커, 오디오, 블루투스 | `assets/library/ph-tech-speaker-sphere.webp` | 1067×800 · 58,012 B | `ca72a2caa51f777a…` | CC0-1.0 · HD2Lab original |
+| `ph-tech-soundbar` | 사운드바 라운지 | 테크, 사운드바, 오디오, 거실 | `assets/library/ph-tech-soundbar.webp` | 1422×800 · 70,834 B | `7a276ae37c7d82cf…` | CC0-1.0 · HD2Lab original |
+| `ph-interior-living` | 선라이트 거실 | 인테리어, 거실, 소파, 린넨 | `assets/library/ph-interior-living.webp` | 1200×800 · 110,182 B | `39113c51962a619f…` | CC0-1.0 · HD2Lab original |
+| `ph-interior-arch` | 아치 복도 | 인테리어, 건축, 아치, 복도 | `assets/library/ph-interior-arch.webp` | 800×1067 · 59,370 B | `237d8b4f1a91a314…` | CC0-1.0 · HD2Lab original |
+| `ph-interior-ceramic` | 세라믹 화병 콘솔 | 인테리어, 화병, 세라믹, 콘솔 | `assets/library/ph-interior-ceramic.webp` | 800×1067 · 57,944 B | `1b97fb79ec20322f…` | CC0-1.0 · HD2Lab original |
+| `ph-nature-lake` | 안개 호수 일출 | 여행, 자연, 호수, 일출 | `assets/library/ph-nature-lake.webp` | 1422×800 · 125,350 B | `6daf340fcf49cecb…` | CC0-1.0 · HD2Lab original |
+| `ph-nature-coast` | 해안 절벽 산책로 | 여행, 자연, 바다, 해안 | `assets/library/ph-nature-coast.webp` | 1422×800 · 282,568 B | `eb4141d26f47bd26…` | CC0-1.0 · HD2Lab original |
+| `ph-nature-forest` | 가을 숲 산책로 | 여행, 자연, 숲, 가을 | `assets/library/ph-nature-forest.webp` | 1422×800 · 424,174 B | `9989dac74d849424…` | CC0-1.0 · HD2Lab original |
+| `ph-nature-city-dusk` | 블루아워 도시 전망 | 여행, 도시, 스카이라인, 야경 | `assets/library/ph-nature-city-dusk.webp` | 1422×800 · 153,774 B | `e0892f60fb6a6e27…` | CC0-1.0 · HD2Lab original |
+| `ph-wellness-yoga` | 요가 매트와 창 | 웰니스, 요가, 운동, 피트니스 | `assets/library/ph-wellness-yoga.webp` | 1422×800 · 87,626 B | `01546d486ca95c32…` | CC0-1.0 · HD2Lab original |
+| `ph-wellness-dumbbells` | 덤벨과 스틸 보틀 | 웰니스, 헬스, 덤벨, 운동 | `assets/library/ph-wellness-dumbbells.webp` | 800×1067 · 71,254 B | `79751e6e95aca4f4…` | CC0-1.0 · HD2Lab original |
+| `ph-wellness-run` | 트랙 러닝화 | 웰니스, 러닝, 운동화, 트랙 | `assets/library/ph-wellness-run.webp` | 1422×800 · 199,298 B | `3119c5bb297bf86b…` | CC0-1.0 · HD2Lab original |
+| `ph-wellness-spa` | 스파 타월 | 웰니스, 스파, 타월, 마사지 | `assets/library/ph-wellness-spa.webp` | 1067×800 · 75,200 B | `fced7391f92c6041…` | CC0-1.0 · HD2Lab original |
+| `ph-books-stack` | 책 더미와 안경 | 문구, 책, 독서, 안경 | `assets/library/ph-books-stack.webp` | 800×1067 · 84,656 B | `13cbe09635cfb5d9…` | CC0-1.0 · HD2Lab original |
+| `ph-stationery-notebook` | 노트와 만년필 | 문구, 노트, 만년필, 플랫레이 | `assets/library/ph-stationery-notebook.webp` | 1067×800 · 128,188 B | `044e228d3eacb73d…` | CC0-1.0 · HD2Lab original |
+| `ph-stationery-desk` | 문구 데스크 플랫레이 | 문구, 카드, 봉투, 왁스씰 | `assets/library/ph-stationery-desk.webp` | 1067×800 · 125,968 B | `9187db0eede84da4…` | CC0-1.0 · HD2Lab original |
+| `ph-flower-vase` | 싱글 스템 화병 | 플라워, 꽃, 화병, 미니멀 | `assets/library/ph-flower-vase.webp` | 800×1067 · 30,774 B | `8e9a27793c46f020…` | CC0-1.0 · HD2Lab original |
+| `ph-flower-studio` | 플로리스트 작업대 | 플라워, 꽃, 플로리스트, 작업실 | `assets/library/ph-flower-studio.webp` | 1422×800 · 177,898 B | `e0b4075783b99497…` | CC0-1.0 · HD2Lab original |
+
+### 11.2 차트 12종 + 아이콘 8종 (`public/assets/library/*.png`, 800×800 투명)
+
+| 키 | 이름 | 파일 | 바이트 | SHA-256 | 라이선스 |
+| --- | --- | --- | --- | --- | --- |
+| `chart-bar-vertical` | 세로 막대 차트 | `assets/library/chart-bar-vertical.png` | 800×800 · 21,736 B | `5c490f56bd3398b5…` | CC0-1.0 · HD2Lab original |
+| `chart-bar-horizontal` | 가로 막대 차트 | `assets/library/chart-bar-horizontal.png` | 800×800 · 30,083 B | `ac331feb4f55cd7f…` | CC0-1.0 · HD2Lab original |
+| `chart-line-up` | 상승 라인 차트 | `assets/library/chart-line-up.png` | 800×800 · 47,570 B | `002de20bc3e63564…` | CC0-1.0 · HD2Lab original |
+| `chart-area-stack` | 영역 차트 | `assets/library/chart-area-stack.png` | 800×800 · 39,933 B | `9ee935cad1c2ce37…` | CC0-1.0 · HD2Lab original |
+| `chart-donut` | 도넛 차트 | `assets/library/chart-donut.png` | 800×800 · 52,888 B | `421128b0f587e252…` | CC0-1.0 · HD2Lab original |
+| `chart-pie` | 파이 차트 | `assets/library/chart-pie.png` | 800×800 · 48,163 B | `f3d4672e696b922f…` | CC0-1.0 · HD2Lab original |
+| `chart-stacked-bar` | 누적 막대 차트 | `assets/library/chart-stacked-bar.png` | 800×800 · 23,228 B | `435d4323b77386f3…` | CC0-1.0 · HD2Lab original |
+| `chart-funnel` | 깔때기 차트 | `assets/library/chart-funnel.png` | 800×800 · 24,988 B | `dee0946d6e0d1b11…` | CC0-1.0 · HD2Lab original |
+| `chart-radar` | 레이더 차트 | `assets/library/chart-radar.png` | 800×800 · 78,086 B | `427e5b8e0a4bb0b3…` | CC0-1.0 · HD2Lab original |
+| `chart-progress-rings` | 진행률 링 | `assets/library/chart-progress-rings.png` | 800×800 · 87,040 B | `28531a137901401f…` | CC0-1.0 · HD2Lab original |
+| `chart-bubble` | 버블 차트 | `assets/library/chart-bubble.png` | 800×800 · 35,436 B | `fda45e00ddccab85…` | CC0-1.0 · HD2Lab original |
+| `chart-heatmap` | 히트맵 그리드 | `assets/library/chart-heatmap.png` | 800×800 · 30,510 B | `3b45a1fb67ed6605…` | CC0-1.0 · HD2Lab original |
+| `ic-truck` | 배송 트럭 | `assets/library/ic-truck.png` | 800×800 · 24,142 B | `4fcf6e26fcc8a2e7…` | CC0-1.0 · HD2Lab original |
+| `ic-credit-card` | 결제 카드 | `assets/library/ic-credit-card.png` | 800×800 · 20,521 B | `8ec8ce8f47ea838d…` | CC0-1.0 · HD2Lab original |
+| `ic-megaphone` | 확성기 | `assets/library/ic-megaphone.png` | 800×800 · 30,554 B | `e83ba520493297e1…` | CC0-1.0 · HD2Lab original |
+| `ic-target` | 타깃 | `assets/library/ic-target.png` | 800×800 · 48,188 B | `3d720c1b330d504f…` | CC0-1.0 · HD2Lab original |
+| `ic-lightbulb` | 아이디어 전구 | `assets/library/ic-lightbulb.png` | 800×800 · 29,611 B | `620cf9066aeb878c…` | CC0-1.0 · HD2Lab original |
+| `ic-chart-up` | 성장 그래프 | `assets/library/ic-chart-up.png` | 800×800 · 25,921 B | `544d4eb93cb8e0a6…` | CC0-1.0 · HD2Lab original |
+| `ic-box` | 택배 상자 | `assets/library/ic-box.png` | 800×800 · 19,972 B | `4431db2b2797fd1f…` | CC0-1.0 · HD2Lab original |
+| `ic-percent` | 할인 배지 | `assets/library/ic-percent.png` | 800×800 · 55,123 B | `ec23aa7094305df6…` | CC0-1.0 · HD2Lab original |
+
+- **REV07 덱 업그레이드(38슬라이드)**: REV06 덱 8종(34슬라이드)에 4슬라이드를 추가 — `deck-startup-pitch`(6) **경쟁 비교표**, `deck-product-launch`(5) **런치 플로우차트(판단·YES/NO 분기)**, `deck-annual-report`(5) **대표의 편지(에디토리얼)**, `deck-studio-portfolio`(5) **공간 쇼케이스(풀블리드 이미지)**. 모든 글자·도형·사진은 개별 편집 레이어.
+- **REV07 의미 감사 수정**: KŌRI 3종(포스터·SNS·상세 광고)+브랜드 제안 덱을 캔들 사진에 맞춰 **220g 소이 캔들 · 45시간 연소 · ₩58,000 · SOY WAX CANDLE** 라인으로 통일(구 향수 50ml/EAU DE PARFUM 표기 제거). AURORA 포스터는 병을 덮던 `부제 스크림` 박스를 제거하고 왼쪽 여백에 부제·타입 라인을 배치(실제 화소 최소 대비 5.6:1 이상 · WCAG AA 통과).

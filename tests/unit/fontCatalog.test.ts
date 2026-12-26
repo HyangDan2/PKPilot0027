@@ -117,19 +117,22 @@ describe('REV04 → REV06 font catalog (data registry, lazy OFL families)', () =
   });
 });
 
-describe('REV04–REV05 art catalog scale-up', () => {
-  it('holds 74 original plates (21 photos + 12 R1.1 graphics + 40 REV04 plates + 1 REV05 blueprint) with files on disk', async () => {
+describe('REV04–REV07 art catalog scale-up', () => {
+  it('holds 77 original plates (21 photos + 3 REV07 photos + 12 R1.1 graphics + 40 REV04 plates + 1 REV05 blueprint) with files on disk', async () => {
     const { ART } = await import('../../src/templates/registry');
     const keys = Object.keys(ART);
-    expect(keys.length).toBe(74);
-    expect(new Set(Object.values(ART).map((a) => a.id)).size).toBe(74);
+    expect(keys.length).toBe(77);
+    expect(new Set(Object.values(ART).map((a) => a.id)).size).toBe(77);
     expect(ART['arch-blueprint']).toMatchObject({ file: 'templates/art/gen-arch-blueprint.jpg', width: 1400, height: 1400 });
+    expect(ART['rev07-soundbar']).toMatchObject({ file: 'assets/library/ph-tech-soundbar.webp', width: 1422, height: 800 });
+    expect(ART['rev07-speaker-sphere']).toMatchObject({ file: 'assets/library/ph-tech-speaker-sphere.webp', width: 1067, height: 800 });
+    expect(ART['rev07-interior-living']).toMatchObject({ file: 'assets/library/ph-interior-living.webp', width: 1200, height: 800 });
     for (const [key, a] of Object.entries(ART)) {
       const abs = path.join(REPO, 'public', a.file);
       expect(fs.existsSync(abs), `${key} ${a.file}`).toBe(true);
       expect(fs.statSync(abs).size).toBe(a.bytes);
-      expect(a.width).toBeGreaterThanOrEqual(1000);
-      expect(a.height).toBeGreaterThanOrEqual(900);
+      expect(Math.min(a.width, a.height)).toBeGreaterThanOrEqual(800);
+      expect(Math.max(a.width, a.height)).toBeGreaterThanOrEqual(1000);
     }
   });
 });

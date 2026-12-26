@@ -1,6 +1,6 @@
 # 제3자 고지 · 라이선스 (THIRD_PARTY_NOTICES)
 
-이 문서는 `HyangDan2/PKPilot0027` (HD2Lab AI Design Studio)에 번들된 제3자 구성요소와 자체 제작 자산의 라이선스를 기록합니다. **REV06 (2026-12-26)** 기준입니다.
+이 문서는 `HyangDan2/PKPilot0027` (HD2Lab AI Design Studio)에 번들된 제3자 구성요소와 자체 제작 자산의 라이선스를 기록합니다. **REV07 (2026-12-27)** 기준입니다.
 
 ## 1. 번들 글꼴 — SIL Open Font License 1.1 (120 패밀리 · 139 woff2 · 27.07 MB)
 
@@ -13,9 +13,9 @@
 
 ## 2. HD2Lab 자체 제작 자산 — CC0 1.0 Universal
 
-- **재사용 에셋 라이브러리 314종**: 기존 사진·그래픽 플레이트 74종(R1.0–REV05, HD2Lab 원본) + REV06 신규 240종(Canvas 2D 절차 생성, `tools/assets/gen-rev06-library.mjs`). 전부 **CC0-1.0** public domain dedication — `docs/licenses/CC0-1.0-HD2Lab-REV06.txt` 참조.
+- **재사용 에셋 라이브러리 364종**: 기존 사진·그래픽 플레이트 74종(R1.0–REV05, HD2Lab 원본) + REV06 신규 240종(Canvas 2D 절차 생성, `tools/assets/gen-rev06-library.mjs`) + REV07 신규 50종(산업 사진 30종 + 차트 12종 + 아이콘 8종, `tools/assets/build_rev07_library.py`·`gen-rev07-charts.mjs`). 전부 **CC0-1.0** public domain dedication — `docs/licenses/CC0-1.0-HD2Lab-REV06.txt`·`docs/licenses/CC0-1.0-HD2Lab-REV07.txt` 참조.
 - **제3자 사진·스톡·아이콘 라이브러리·생성형 이미지 0개**. 배지·프레임·아이콘·데코 이미지에 글자·로고·인물·워터마크 없음. 파일별 SHA-256·출처·라이선스는 `src/library/generated.json`·`src/library/existing.json`과 `docs/EXAMPLE_ASSETS.md` §9에 전수 기록.
-- **템플릿 145종**(R1.0 24 + R1.1–R3.0 100 + REV06 21)과 썸네일 145장도 HD2Lab 자체 제작이며 기존 아트 74종만 사용합니다. 레이아웃·카피·색상·활자 페어링은 자체 제작입니다.
+- **템플릿 145종**(R1.0 24 + R1.1–R3.0 100 + REV06 21)과 썸네일 145장도 HD2Lab 자체 제작입니다. REV07에서 템플릿 수는 그대로이며 멀티페이지 덱 4장(비교표·플로우차트·에디토리얼·이미지 쇼케이스)이 추가되어 38슬라이드가 되었고, 아트 77종(기존 74 + REV07 사진 3종: 사운드바·스피어 스피커·거실)만 사용합니다. 레이아웃·카피·색상·활자 페어링은 자체 제작입니다.
 
 ## 3. 오픈소스 소프트웨어 (직접 의존성)
 
