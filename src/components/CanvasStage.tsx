@@ -292,14 +292,15 @@ export function CanvasStage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.selection, state.ready]);
 
-  /* ---- fit-to-workspace ---- */
+  /* ---- fit-to-workspace (REV06: on mobile, clear the fixed edit sheet) ---- */
   useEffect(() => {
     if (!state.ready) return;
     const scroll = scrollRef.current;
     if (!scroll) return;
+    let drawerObserver: ResizeObserver | null = null;
+    let observedDrawer: HTMLElement | null = null;
     const computeFit = () => {
       const snapshot = editorStore.getSnapshot();
-      if (snapshot.zoomMode !== 'fit') return;
       const rect = scroll.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       const aw = snapshot.doc.artboard.width;
@@ -307,15 +308,46 @@ export function CanvasStage() {
       const mobile = window.innerWidth < 1024;
       const short = window.innerHeight < 520;
       const pad = mobile ? (short ? 14 : 24) : 56;
-      // mobile keeps the composer in normal flow below the stage (no overlay inset needed)
-      const fit = Math.min((rect.width - pad) / aw, (rect.height - pad) / ah);
+      const drawer = mobile ? (document.getElementById('edit-drawer') as HTMLElement | null) : null;
+      if (drawer !== observedDrawer) {
+        drawerObserver?.disconnect();
+        observedDrawer = drawer;
+        if (drawer) {
+          drawerObserver = drawerObserver ?? new ResizeObserver(computeFit);
+          drawerObserver.observe(drawer);
+        } else {
+          drawerObserver = null;
+        }
+      }
+      // The mobile edit sheet is fixed to the viewport bottom. Reserve its
+      // height (+ an 8px gap) below the canvas inside .canvas-scroll so the
+      // artwork is re-fitted and re-centered ABOVE the sheet, never overlapped.
+      const gap = 8;
+      let bottomPad = 10;
+      if (mobile) {
+        const drawerRect = drawer?.getBoundingClientRect();
+        const contentBottom = drawerRect ? drawerRect.top - gap : rect.bottom - 10;
+        bottomPad = Math.max(10, Math.ceil(rect.bottom - contentBottom));
+      }
+      const padValue = mobile ? `${bottomPad}px` : '';
+      if (scroll.style.paddingBottom !== padValue) scroll.style.paddingBottom = padValue;
+      if (snapshot.zoomMode !== 'fit') return;
+      const availW = rect.width - pad;
+      const availH = Math.max(80, rect.height - bottomPad - 14);
+      const fit = Math.min(availW / aw, availH / ah);
       editorStore.applyFitZoom(Math.max(0.05, Math.min(4, fit)));
     };
     const observer = new ResizeObserver(computeFit);
     observer.observe(scroll);
     computeFit();
-    return () => observer.disconnect();
-  }, [state.ready, state.zoomMode, state.docRev, state.doc.artboard.width, state.doc.artboard.height]);
+    const onResize = () => computeFit();
+    window.addEventListener('resize', onResize);
+    return () => {
+      observer.disconnect();
+      drawerObserver?.disconnect();
+      window.removeEventListener('resize', onResize);
+    };
+  }, [state.ready, state.zoomMode, state.docRev, state.doc.artboard.width, state.doc.artboard.height, state.editPanelOpen]);
 
   /* ---- pinch / ctrl-wheel zoom on the stage (trackpad pinch sends ctrl+wheel) ---- */
   useEffect(() => {

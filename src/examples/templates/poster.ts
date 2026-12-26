@@ -55,6 +55,8 @@ export const POSTER_TEMPLATES: TemplateDesign[] = [
     assets: [auroraArt],
     doc: templateDoc('tpl_aurora_poster', 'AURORA 퍼퓸 포스터', 1080, 1350, '#140D24', [
       IMG('t05_bg', '배경 아트', [0, 0, 1080, 1350], auroraArt.id),
+      // REV06 contrast fix — editable dark shadow plate behind the subtitle + type line
+      S('t05_sub_scrim', '부제 스크림', [64, 594, 486, 146], '#0F0918', { r: 12, o: 0.82 }),
       S('t05_line', '골드 라인', [84, 606, 64, 4], '#E4B872', { r: 2 }),
       T('t05_eyebrow', '아이브로우', 'NEW FRAGRANCE · 2027 WINTER', [84, 94, 620, 30], 21, { w: 600, c: '#E9C586', ls: 8 }),
       T('t05_title', '제목', 'AURORA', [66, 130, 960, 178], 158, {
@@ -66,15 +68,15 @@ export const POSTER_TEMPLATES: TemplateDesign[] = [
       }),
       T('t05_sub', '부제', '겨울의 첫 빛을 담은', [84, 628, 540, 54], 40, {
         f: F.gowun,
-        w: 500,
-        c: '#F5EDE4',
+        w: 600,
+        c: '#FFF8EE',
         ls: 0,
         lh: 1.3,
       }),
       T('t05_sub_type', '타입 라인', '오 드 퍼퓸', [86, 688, 420, 38], 25, {
         f: F.gowun,
-        w: 500,
-        c: '#D9C8B4',
+        w: 700,
+        c: '#FFF3E2',
         ls: 10,
         lh: 1.2,
       }),

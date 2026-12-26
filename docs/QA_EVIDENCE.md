@@ -1,6 +1,110 @@
-# QA 증거 기록 — PKPilot0027 #5 REV05 (UI 마감 · 아트 정련)
+# QA 증거 기록 — PKPilot0027 #5 REV06 (DEMO 이후 제품 고도화 · 콘텐츠 라이브러리 · AI 엔진 · UX 마감)
 
-> 이 문서의 **맨 앞부분이 REV05 최종 기록**입니다. REV04·REV02·R1.1–R3.0 기록은 아래에 이력으로 보존되어 있습니다.
+> 이 문서의 **맨 앞부분이 REV06 최종 기록**입니다. REV05·REV04·REV02·R1.1–R3.0 기록은 아래에 이력으로 보존되어 있습니다.
+
+## REV06 — 메타
+
+- 근거: `HyangDan2/PKPilot0027#5` 코멘트 `issuecomment-8092367490` (REV06 — DEMO 이후 제품 고도화) · `handoffs/🚀-pkpilot0027-5-rev06-제품-고도화/plan.md`
+- 브랜치: `feat/rev06-product-advancement` (base `main` `b674593bcaf360251656fed01aec27ef4d688675`) · **Draft PR (`DO NOT MERGE`, PR 번호는 최종 보고 참조)** — `main`·GitHub Pages·Releases·`.github/workflows/` 미변경
+- 커밋 작성자: `HD2` (저장소 git config) · 마일스톤 커밋 `feat(rev06-p1)` → `feat(rev06-p2)` → `feat(rev06-p3)`
+- 앱 버전: `1.6.0-rev06.advance` (정직한 사전 릴리스 표기, GA 승인 아님)
+- 실행일: 2026-12-26 (KST) · 증거 폴더 `/workspace/work/pk27-rev06-evidence/`
+- 환경: Node v22.16.0 · Vite 8.4.5 · TypeScript 5.9.3 · Vitest 5.1.2 · Playwright 1.65.1 (Chromium 1259 헤드리스)
+
+## REV06 — 명령 결과
+
+| 항목 | 명령 | 결과 |
+| --- | --- | --- |
+| TypeScript | `npm run typecheck` | **PASS** (오류 0) — `logs/typecheck.log` |
+| 단위 테스트 | `npm run test` | **PASS — 17 files / 127 tests** (REV05 13 files/109 → +4 files, +18 tests) — `logs/unit-rev06.log` |
+| 프로덕션 빌드 | `npm run build` | **PASS** (2.39s) — `logs/build-final.log`. 라이브러리 174.94 kB(gzip 34.26 kB)·rev06 19.51 kB·presentation 45.60 kB는 지연 청크. 메인 1,464.59 kB(gzip 442.56 kB)는 기존 대형 청크 경고 유지 |
+| E2E (Playwright) | `npx playwright test` 3개 최종 청크(단일 워커, `webServer: vite preview` 4179) | **PASS — 17 files / 46 tests** (데스크톱 43 + 모바일 3) — `logs/e2e-final-part1.log`(34) · `e2e-final-part2.log`(9) · `e2e-final-part3-mobile.log`(3) |
+| 신규 REV06 E2E | `tests/e2e/u17-rev06-advance.spec.ts` | **PASS — 6 tests** (홈 145종·시리즈 묶음·히어로 매트, 프레젠테이션 5페이지 덱 편집, 에셋 라이브러리 314종 검색·추가·교체, 모바일 시트 위 0px 재배치, AURORA 대비·레이아웃 진단, AI 캠페인 호출 15→3 절감) |
+| 신규 단위 테스트 | `libraryCatalog`(4) · `campaignBenchmark`(1) · `campaignEngine`(5) · `layoutReview`(5) + `fontCatalog`/`templateLibrary`/`ai`/`r11R30PiiGuard` 갱신 | **PASS** — 포함 127 |
+| 템플릿 렌더 | `node tools/thumbs/render.mjs --mode thumbs --ids <REV06 21종>` + `--mode full` | **PASS** — 썸네일 145장(신규 21장) + 2000px PNG 21장(`templates/t01..t21-*.png`) → `contact-sheet-rev06-templates.jpg` · `docs/template-contact-sheet-rev06.jpg` |
+| 에셋 렌더 | `node tools/assets/gen-rev06-library.mjs` | **PASS** — 신규 240종(WebP 1200² 128 + 투명 PNG 800² 112) + 320px 썸네일 240장 → `contact-sheet-rev06-library.jpg`, `library-review/*.jpg`, `library-samples/` |
+| PII grep 감사 | 18개 패턴 · repo + evidence 290파일 | **total_matches = 0** — `logs/pii-audit.txt` |
+| Before/After 캡처 | `scripts/rev06-capture.mjs before/after` (4179 실빌드) | **PASS** — `metrics/before-metrics.json` → `metrics/after-metrics.json`, `screenshots/before-*.png` → `after-*.png` |
+| **Live BYOK Gemini** | 실키 필요 | **NOT RUN** — 키 없음. `geminiMock` 목 전송 계약 테스트만 통과. 로컬 템플릿/편집은 키 0으로 동작하고 BYOK 경로는 별도 버튼·문구로 분리 유지 |
+| **물리 iOS/Android 기기** | — | **NOT RUN** — Chromium 390×844·iPhone 13 지표 에뮬레이션만 |
+| **main 병합·Pages·Release** | — | **NOT RUN** — Draft PR만 생성 |
+
+### REV06 E2E 46개 (모두 PASS) — 최종 로그 3개
+
+- part1 (34): `u01`(4) · `u02`(3) · `u03`(2) · `u04`(1) · `u05`(2) · `u07`(3) · `u10`(3) · `u11`(4) · `u12`(3) · `u14`(1) · `u15`(4) · `u16`(4)
+- part2 (9): `u08`(2) · `u09`(1) · **`u17`(6 — REV06)**
+- mobile (3): `u06`(2) · `u13`(1)
+
+## REV06 — 정직한 라이브러리 집계 vs 목표
+
+| 항목 | REV05 출발점 | **REV06 최종** | R1.1 목표 | R2·R3 장기 목표 | 판정 |
+| --- | --- | --- | --- | --- | --- |
+| 번들 글꼴 패밀리 | 60 (KO 27 + 라틴 33) | **120** (한글 지원 **39** + 라틴 전용 **81**) · woff2 139개 · 27.07 MB | 100+ 패밀리 · 한글 20+ | 200→300+ | **R1.1 달성** · R2/R3 미달 |
+| 재사용 에셋 (인앱 라이브러리) | 74 아트 플레이트 | **314종** = 기존 74 편입 + 신규 240 (배경 32·텍스처 26·패턴 30·일러스트 40·아이콘 50·프레임 16·배지 16·편집 요소 30) | 300+ | 1000→3000+ | **R1.1 달성** · R2/R3 미달 |
+| 템플릿 | 124종 · 선반 11개 | **145종** = R1.0 24 + R1.1–R3.0 100 + REV06 21 (단일 13 + 프레젠테이션 덱 8종·34슬라이드) · 선반 **12개**(프레젠테이션 신설) + 캠페인 시리즈 2묶음(AURORA·KŌRI) | — (대표 세트·내용 슬라이드) | 300→1000+ | R2/R3 미달 |
+| 라이선스 증빙 | OFL 1.1 60 | **OFL 1.1 120/120** (패밀리별 원문 `docs/licenses/OFL-1.1-*.txt`, 원본 URL·SHA-256 `src/fonts/catalog.json`·`docs/FONT_CATALOG.md`) · 신규 에셋 240+기존 74 = **CC0-1.0 HD2Lab 오리지널** (`docs/licenses/CC0-1.0-HD2Lab-REV06.txt`, `docs/THIRD_PARTY_NOTICES.md`) | 실제 라이선스·원본 증빙 | — | **달성** |
+
+- **신규 폰트 60 패밀리**: 모두 google/fonts `ofl/<slug>/` 실물에서 `OFL.txt`에 `SIL OPEN FONT LICENSE Version 1.1` 문구가 있는지 확인 후 수집(한글 12 + 라틴 48: sans 16·serif 9·display 10·hand 9·mono 4). `Noto Sans KR`는 별칭에서 실제 번들 가변 패밀리(100–900)로 승격. 139개 woff2 전수 `bytes`·SHA-256 재대조 일치, 빈 파일 0. `@font-face`는 `font-display: swap` 선언만 하고 문서에 쓰일 때만 지연 로드.
+- **신규 에셋 240종**: 전부 HD2Lab 오리지널 절차적 Canvas 2D 그래픽(`tools/assets/gen-rev06-library.mjs`). 제3자 사진·스톡·로고·인물·워터마크·글자 0. 314종 전수 파일 존재·바이트·SHA-256·썸네일·라이선스·출처를 `tests/unit/libraryCatalog.test.ts`가 검증. 인앱 '디자인 라이브러리' 탭에서 한국어 검색('커피' → 사진 `art-brew`·아이콘 `ic-coffee`), 분류 필터, 320px 썸네일 지연 로딩, **캔버스에 추가**(편집 이미지 레이어 `assetId=as_t01_brew`)·**선택 이미지 교체**(`lib_ic_coffee`, crop 리셋)를 E2E `u17`이 검증.
+- **템플릿 품질·묶음**: KŌRI 3종(포스터·SNS·상세)을 AURORA와 같이 시리즈로 라벨링하고, 홈 기본 화면·검색에서 시리즈 파생 6종을 선반에서 빼 **‘캠페인 시리즈’ 묶음으로 한 번만** 표시(중복 진열 제거, 총 카드 145 유지). 단일 콘텐츠 팩 13종은 포스터 3·SNS 2·제품 2·상세 3·브랜드 2·초대 1로 대표 세트를 넓혔고, 프레젠테이션 덱 8종은 표지뿐 아니라 목차·시장 지표·편집 가능 막대 차트·타임라인·패키지 가격표·로드맵 등 34장의 실제 내용 슬라이드(모든 글자·도형·사진이 개별 편집 레이어, 플래튼 0)를 포함합니다.
+
+## REV06 — Phase 2 AI 엔진 계측 (Before → After)
+
+실제 스토어 경로 `editorStore.createCampaignSet(useAi=true)` + 합성 Gemini 전송 fixture(`tests/unit/campaignBenchmark.test.ts`, ratios 1:1·4:5·16:9). 상세: `metrics/campaign-benchmark.md`, `metrics/campaign-before.json` → `metrics/campaign-after.json`.
+
+| 지표 | Before (b674593) | After (REV06) | 변화 |
+| --- | --- | --- | --- |
+| 모델 호출 합계 | 15 | **3** | **-80.0%** |
+| 텍스트(아트 디렉션) 호출 | 3 | **1** | -66.7% |
+| 이미지 생성 호출 | 12 | **2** | **-83.3%** |
+| 페이지 수 / 이미지 레이어 수 | 3 / 6 | 3 / 6 | 유지 |
+| 페이지가 쓰는 고유 생성 자산 | 6 | **2** | -66.7% |
+| IndexedDB 저장 생성 이미지 | 6 | **2** | -66.7% |
+
+- Before: 비율마다 `generateDesigns` 호출(1 텍스트 + 2초안×2이미지 = 5회 × 3비율 = 15회), 첫 초안만 채택해 나머지 초안·같은 캠페인 비주얼을 다시 생성·폐기.
+- After: `generateCampaignSet` — 텍스트 1회로 **하나의 아트 디렉션 + 공용 비주얼 1~4개 브리프 + 비율별 페이지**, 참조된 공용 자산당 이미지 1회(2회)만 생성. 각 페이지는 같은 `assetId`를 `focus`/`zoom` 크롭으로 비율에 맞게 재구성(3비율 3개 서로 다른 crop, 비율 왜곡 0)하고 글자·도형 레이어는 개별 편집 가능. E2E 목 전송 `u17`도 실제 요청 1 텍스트 + 2 이미지 = 3회를 확인.
+- **부분 완료 복원력**: `generateCampaignSet`에서 공용 이미지 1개가 429/취소/실패해도 페이지 3장 전부가 글자·도형 + 성공한 이미지로 즉시 사용 가능하고 `failedAssets`·경고를 반환(재시도 루프 없음). 요청 비율이 응답에 없으면 가장 가까운 페이지를 비율에 맞게 재배치(`reflowCampaignPage`, 경고). `generateDesigns`/`editDesign`의 개별 이미지 실패·취소도 레이어 단위로 건너뛰고 완료된 텍스트·도형·이전 이미지를 보존하며 경고를 채팅/시안 설명에 표시. 기존 문서·잠금 레이어·글꼴·직접 편집은 보존.
+- **레이아웃 진단 패스** (`src/domain/layoutReview.ts`, Studio 더보기 → ‘레이아웃 진단’): 브라우저 캔버스 `measureText`(Node는 결정적 휴리스틱)로 줄바꿈/텍스트 넘침, 아트보드 이탈, 배경을 알 수 있는 텍스트의 WCAG 대비(사진 위 오버레이는 의도된 디자인으로 제외), 이미지 업스케일 해상도, 인쇄 300mm 기준 PPI(정보)를 검사. **겹침·여백은 결함으로 잡지 않음**(`overlapsFlagged: 0`). 자동 보정은 정확히 1회(높이 확장·경계 보정·고대비 색 교체, 잠금 레이어 불변, Undo 가능)이고 재검토 후 남은 항목만 표시 — 무한 루프·템플릿 핀셋룰 0 (`tests/unit/layoutReview.test.ts` 5건, `u17` 다이얼로그 스모크).
+- **로컬 템플릿 vs Live BYOK 분리**: 로컬 templates/brand/assets 편집은 키 없이 오프라인, 캠페인 다이얼로그는 ‘로컬 레이아웃으로 세트 만들기 (AI 미사용)’과 ‘AI로 세트 만들기 (BYOK)’ 버튼·문구를 명시적으로 분리.
+
+## REV06 — Before / After 실측 (`metrics/before-metrics.json` → `metrics/after-metrics.json`)
+
+Before는 base `b674593` 빌드, After는 최종 빌드를 같은 `scripts/rev06-capture.mjs`·같은 뷰포트로 측정했습니다.
+
+| 화면 · 뷰포트 | 지표 | Before (b674593) | After (REV06) |
+| --- | --- | --- | --- |
+| 홈 PC 1440×900 | 첫 대표 카드 상단 y / 대표 썸네일 | 211 / 316×252 ×4 | **211 / 316×252 ×4** (REV05 골격 유지) |
+| 홈 PC 1440×900 | 첫 선반 카드 상단 y | 550 | **550** (묶음은 선반 아래 배치, 폴드 유지) |
+| 홈 PC 1440×900 | 대표 카드 여백·배경 | padding 12px + 밝은 표면 여백(혼합 비율 흰 여백) | **padding 0px + 작품 자체 블러 매트**(`::before` blur+dark, 계산 배경 rgb 20,18,28) · `u17` 검증 |
+| 홈 PC 1440×900 | 템플릿 카드 총수 / 선반 | 124 / 11 | **145 / 12** (+캠페인 시리즈 2묶음 6장) |
+| 홈 모바일 390×844 | 첫 작품 상단 y / 폴드 위 카드 | 240 / 6 | 240 / 6 (유지) |
+| 홈 모바일 390×844 | placeholder 폭/가용 폭 | 128 / 273px 1줄 | 128 / 273px 1줄 (유지) |
+| **스튜디오 모바일 390×844** | 편집 시트 높이 / 상단 y | 228px / 616 | 228px / 616 (유지) |
+| 스튜디오 모바일 390×844 | **캔버스 상단 / 하단 y** | 183 / **641 (시트 위로 25px 겹침)** | **126 / 583 (겹침 0px · 시트까지 33px 여유)** |
+| 스튜디오 모바일 390×844 | 시트 위로 보이는 캔버스 높이 | 433 / 458px (94.5%) | **458 / 458px (100%)** |
+| 스튜디오 모바일 390×844 | 펼침(540px) 시 겹침 | — | **0px** (`u17` — 축소 후 시트 위 재배치) |
+| 스튜디오 PC 1440×900 | 편집 패널 / 캔버스 | 328px / 601×751 (zoom 115%) | 328px / 626×783 (zoom 120%, 데스크톱 패딩 −32px) |
+| 모든 뷰포트 | 가로 overflow | 0 | **0** |
+| **AURORA ‘오 드 퍼퓸’ 대비** | 타입 라인 색/굵기 · 배경 | `#D9C8B4` w500 · 사진 위 (평균 beam 대비 **5.49:1**) | **`#FFF3E2` w700 + 편집 가능한 `부제 스크림` `#0F0918` o0.82** · 어두운 그림자 **16.38:1** · 순백 최악 **10.84:1** (`u17`, 대비 검사에서 결함 0) |
+
+- 모바일 재배치 구현: 고정 편집 시트(`#edit-drawer`) 높이를 `CanvasStage`가 감지해 `.canvas-scroll` 하단 패딩을 시트 높이+8px만큼 예약하고, 남은 보이는 영역 기준으로 `fit` 배율·중앙 정렬을 다시 계산(펼침/접힘 전환도 ResizeObserver로 추적). 캔버스는 여전히 `zoomMode: fit`.
+- 히어로 매트 구현: `TemplateThumb`이 썸네일 URL을 CSS 변수로 넘기고 `.gallery-featured .template-media::before`가 같은 작품을 `blur(22px) saturate(1.2) brightness(0.66)`로 깔아 흰 박스 대신 어두운 작품 매트를 만듦(추가 `<img>` 없음 → 149개 이미지 수 유지).
+- AURORA 수정: `src/examples/templates/poster.ts`에 `t05_sub_scrim` 도형 레이어 추가, `t05_sub`·`t05_sub_type`을 편집 가능한 텍스트 레이어 그대로 두고 색·굵기만 조정(제목 자간 14 유지).
+
+## REV06 — 증거 파일 지도 (`/workspace/work/pk27-rev06-evidence/`)
+
+- 스크린샷(After): `screenshots/after-home-pc-1440x900.png` · `after-home-mobile-390x844.png` · `after-studio-mobile-390x844-edit.png`(0px 겹침) · `after-studio-mobile-390x844-edit-expanded.png` · `after-studio-pc-1440x900.png` · `after-studio-pc-1440x900-aurora-zoom.png`
+- REV06 E2E 스크린샷: `screenshots/u17-home-pc-1440x900.png`(히어로 매트) · `u17-presentation-slide-2-1440x900.png`(멀티페이지 목차 슬라이드) · `u17-asset-library-1440x900.png` · `u17-mobile-studio-sheet-390x844.png` · `u17-layout-review-1440x900.png` · `u17-campaign-ai-shared-assets-1440x900.png` · `u17-campaign-ai-wide-page-1440x900.png`
+- Before 스크린샷: `screenshots/before-*.png` (base b674593)
+- 템플릿 렌더: `templates/t01..t21-*.png` (2000px) · `contact-sheet-rev06-templates.jpg` · `contact-sheet-rev06-library.jpg` · `library-review/*.jpg` · `library-samples/`
+- 지표·로그: `metrics/before-metrics.json` · `metrics/after-metrics.json` · `metrics/campaign-before.json` · `metrics/campaign-after.json` · `metrics/campaign-benchmark.md` · `logs/*.log` · `logs/pii-audit.txt`
+- 콘텐츠 문서: `docs/FONT_CATALOG.md`(120 패밀리 전수) · `docs/EXAMPLE_ASSETS.md` §9–§10(에셋 314종 해시·출처·템플릿 145종) · `docs/THIRD_PARTY_NOTICES.md` · `docs/licenses/OFL-1.1-*.txt` 120개 · `docs/licenses/CC0-1.0-HD2Lab-REV06.txt`
+
+---
+
+# QA 증거 기록 — PKPilot0027 #5 REV05 이력
+
+> 아래는 REV05 이전 기록입니다.
 
 ## REV05 — 메타
 
