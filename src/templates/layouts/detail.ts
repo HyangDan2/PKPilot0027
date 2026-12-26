@@ -232,29 +232,45 @@ const bloomCare: TemplateBuilder = (meta) => {
 };
 
 const auroraNotes: TemplateBuilder = (meta) => {
-  const t = TYPO.playfair;
-  const ink = '#F4EEFF';
-  const dim = '#B4A6CE';
-  const bars: Array<[string, string, string, string, number, number, string]> = [
-    ['TOP', '만다린 · 베르가못 · 핑크 페퍼', '#C9A7FF', '#241B3A', 72, 936, 'c-light'],
-    ['MID', '아이리스 · 재스민 · 피오니', '#7E5FC4', '#FFFFFF', 140, 868, 'c-dark'],
-    ['BASE', '시더우드 · 앰버 · 머스크', '#3B2A5E', '#E6DCFF', 208, 800, 'c-deep'],
+  const t = TYPO.gowun;
+  const ink = '#241B33';
+  const muted = '#6B5F80';
+  const accent = '#5B3F86';
+  const tiers: Array<[string, string, string, string, number, number]> = [
+    ['TOP', '만다린 · 핑크 페퍼', '#EEE7F7', ink, 350, 380],
+    ['MID', '아이리스 · 재스민 · 피오니', '#8B6FD0', '#FFFFFF', 260, 560],
+    ['BASE', '시더우드 · 앰버 · 머스크', '#241B33', '#F1EAFB', 160, 760],
   ];
-  return buildDoc(meta, '#120D1E', [
-    pic('an', '퍼퓸 사진', [0, 0, 1080, 760], 'aurora', { fy: 0.4 }),
-    S('an', '하단 패널', [0, 760, 1080, 590], '#120D1E', { o: 0.94 }),
-    T('an', '아이브로우', 'FRAGRANCE PYRAMID', [72, 802, 620, 26], 21, { f: F.grotesk, w: 600, c: '#C9A7FF', ls: 4 }),
-    H('an', '제목', 'AURORA 노트 피라미드', [62, 836, 960, 78], 54, ink, t),
-    ...bars.flatMap(([tag, text, fill, textColor, x, w], i) => {
-      const y = 942 + i * 88;
+  const facts: Array<[string, string, number]> = [
+    ['지속 시간', '6–8시간', 72],
+    ['확산', '중간', 392],
+    ['계절', '가을 · 겨울', 712],
+  ];
+  return buildDoc(meta, '#F5F1EA', [
+    S('an', '상단 라인', [0, 0, 1080, 14], accent),
+    T('an', '아이브로우', 'AURORA CAMPAIGN — 03 · FRAGRANCE PYRAMID', [72, 78, 860, 26], 20, { f: F.grotesk, w: 600, c: accent, ls: 4 }),
+    H('an', '제목', 'AURORA 노트 피라미드', [62, 116, 956, 86], 62, ink, t),
+    T('an', '부제', '세 겹으로 피어나는 향의 층위 — 100ml 오 드 퍼퓸', [72, 212, 820, 34], 25, { f: F.sans, w: 500, c: muted }),
+    ...tiers.flatMap(([tag, notes, fill, textColor, x, w], i) => {
+      const y = 392 + i * 122;
+      const stroke = fill === '#EEE7F7' ? '#C9B6E6' : fill;
       return [
-        S('an', `${tag} 바`, [x, y, w, 74], fill, { r: 12 }),
-        T('an', `${tag} 라벨`, tag, [x + 28, y + 20, 120, 38], 28, { f: F.bebas, w: 400, c: textColor, ls: 2 }),
-        T('an', `${tag} 노트`, text, [x + 160, y + 18, w - 190, 40], 27, { f: F.sans, w: 600, c: textColor }),
+        S('an', `${tag} 바`, [x, y, w, 104], fill, { r: 16, stroke, sw: fill === '#EEE7F7' ? 2 : 0 }),
+        T('an', `${tag} 라벨`, tag, [x + 30, y + 28, 100, 50], 32, { f: F.bebas, w: 400, c: textColor, ls: 2 }),
+        T('an', `${tag} 노트`, notes, [x + 136, y + 30, w - 166, 46], 25, { f: F.sans, w: 700, c: textColor }),
       ];
     }),
-    T('an', '용량', '100ml · 서울시 강남구 플래그십', [72, 1222, 640, 30], 22, { f: F.sans, w: 500, c: dim }),
-    T('an', '가격', '₩ 168,000', [640, 1214, 368, 46], 32, { f: F.sans, w: 700, c: ink, align: 'right' }),
+    T('an', '설명', '탑에서 베이스로 갈수록 잔향이 오래 남습니다.', [72, 786, 900, 32], 24, { f: F.sans, w: 500, c: muted }),
+    rule('an', '구분선 1', [72, 850, 936, 2], '#D8CFE4'),
+    ...facts.flatMap(([label, value, x]) => [
+      T('an', `${label} 라벨`, label, [x, 878, 280, 28], 21, { f: F.sans, w: 600, c: muted }),
+      T('an', `${label} 값`, value, [x, 910, 300, 44], 32, { f: F.sans, w: 800, c: ink }),
+    ]),
+    rule('an', '구분선 2', [72, 990, 936, 2], '#D8CFE4'),
+    T('an', '가격', '₩ 168,000', [640, 1018, 368, 46], 36, { f: F.sans, w: 800, c: ink, align: 'right' }),
+    T('an', '매장', 'AURORA 플래그십 · 서울시 강남구', [72, 1028, 520, 30], 22, { f: F.sans, w: 500, c: muted }),
+    S('an', 'CTA 배경', [72, 1130, 300, 66], accent, { r: 4 }),
+    T('an', 'CTA 문구', '지금 만나보기', [72, 1147, 300, 36], 23, { f: F.sans, w: 700, c: '#FFFFFF', align: 'center', ls: 1 }),
   ]);
 };
 

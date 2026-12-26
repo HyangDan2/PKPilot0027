@@ -81,13 +81,15 @@ const bookSummary: TemplateBuilder = (meta) => {
 
 const cookingEp: TemplateBuilder = (meta) => {
   const t = TYPO.black;
-  return buildDoc(meta, '#1A0F0A', [
-    pic('ck', '시트러스 팝', [0, 0, 1600, 900], 'citrus-pop', { fy: 0.5 }),
-    E('ck', 'EP 배지', [70, 70, 130, 130], '#E2573A'),
-    T('ck', 'EP', 'EP1', [70, 100, 130, 62], 46, { f: F.bebas, w: 400, c: '#FFFFFF', align: 'center' }),
-    T('ck', '부제', '실패 없는 8분 레시피', [1060, 92, 460, 36], 26, { f: F.sans, w: 600, c: '#FFFFFF', align: 'right' }),
-    S('ck', '하단 띠', [0, 660, 1600, 240], '#1A0F0A', { o: 0.84 }),
-    H('ck', '제목', '집에서 만드는\n트러플 파스타', [68, 692, 1320, 194], 80, '#FFFFFF', t, { lh: 1.2 }),
+  return buildDoc(meta, '#1A0C06', [
+    pic('ck', '파스타 사진', [0, 0, 1600, 900], 'pasta', { fy: 0.5 }),
+    S('ck', '하단 어두운 띠', [0, 588, 1600, 312], '#1A0C06', { o: 0.86 }),
+    E('ck', 'EP 배지', [64, 64, 144, 144], '#E2452F'),
+    T('ck', 'EP', 'EP.7', [64, 104, 144, 62], 46, { f: F.bebas, w: 400, c: '#FFFFFF', align: 'center' }),
+    T('ck', '코너 라벨', 'MORNING KITCHEN · 매주 금요일', [920, 74, 616, 34], 25, { f: F.sans, w: 700, c: '#FFFFFF', align: 'right' }),
+    T('ck', '아이브로우', 'TRUFFLE PASTA RECIPE', [72, 620, 760, 30], 26, { f: F.bebas, w: 400, c: '#FFD166', ls: 6 }),
+    H('ck', '제목', '집에서 만드는\n트러플 파스타', [64, 660, 1080, 200], 84, '#FFFFFF', t, { lh: 1.18 }),
+    ...pill('ck', '8분 완성', [1290, 706, 250, 76], '#FFD166', '#1A0C06', t, { size: 30 }),
   ]);
 };
 

@@ -58,15 +58,23 @@ const lectureDeck: TemplateBuilder = (meta) => {
 };
 
 const architectProposal: TemplateBuilder = (meta) => {
-  const t = TYPO.bebas;
-  return buildDoc(meta, '#111111', [
-    pic('apc', '건축 파사드', [860, 0, 740, 900], 'arch', { fx: 0.5, fy: 0.5 }),
-    S('apc', '왼쪽 패널', [0, 0, 860, 900], '#111111'),
-    T('apc', '아이브로우', 'ARCHITECTURE PROPOSAL', [80, 100, 680, 30], 24, { f: F.grotesk, w: 600, c: '#B8B8B3', ls: 5 }),
-    H('apc', '제목', 'FORM\n& VOID', [64, 146, 720, 268], 130, '#FFFFFF', t, { lh: 0.96 }),
-    rule('apc', '구분선', [80, 448, 80, 4], '#D9B46A'),
-    T('apc', '부제', '도시 주거 제안서 · 서울시 강남구', [80, 478, 700, 38], 28, { f: F.sans, w: 500, c: '#E4E4E0' }),
-    T('apc', '기관', 'STUDIO VOID · 2027', [80, 780, 680, 30], 22, { f: F.grotesk, w: 600, c: '#B8B8B3', ls: 4 }),
+  const t = TYPO.nsans;
+  const ink = '#EEF5FF';
+  const soft = '#C9DCF0';
+  const yellow = '#FFE14D';
+  return buildDoc(meta, '#0E2B4D', [
+    pic('apc', '블루프린트 입면 도면', [0, 0, 1600, 900], 'arch-blueprint', { fy: 0.5 }),
+    S('apc', '좌측 스크림', [0, 0, 760, 560], '#0B2039', { o: 0.62 }),
+    S('apc', '상단 스크림', [0, 0, 1600, 300], '#0B2039', { o: 0.22 }),
+    S('apc', '하단 바', [0, 808, 1600, 92], '#0A1E36', { o: 0.92 }),
+    T('apc', '아이브로우', 'ARCHITECTURE PROPOSAL — 2027', [80, 70, 760, 28], 22, { f: F.grotesk, w: 600, c: yellow, ls: 5 }),
+    H('apc', '제목', '도시 주거\n제안서', [68, 118, 760, 280], 104, ink, t, { lh: 1.16 }),
+    rule('apc', '구분선', [80, 426, 96, 6], yellow),
+    T('apc', '부제', '서울시 강남구 도시 주거 제안 — 열두 개 타입 연구', [80, 456, 760, 38], 27, { f: F.sans, w: 500, c: soft }),
+    T('apc', '도면 정보', 'DWG. A-101 · ELEVATION / PROPOSAL NO. 07', [80, 742, 640, 30], 21, { f: F.grotesk, w: 500, c: '#9FC0E0', ls: 3 }),
+    S('apc', '강조 사각', [1494, 70, 28, 28], yellow),
+    T('apc', '기관', 'STUDIO SORA ARCHITECTS · 2027. 03', [80, 838, 760, 28], 22, { f: F.grotesk, w: 600, c: soft, ls: 4 }),
+    T('apc', '연도', '2027', [1320, 832, 200, 38], 36, { f: F.bebas, w: 400, c: yellow, align: 'right', ls: 3 }),
   ]);
 };
 

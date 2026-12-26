@@ -1,4 +1,4 @@
-import { Bd, E, F, H, PAL, S, T, TYPO, buildDoc, frame, note, pic, rule } from './kit';
+import { Bd, E, F, H, PAL, S, T, TYPO, buildDoc, frame, note, pic, rule, stamp } from './kit';
 import type { TemplateBuilder } from '../types';
 
 /** 상품·브랜드 광고 (4:5 · 1080×1350) — 8 new magazine-style product ads. */
@@ -82,17 +82,21 @@ const pulseEarbuds: TemplateBuilder = (meta) => {
 };
 
 const auroraPerfume: TemplateBuilder = (meta) => {
-  const p = PAL.purple;
   const t = TYPO.playfair;
-  return buildDoc(meta, p.bg, [
-    pic('ap', '퍼퓸 사진', [0, 0, 1080, 1350], 'aurora', { fy: 0.45 }),
-    S('ap', '가운데 띠', [0, 476, 1080, 396], '#0B0716', { o: 0.36 }),
-    T('ap', '브랜드', 'AURORA', [90, 510, 900, 124], 110, { f: F.playfair, w: 700, c: '#FFFFFF', align: 'center', ls: 10 }),
-    T('ap', '타입', 'EAU DE PARFUM', [90, 644, 900, 34], 24, { f: F.grotesk, w: 600, c: '#E6D9FF', align: 'center', ls: 8 }),
-    rule('ap', '구분선', [480, 700, 120, 3], p.accent),
-    T('ap', '노트', '오렌지 블로섬 · 시더우드 · 앰버', [90, 724, 900, 40], 26, { f: F.playfair, w: 400, c: '#F1E9FF', align: 'center' }),
-    ...note('ap', '100ml · 구매하기', [390, 1128, 300, 76], p.accent, t, { size: 24 }),
-    T('ap', '매장', '서울시 강남구 플래그십 스토어', [90, 1238, 900, 30], 22, { f: F.sans, w: 500, c: '#D9CFF2', align: 'center' }),
+  const ink = '#F4EFE2';
+  const gold = '#D8B677';
+  const soft = '#B9CFC4';
+  return buildDoc(meta, '#0B2A24', [
+    pic('ap', '퍼퓸 사진 프레임', [300, 120, 480, 600], 'aurora', { fy: 0.45 }),
+    frame('ap', '골드 프레임', [282, 102, 516, 636], gold, 2),
+    T('ap', '아이브로우', 'AURORA CAMPAIGN — 02', [90, 76, 900, 28], 21, { f: F.grotesk, w: 600, c: gold, align: 'center', ls: 6 }),
+    T('ap', '제목', 'AURORA', [90, 786, 900, 122], 106, { f: F.playfair, w: 700, c: ink, align: 'center', ls: 14 }),
+    T('ap', '타입', 'EAU DE PARFUM', [90, 912, 900, 30], 22, { f: F.grotesk, w: 600, c: gold, align: 'center', ls: 10 }),
+    rule('ap', '구분선', [500, 956, 80, 3], gold),
+    T('ap', '노트', 'TOP 만다린 · MID 아이리스 · BASE 앰버', [90, 978, 900, 38], 25, { f: F.gowun, w: 500, c: '#EFE9DA', align: 'center' }),
+    ...stamp('ap', '100ml · 구매하기', [400, 1064, 280, 64], gold, t, { size: 23, font: F.gowun }),
+    T('ap', '가격', '₩ 168,000', [90, 1152, 900, 40], 30, { f: F.sans, w: 700, c: ink, align: 'center' }),
+    T('ap', '매장', '서울시 강남구 플래그십 스토어', [90, 1238, 900, 30], 22, { f: F.sans, w: 500, c: soft, align: 'center' }),
   ]);
 };
 

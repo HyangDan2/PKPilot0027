@@ -55,24 +55,33 @@ export const POSTER_TEMPLATES: TemplateDesign[] = [
     assets: [auroraArt],
     doc: templateDoc('tpl_aurora_poster', 'AURORA 퍼퓸 포스터', 1080, 1350, '#140D24', [
       IMG('t05_bg', '배경 아트', [0, 0, 1080, 1350], auroraArt.id),
-      S('t05_line', '골드 라인', [84, 612, 56, 5], '#E4B872', { r: 2 }),
-      T('t05_eyebrow', '아이브로우', 'NEW FRAGRANCE', [84, 96, 520, 36], 26, { w: 600, c: '#E9C586', ls: 6 }),
-      T('t05_title', '제목', 'AURORA', [72, 134, 960, 176], 164, {
+      S('t05_line', '골드 라인', [84, 606, 64, 4], '#E4B872', { r: 2 }),
+      T('t05_eyebrow', '아이브로우', 'NEW FRAGRANCE · 2027 WINTER', [84, 94, 620, 30], 21, { w: 600, c: '#E9C586', ls: 8 }),
+      T('t05_title', '제목', 'AURORA', [66, 130, 960, 178], 158, {
         f: F.playfair,
         w: 700,
         c: '#FFFFFF',
-        ls: 4,
+        ls: 14,
         lh: 1.0,
       }),
-      T('t05_sub', '부제', '겨울의 첫 빛을 담은\n오 드 퍼퓸', [84, 648, 440, 132], 44, {
+      T('t05_sub', '부제', '겨울의 첫 빛을 담은', [84, 628, 540, 54], 40, {
         f: F.gowun,
         w: 500,
         c: '#F5EDE4',
-        lh: 1.42,
+        ls: 0,
+        lh: 1.3,
       }),
-      S('t05_cta_bg', 'CTA 스탬프 테두리', [84, 856, 312, 86], 'transparent', { stroke: '#FFFFFF', sw: 3, r: 4 }),
-      T('t05_cta', 'CTA 문구', '지금 만나보기', [84, 878, 312, 42], 30, { w: 700, c: '#FFFFFF', align: 'center' }),
-      T('t05_price', '가격', '50ml · ₩128,000', [84, 978, 420, 34], 26, { w: 500, c: '#D6C6EC' }),
+      T('t05_sub_type', '타입 라인', '오 드 퍼퓸', [86, 688, 420, 38], 25, {
+        f: F.gowun,
+        w: 500,
+        c: '#D9C8B4',
+        ls: 10,
+        lh: 1.2,
+      }),
+      S('t05_cta_bg', 'CTA 스탬프 테두리', [84, 804, 292, 78], 'transparent', { stroke: '#FFFFFF', sw: 2, r: 2 }),
+      T('t05_cta', 'CTA 문구', '지금 만나보기', [84, 824, 292, 40], 27, { w: 700, c: '#FFFFFF', align: 'center', ls: 2 }),
+      T('t05_price', '가격', '₩128,000', [84, 916, 320, 46], 34, { w: 700, c: '#FFFFFF' }),
+      T('t05_volume', '용량', '50ml · EAU DE PARFUM', [86, 968, 420, 28], 20, { w: 500, c: '#D6C6EC', ls: 3 }),
     ]),
   },
   {

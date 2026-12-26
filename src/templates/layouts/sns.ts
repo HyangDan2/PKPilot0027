@@ -82,7 +82,7 @@ const sunpress: TemplateBuilder = (meta) => {
   const p = PAL.cobalt;
   const t = TYPO.black;
   return buildDoc(meta, p.bg, [
-    pic('s', '체크 팝 배경', [0, 0, 1080, 1080], 'checker-pop'),
+    pic('s', '시트러스 팝 배경', [0, 0, 1080, 1080], 'citrus-pop'),
     E('s', '원형 스티커', [76, 176, 572, 572], '#FFFFFF'),
     H('s', '제목', 'SUNPRESS\n오렌지 100%', [110, 290, 504, 220], 64, '#1E46D6', t, { lh: 1.22, align: 'center' }),
     T('s', '부제', '착즙한 그대로, 무설탕\n시즌 한정 신제품', [110, 544, 504, 84], 28, { f: F.sans, w: 600, c: '#1E46D6', align: 'center', lh: 1.45 }),
@@ -90,7 +90,7 @@ const sunpress: TemplateBuilder = (meta) => {
     T('s', '배지 라벨', 'NEW', [796, 108, 220, 30], 26, { f: F.grotesk, w: 700, c: '#161616', align: 'center', ls: 4 }),
     T('s', '가격', '₩4,800', [796, 148, 220, 56], 42, { f: F.black, w: 400, c: '#161616', align: 'center' }),
     ...pill('s', '지금 맛보기', [80, 900, 300, 72], '#161616', '#FFFFFF', t, { size: 26 }),
-    T('s', '브랜드', 'SUNPRESS JUICE BAR · 강남', [420, 922, 580, 30], 22, { f: F.grotesk, w: 600, c: '#FFFFFF', align: 'right', ls: 1 }),
+    T('s', '브랜드', 'SUNPRESS JUICE BAR · 강남', [420, 922, 580, 30], 22, { f: F.grotesk, w: 600, c: '#161616', align: 'right', ls: 1 }),
   ]);
 };
 

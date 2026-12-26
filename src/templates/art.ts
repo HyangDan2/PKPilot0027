@@ -5,9 +5,10 @@ import type { TemplateAsset } from './types';
  *
  * 21 self-created photographic/artistic plates from R1.0 (`brew` … `sculpture`)
  * plus 12 self-made abstract editorial graphics (`gen-*`, drawn by
- * tools/assets/gen-editorial-assets.mjs) and 40 REV04 original vector-style
+ * tools/assets/gen-editorial-assets.mjs), 40 REV04 original vector-style
  * geometric / pattern / texture / badge / frame plates (drawn by
- * tools/assets/gen-rev04-assets.mjs with the Canvas 2D API). All assets are
+ * tools/assets/gen-rev04-assets.mjs with the Canvas 2D API) and 1 REV05
+ * blueprint elevation plate (tools/assets/gen-rev05-assets.mjs). All assets are
  * HD2Lab originals — provenance in docs/EXAMPLE_ASSETS.md. Templates reference
  * them by key; the actual file is only fetched when a template is opened.
  */
@@ -85,6 +86,8 @@ export const ART: Record<string, TemplateAsset> = {
   'velvet-plum': { id: 'as_gen_velvet_plum', name: 'gen-velvet-plum.jpg', file: 'templates/art/gen-velvet-plum.jpg', width: 1400, height: 1400, bytes: 46760 },
   'waves-cobalt': { id: 'as_gen_waves_cobalt', name: 'gen-waves-cobalt.jpg', file: 'templates/art/gen-waves-cobalt.jpg', width: 1400, height: 1400, bytes: 69481 },
   'window-light': { id: 'as_gen_window_light', name: 'gen-window-light.jpg', file: 'templates/art/gen-window-light.jpg', width: 1400, height: 1400, bytes: 31436 },
+  // REV05 original plate (tools/assets/gen-rev05-assets.mjs) — architecture proposal blueprint.
+  'arch-blueprint': { id: 'as_gen_arch_blueprint', name: 'gen-arch-blueprint.jpg', file: 'templates/art/gen-arch-blueprint.jpg', width: 1400, height: 1400, bytes: 157660 },
 };
 
 export function artOf(key: string): TemplateAsset {
