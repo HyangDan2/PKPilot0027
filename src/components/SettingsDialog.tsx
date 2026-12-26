@@ -107,6 +107,22 @@ export function SettingsDialog() {
       </section>
 
       <section className="settings-section">
+        <h3 className="panel-heading">생성 품질</h3>
+        <label className="check-row">
+          <input
+            type="checkbox"
+            checked={ai.autoRefine}
+            data-testid="ai-auto-refine"
+            onChange={(e) => editorStore.setAutoRefine(e.target.checked)}
+          />
+          <span>
+            AI 자가 점검·개선 (선택) — 생성한 시안을 렌더·계측해 AI가 한 번 더 살펴보고 필요할 때만 다듬어요. 텍스트 호출 1~2회
+            추가, 이미지 재생성은 최대 1회.
+          </span>
+        </label>
+      </section>
+
+      <section className="settings-section">
         <h3 className="panel-heading">프로젝트 파일</h3>
         <p className="field-hint">
           디자인을 <code>.hd2design.json</code> 파일로 저장하거나 다른 기기에서 가져올 수 있어요. (이미지 포함, API 키 미포함)

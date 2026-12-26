@@ -16,8 +16,12 @@ type Plan = Record<string, any>;
 export interface GeminiMockState {
   queuedGenerations: Plan[];
   queuedEdits: Plan[];
+  /** REV07 — queued critique plans (first round) and follow-up plans (after tool results). */
+  queuedCritiques: Plan[];
+  queuedCritiqueFollowups: Plan[];
   textRequests: Array<{ url: string; headers: Record<string, string>; body: any; system: string; user: string }>;
   imageRequests: Array<{ url: string; headers: Record<string, string>; body: any; prompt: string; aspectRatio: string }>;
+  critiqueRequests: Array<{ user: string; followup: boolean }>;
   allRequests: Array<{ url: string; headers: Record<string, string>; body: any }>;
 }
 
@@ -215,6 +219,20 @@ function titleLayer(doc: any): any | null {
   );
 }
 
+/** REV07 — deterministic self-review plan (queued plans take priority). */
+export function deriveCritiquePlan(userText: string): Plan {
+  const keep = {
+    verdict: 'keep',
+    critique: {
+      aesthetics: '색과 여백이 안정적입니다.',
+      meaning: '제품 사진과 문구가 일치합니다.',
+      composition: '제목 위계가 분명합니다.',
+      purpose: '브리프 의도에 맞습니다.',
+    },
+  };
+  return keep;
+}
+
 /** Default edit plan derived from the instruction text (queued plans take priority). */
 export function deriveEditPlan(userText: string): Plan {
   const instruction = (/사용자 요청: (.+)/.exec(userText)?.[1] ?? userText).trim();
@@ -283,8 +301,11 @@ export async function installGeminiMock(page: Page): Promise<GeminiMockState> {
   const state: GeminiMockState = {
     queuedGenerations: [],
     queuedEdits: [],
+    queuedCritiques: [],
+    queuedCritiqueFollowups: [],
     textRequests: [],
     imageRequests: [],
+    critiqueRequests: [],
     allRequests: [],
   };
 
@@ -333,16 +354,29 @@ export async function installGeminiMock(page: Page): Promise<GeminiMockState> {
       const user = body?.contents?.[0]?.parts?.[0]?.text ?? '';
       const isEdit = /refining an existing design/.test(system);
       const isCampaign = /campaign art director/.test(system);
+      const isCritique = /doing ONE optional self-review/.test(system);
       state.textRequests.push({ url: req.url(), headers, body, system, user });
-      const plan = isCampaign
-        ? deriveCampaignPlan(user)
-        : isEdit
-          ? state.queuedEdits.shift() ?? deriveEditPlan(user)
-          : state.queuedGenerations.shift() ?? deriveGenerationPlan(user);
+      let plan: Plan;
+      if (isCritique) {
+        const followup = user.includes('도구 결과 (search_library / search_fonts)');
+        state.critiqueRequests.push({ user, followup });
+        plan = followup
+          ? state.queuedCritiqueFollowups.shift() ?? deriveCritiquePlan(user)
+          : state.queuedCritiques.shift() ?? deriveCritiquePlan(user);
+      } else {
+        plan = isCampaign
+          ? deriveCampaignPlan(user)
+          : isEdit
+            ? state.queuedEdits.shift() ?? deriveEditPlan(user)
+            : state.queuedGenerations.shift() ?? deriveGenerationPlan(user);
+      }
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(plan) }] } }] }),
+        body: JSON.stringify({
+          candidates: [{ content: { parts: [{ text: JSON.stringify(plan) }] } }],
+          usageMetadata: { promptTokenCount: 110, candidatesTokenCount: 35, totalTokenCount: 145 },
+        }),
       });
       return;
     }

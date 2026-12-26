@@ -27,6 +27,7 @@ import {
   AiCampaignPlanSchema,
   AiEditPlanSchema,
   AiGenerationPlanSchema,
+  CritiquePlanSchema,
   type AiCampaignImageLayer,
   type AiCampaignPage,
   type AiCampaignPlan,
@@ -37,6 +38,7 @@ import {
   type AiLayer,
   type AiLayerPatch,
   type AiOperation,
+  type CritiquePlan,
 } from './planSchema';
 
 /* ------------------------------------------------------------------ */
@@ -83,6 +85,16 @@ export function parseEditPlan(raw: string | unknown): AiEditPlan {
   const result = AiEditPlanSchema.safeParse(value);
   if (!result.success) {
     throw new AiError('schema', `AI 응답 형식이 맞지 않아요: ${formatZodIssues(result.error)}`);
+  }
+  return result.data;
+}
+
+/** REV07 — parse the optional post-render design critique / refinement plan. */
+export function parseCritiquePlan(raw: string | unknown): CritiquePlan {
+  const value = typeof raw === 'string' ? extractJsonObject(raw) : raw;
+  const result = CritiquePlanSchema.safeParse(value);
+  if (!result.success) {
+    throw new AiError('schema', `AI 비평 응답 형식이 맞지 않아요: ${formatZodIssues(result.error)}`);
   }
   return result.data;
 }
@@ -378,6 +390,8 @@ export interface EditApplyOptions {
   generatedImages: Map<string, string>;
   referenceAssetId: string | null;
   brandKit?: BrandKit | null;
+  /** REV07 — resolved library assets (assetKey → record id + intrinsic size) for `use_library_asset` ops. */
+  libraryAssets?: Map<string, { id: string; width: number; height: number; name?: string }>;
 }
 
 export interface EditApplyResult {
@@ -547,6 +561,56 @@ export function applyEditPlan(current: DesignDocument, plan: AiEditPlan, opts: E
       applied += 1;
       changed.add(layer.id);
       touched.push({ op: 'reference', detail: layer.name });
+      return;
+    }
+
+    if (op.op === 'use_library_asset') {
+      const asset = opts.libraryAssets?.get(op.assetKey);
+      if (!asset) {
+        skipped += 1;
+        return;
+      }
+      if (op.id) {
+        const layer = findLayer(doc, op.id);
+        if (!layer || layer.type !== 'image' || layer.locked) {
+          skipped += 1;
+          return;
+        }
+        layer.assetId = asset.id;
+        layer.crop = { x: 0, y: 0, w: 1, h: 1 };
+        applied += 1;
+        changed.add(layer.id);
+        touched.push({ op: 'library_asset', detail: `${layer.name} ← ${op.assetKey}` });
+        return;
+      }
+      if (doc.layers.length >= 200 || op.width === undefined || op.height === undefined) {
+        skipped += 1;
+        return;
+      }
+      const box = clampBox({ x: op.x ?? 0, y: op.y ?? 0, width: op.width, height: op.height }, doc.artboard.width, doc.artboard.height);
+      const layer: Layer = {
+        id: uid('l'),
+        type: 'image',
+        name: (op.name?.trim() || asset.name || `라이브러리 · ${op.assetKey}`).slice(0, 80),
+        x: box.x,
+        y: box.y,
+        width: box.width,
+        height: box.height,
+        rotation: 0,
+        opacity: 1,
+        locked: false,
+        visible: true,
+        groupId: null,
+        assetId: asset.id,
+        crop: { x: 0, y: 0, w: 1, h: 1 },
+      };
+      if (!insertLayerAt(doc, layer)) {
+        skipped += 1;
+        return;
+      }
+      applied += 1;
+      changed.add(layer.id);
+      touched.push({ op: 'library_add', detail: layer.name });
       return;
     }
   });

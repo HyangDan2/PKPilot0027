@@ -32,6 +32,7 @@ import {
 import type { AiCampaignPage, AiCampaignPlan, AiDraft, AiGenerationPlan } from './planSchema';
 import { buildCampaignPrompt, buildEditPrompt, buildGenerationPrompt, buildImagePrompt } from './prompt';
 import { artboardForRatio, ratioById, type RatioId } from '../domain/defaults';
+import { critiqueDraft, type CritiqueToolset, type FontCheckEntry } from './critique';
 
 /**
  * AI generation / editing engine.
@@ -43,7 +44,7 @@ import { artboardForRatio, ratioById, type RatioId } from '../domain/defaults';
  *   3. plan → editable document layers via the existing document schema
  */
 
-export type EngineStage = 'planning' | 'imaging';
+export type EngineStage = 'planning' | 'imaging' | 'refining';
 
 export interface EngineDeps {
   config: { apiKey: string; textModel: string; imageModel: string };
@@ -51,7 +52,22 @@ export interface EngineDeps {
   signal?: AbortSignal;
   /** Measures a raster data URL and returns its intrinsic pixel size. */
   decodeImage: (dataUrl: string) => Promise<{ width: number; height: number }>;
+  /** REV07 — render the editable draft for the optional self-review (browser Fabric PNG). */
+  renderPreview?: (doc: DesignDocument, assets: Record<string, AssetRecord>) => Promise<string | null>;
+  /** REV07 — verify every text layer's font is actually loaded before/after render. */
+  checkFonts?: (doc: DesignDocument) => FontCheckEntry[];
+  /** REV07 — override the model tools (tests inject deterministic search/resolve stubs). */
+  critiqueTools?: Partial<CritiqueToolset>;
   onProgress?: (stage: EngineStage, detail?: string) => void;
+}
+
+export interface CritiqueSummary {
+  verdict: string;
+  summary: string;
+  textCalls: number;
+  imageCalls: number;
+  applied: number;
+  totalTokens?: number;
 }
 
 export interface GeneratedDraft {
@@ -59,6 +75,8 @@ export interface GeneratedDraft {
   label: string;
   doc: DesignDocument;
   assets: AssetRecord[];
+  /** REV07 — optional post-render self-review result. */
+  critique?: CritiqueSummary;
 }
 
 export interface GenerationInput {
@@ -68,6 +86,8 @@ export interface GenerationInput {
   brandKit?: BrandKit | null;
   /** default name when the draft has no label */
   name?: string;
+  /** REV07 — optional generate → render → observe → refine pass (off by default). */
+  refine?: boolean;
 }
 
 export interface GenerationResult {
@@ -247,15 +267,46 @@ export async function generateDesigns(input: GenerationInput, deps: EngineDeps):
     const warnings: string[] = [];
     for (let i = 0; i < plan.drafts.length; i += 1) {
       try {
-        drafts.push(
-          await materializeDraft(plan.drafts[i], input.artboard, i, {
-            deps,
-            reference: input.reference,
-            brandKit: input.brandKit,
-            fallbackName: input.name,
-            warnings,
-          }),
-        );
+        const draft = await materializeDraft(plan.drafts[i], input.artboard, i, {
+          deps,
+          reference: input.reference,
+          brandKit: input.brandKit,
+          fallbackName: input.name,
+          warnings,
+        });
+        if (input.refine && !deps.signal?.aborted) {
+          // REV07 — optional self-review: render → observe (layout/fonts) → model judges → tools apply.
+          const assetMap: Record<string, AssetRecord> = {};
+          for (const a of draft.assets) assetMap[a.id] = a;
+          if (input.reference) assetMap[input.reference.id] = input.reference;
+          const crit = await critiqueDraft(draft.doc, assetMap, input.prompt, {
+            config: deps.config,
+            fetchImpl: deps.fetchImpl,
+            signal: deps.signal,
+            renderPreview: deps.renderPreview,
+            checkFonts: deps.checkFonts,
+            tools: deps.critiqueTools,
+            onProgress: (_stage, detail) => deps.onProgress?.('refining', detail),
+            generateImage: async (req, palette) =>
+              generateImageAsset(req, palette, {
+                deps,
+                hasReference: Boolean(input.reference),
+                referenceImages: referenceInline(input.reference),
+              }),
+          });
+          if (crit.changed) draft.doc = crit.doc;
+          if (crit.assets.length) draft.assets.push(...crit.assets);
+          draft.critique = {
+            verdict: crit.verdict,
+            summary: crit.summary,
+            textCalls: crit.budget.textCalls,
+            imageCalls: crit.budget.imageCalls,
+            applied: crit.applied,
+            ...(crit.budget.totalTokens !== undefined ? { totalTokens: crit.budget.totalTokens } : {}),
+          };
+          warnings.push(...crit.warnings);
+        }
+        drafts.push(draft);
       } catch (error) {
         warnings.push(`시안 ${i + 1}을(를) 완성하지 못해 건너뛰었어요 (${describeAiError(error)}).`);
         if (deps.signal?.aborted) break;

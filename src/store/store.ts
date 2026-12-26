@@ -103,6 +103,7 @@ import { loadTemplate as loadRegistryTemplate, templateAssetUrl } from '../templ
 import type { TemplateAsset, TemplateRatio } from '../templates/types';
 import type { LibraryEntry } from '../library';
 import { autoFixLayout, createCanvasTextMeasure } from '../domain/layoutReview';
+import { browserFontCheck } from '../ai/critique';
 
 export type Screen = 'home' | 'studio';
 export type EditTab = 'layers' | 'props' | 'tokens' | 'brand' | 'assets';
@@ -197,6 +198,8 @@ export interface AiState {
   sessionOnly: boolean;
   textModel: string;
   imageModel: string;
+  /** REV07 — optional generate → render → observe → refine pass (off by default). */
+  autoRefine: boolean;
   busy: boolean;
   stage: string | null;
   error: string | null;
@@ -253,6 +256,7 @@ export interface EditorState {
 
 const SESSION_KEY = 'hd2-design-ai-session';
 const MODELS_KEY = 'hd2-design-ai-models';
+const REFINE_KEY = 'hd2-design-ai-refine';
 const FAVORITES_KEY = 'hd2-template-favorites';
 const CHAT_KEY = (projectId: string): string => `chat:${projectId}`;
 
@@ -319,6 +323,22 @@ function writeCampaignDraft(draft: CampaignDraft): void {
   }
 }
 const MAX_CHAT_MESSAGES = 60;
+
+function readAutoRefine(): boolean {
+  try {
+    return localStorage.getItem(REFINE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function writeAutoRefine(value: boolean): void {
+  try {
+    localStorage.setItem(REFINE_KEY, value ? '1' : '0');
+  } catch {
+    /* storage unavailable — stays in memory this session */
+  }
+}
 
 function readFavorites(): string[] {
   try {
@@ -406,6 +426,7 @@ function initialState(): EditorState {
       sessionOnly: false,
       textModel: DEFAULT_TEXT_MODEL,
       imageModel: DEFAULT_IMAGE_MODEL,
+      autoRefine: readAutoRefine(),
       busy: false,
       stage: null,
       error: null,
@@ -2154,6 +2175,12 @@ export class EditorStore {
   /* AI (BYOK)                                                           */
   /* ------------------------------------------------------------------ */
 
+  /** REV07 — opt-in self-review toggle (optional; persists in this browser). */
+  setAutoRefine(value: boolean): void {
+    writeAutoRefine(value);
+    this.setAi({ autoRefine: value });
+  }
+
   setAiConfig(
     patch: Partial<Pick<AiState, 'apiKey' | 'sessionOnly' | 'textModel' | 'imageModel'>>,
   ): void {
@@ -2281,17 +2308,20 @@ export class EditorStore {
           artboard: { width: ratio.width, height: ratio.height },
           reference: attachment,
           name: ratio.name,
+          refine: s.ai.autoRefine,
         },
         {
           config: this.geminiConfig(),
           signal,
           decodeImage: measureImageDataUrl,
-          onProgress: (_stage, detail) => this.setAi({ stage: detail ?? '만드는 중' }),
+          renderPreview: (doc, assets) => renderThumbnail(doc, { ...this.state.assets, ...assets }, 720),
+          checkFonts: (doc) => browserFontCheck(doc),
+          onProgress: (_stage, detail) => this.setAi({ stage: detail ?? (_stage === 'refining' ? 'AI 자가 점검 중' : '만드는 중') }),
         },
       );
       await this.saveAssetsToStore(result.drafts.flatMap((d) => d.assets));
       const { cards, payloads } = await this.buildDraftCards(result.drafts);
-      const assistant = newMessage('assistant', result.direction + warningSuffix(result.warnings), { kind: 'drafts', drafts: cards });
+      const assistant = newMessage('assistant', result.direction + critiqueSuffix(result.drafts) + warningSuffix(result.warnings), { kind: 'drafts', drafts: cards });
       const fresh = this.state.ai.homeChat;
       this.setAi({
         homeChat: replaceMessage(fresh, pending.id, assistant),
@@ -2779,12 +2809,15 @@ export class EditorStore {
           reference,
           brandKit: kit,
           name: ratio.name,
+          refine: this.state.ai.autoRefine,
         },
         {
           config: this.geminiConfig(),
           signal,
           decodeImage: measureImageDataUrl,
-          onProgress: (_stage, detail) => this.setAgentPatch({ stage: detail ?? '만드는 중' }),
+          renderPreview: (doc, assets) => renderThumbnail(doc, { ...this.state.assets, ...assets }, 720),
+          checkFonts: (doc) => browserFontCheck(doc),
+          onProgress: (_stage, detail) => this.setAgentPatch({ stage: detail ?? (_stage === 'refining' ? 'AI 자가 점검 중' : '만드는 중') }),
         },
       );
       await this.saveAssetsToStore(result.drafts.flatMap((d) => d.assets));
@@ -2793,7 +2826,7 @@ export class EditorStore {
         directions.push({
           id: uid('dir'),
           label: d.label,
-          description: result.direction + warningSuffix(result.warnings),
+          description: result.direction + critiqueSuffix([d]) + warningSuffix(result.warnings),
           source: 'byok',
           previewDataUrl: await renderThumbnail(d.doc, this.state.assets, 560),
           doc: d.doc,
@@ -2993,6 +3026,12 @@ export class EditorStore {
 
 export function warningSuffix(warnings?: string[]): string {
   return warnings && warnings.length ? `\n\n${warnings.join('\n')}` : '';
+}
+
+/** REV07 — append the optional self-review note (per distinct draft summary) to an assistant message. */
+export function critiqueSuffix(drafts?: Array<{ critique?: { summary?: string } }>): string {
+  const notes = [...new Set((drafts ?? []).map((d) => d.critique?.summary?.trim()).filter((s): s is string => Boolean(s)))];
+  return notes.length ? `\n\n${notes.join('\n')}` : '';
 }
 
 export const editorStore = new EditorStore();

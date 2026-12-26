@@ -280,6 +280,33 @@ export const UseReferenceImageOpSchema = z
   })
   .strict();
 
+/**
+ * REV07 — reuse a bundled bump-in library asset (found via the search_library
+ * tool) instead of paying for a new image generation. Either replaces an
+ * existing image layer (with `id`) or adds a new one (with optional box).
+ */
+export const UseLibraryAssetOpSchema = z
+  .object({
+    op: z.literal('use_library_asset'),
+    /** existing image layer to swap; omit to add a new image layer */
+    id: layerId.optional(),
+    /** library entry key, e.g. "ph-tech-soundbar" or "chart-donut" */
+    assetKey: z
+      .string()
+      .min(2)
+      .max(48)
+      .regex(/^[a-z0-9-]+$/, 'assetKey must be a library key'),
+    name: z.string().max(60).optional(),
+    x: z.number().finite().min(-20000).max(20000).optional(),
+    y: z.number().finite().min(-20000).max(20000).optional(),
+    width: z.number().finite().min(1).max(20000).optional(),
+    height: z.number().finite().min(1).max(20000).optional(),
+  })
+  .strict()
+  .refine((op) => op.id !== undefined || (op.width !== undefined && op.height !== undefined), {
+    message: 'use_library_asset without id needs width and height',
+  });
+
 export const AiOperationSchema = z.discriminatedUnion('op', [
   UpdateLayerOpSchema,
   AddLayerOpSchema,
@@ -288,6 +315,7 @@ export const AiOperationSchema = z.discriminatedUnion('op', [
   SetArtboardOpSchema,
   RegenerateImageOpSchema,
   UseReferenceImageOpSchema,
+  UseLibraryAssetOpSchema,
 ]);
 
 export const AiEditPlanSchema = z
@@ -303,6 +331,70 @@ export const AiEditPlanSchema = z
       ctx.addIssue({ code: 'custom', message: 'full scope needs drafts', path: ['drafts'] });
     }
   });
+
+/* ------------------------------------------------------------------ */
+/* REV07 — AI design critique & refinement contract                    */
+/* ------------------------------------------------------------------ */
+
+export const CritiqueToolCallSchema = z.discriminatedUnion('tool', [
+  z
+    .object({
+      tool: z.literal('search_library'),
+      query: z.string().min(1).max(60),
+      category: z.string().max(20).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      tool: z.literal('search_fonts'),
+      query: z.string().min(1).max(60),
+    })
+    .strict(),
+]);
+
+export const CritiqueIssueSchema = z
+  .object({
+    layerId: layerId.optional(),
+    kind: z.enum(['hierarchy', 'contrast', 'spacing', 'crop', 'meaning', 'copy', 'purpose', 'other']),
+    note: z.string().min(1).max(300),
+  })
+  .strict();
+
+export const CritiqueScoresSchema = z
+  .object({
+    aesthetics: z.string().min(1).max(400),
+    meaning: z.string().min(1).max(400),
+    composition: z.string().min(1).max(400),
+    purpose: z.string().min(1).max(400),
+  })
+  .strict();
+
+/**
+ * The model's optional post-render review: a verdict plus at most a bounded
+ * set of minimal edit operations. `verdict: "keep"` (no operations) is a
+ * first-class answer — the pipeline never forces a rewrite.
+ */
+export const CritiquePlanSchema = z
+  .object({
+    verdict: z.enum(['keep', 'refine']),
+    critique: CritiqueScoresSchema,
+    issues: z.array(CritiqueIssueSchema).max(12).optional(),
+    toolCalls: z.array(CritiqueToolCallSchema).max(4).optional(),
+    operations: z.array(AiOperationSchema).max(24).optional(),
+  })
+  .strict()
+  .superRefine((plan, ctx) => {
+    // A first round that only asks for tool searches may say "refine" before it has operations;
+    // the final answer (no toolCalls) must carry at least one operation to refine.
+    const awaitingTools = Boolean(plan.toolCalls && plan.toolCalls.length > 0);
+    if (plan.verdict === 'refine' && (!plan.operations || plan.operations.length === 0) && !awaitingTools) {
+      ctx.addIssue({ code: 'custom', message: 'refine verdict needs operations', path: ['operations'] });
+    }
+  });
+
+export type CritiqueToolCall = z.infer<typeof CritiqueToolCallSchema>;
+export type CritiqueIssue = z.infer<typeof CritiqueIssueSchema>;
+export type CritiquePlan = z.infer<typeof CritiquePlanSchema>;
 
 export type AiTextLayer = z.infer<typeof AiTextLayerSchema>;
 export type AiShapeLayer = z.infer<typeof AiShapeLayerSchema>;

@@ -341,6 +341,34 @@ export async function callGeminiText(
   return extractGeminiText(data);
 }
 
+export interface GeminiUsage {
+  promptTokens?: number;
+  candidatesTokens?: number;
+  totalTokens?: number;
+}
+
+/** Token usage reported by Gemini's `usageMetadata` (absent in synthetic transports → undefined fields). */
+export function extractGeminiUsage(data: unknown): GeminiUsage {
+  const meta = asRecord(asRecord(data).usageMetadata);
+  const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
+  return {
+    promptTokens: num(meta.promptTokenCount),
+    candidatesTokens: num(meta.candidatesTokenCount),
+    totalTokens: num(meta.totalTokenCount),
+  };
+}
+
+/** Text call that also returns the reported token usage (used for budget accounting). */
+export async function callGeminiTextWithUsage(
+  config: GeminiConfig,
+  req: GeminiTextRequest,
+  opts: CallOptions = {},
+): Promise<{ text: string; usage: GeminiUsage }> {
+  const endpoint = buildGeminiTextRequest(config, req);
+  const data = await postGemini(endpoint, config.apiKey, opts);
+  return { text: extractGeminiText(data), usage: extractGeminiUsage(data) };
+}
+
 export async function callGeminiImage(
   config: GeminiConfig,
   req: GeminiImageRequest,
