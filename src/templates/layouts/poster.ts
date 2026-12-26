@@ -1,4 +1,4 @@
-import { Bd, E, F, H, PAL, S, T, TYPO, buildDoc, pill, pic, rule } from './kit';
+import { Bd, E, F, H, PAL, S, T, TYPO, buildDoc, pic, rule, stamp } from './kit';
 import type { TemplateBuilder } from '../types';
 
 /** 포스터/행사 (4:5 · 1080×1350) — 8 new poster layouts. */
@@ -31,7 +31,7 @@ const formExhibition: TemplateBuilder = (meta) => {
     S('fe', '하단 정보 띠', [0, 1010, 1080, 340], p.alt),
     T('fe', '작가', '조각 사토 아오이', [72, 1050, 620, 46], 32, { f: F.sans, w: 700, c: p.ink }),
     T('fe', '설명', '돌과 흙, 종이를 만지며 남긴 열두 점의 기록.\n전시 기간 중 매주 토요일 작가와의 대화.', [72, 1110, 900, 82], 26, { f: F.sans, w: 500, c: p.muted, lh: 1.5 }),
-    ...pill('fe', '전시 안내 받기', [72, 1232, 280, 64], p.accent, p.on, t, { size: 24 }),
+    ...stamp('fe', '전시 안내 받기', [72, 1232, 280, 64], p.accent, t, { size: 24 }),
     E('fe', '장식 원', [856, 1036, 120, 120], p.accent),
   ]);
 };
@@ -49,7 +49,7 @@ const sunriseFestival: TemplateBuilder = (meta) => {
     rule('sf', '구분선', [72, 1070, 936, 2], '#3A4660'),
     T('sf', '일시', '12. 31 (금) 오후 6시 – 자정', [72, 1092, 620, 42], 30, { f: F.sans, w: 700, c: '#FFFFFF' }),
     T('sf', '장소', '서울시 강남구 선라이즈 파크', [72, 1142, 620, 34], 26, { f: F.sans, w: 500, c: '#9DAFC5' }),
-    ...pill('sf', '티켓 예매하기', [72, 1210, 300, 76], '#F2B33D', '#0E1420', t, { size: 26 }),
+    ...stamp('sf', '티켓 예매하기', [72, 1210, 300, 76], '#F2B33D', t, { size: 26 }),
     T('sf', '가격', '₩ 66,000', [780, 1228, 228, 46], 40, { f: F.bebas, w: 400, c: '#FFFFFF', align: 'right' }),
   ]);
 };
@@ -58,7 +58,7 @@ const risoWorkshop: TemplateBuilder = (meta) => {
   const p = PAL.cream;
   const t = TYPO.grotesk;
   return buildDoc(meta, p.bg, [
-    pic('rw', '리스 그래픽', [0, 0, 1080, 700], 'riso', { fy: 0.5 }),
+    pic('rw', '다이애그널 잉크', [0, 0, 1080, 700], 'diagonal-ink', { fy: 0.5 }),
     S('rw', '하단 종이', [0, 700, 1080, 650], p.bg),
     T('rw', '아이브로우', 'RISOPRINT WORKSHOP — 01', [72, 752, 640, 28], 22, { f: F.grotesk, w: 700, c: p.accent, ls: 4 }),
     H('rw', '제목', '두 가지 색으로\n찍는 판화', [64, 796, 940, 200], 78, p.ink, t, { lh: 1.2 }),
@@ -66,7 +66,7 @@ const risoWorkshop: TemplateBuilder = (meta) => {
     rule('rw', '구분선', [72, 1120, 936, 2], p.alt),
     T('rw', '일시', '12. 21 (토) 오후 1시 – 5시', [72, 1146, 700, 42], 30, { f: F.sans, w: 700, c: p.ink }),
     T('rw', '장소', '서울시 강남구 프린트 랩 · 정원 8명', [72, 1196, 700, 36], 26, { f: F.sans, w: 500, c: p.muted }),
-    ...pill('rw', '신청하기 · 6만 원', [72, 1260, 320, 70], p.ink, p.bg, t, { size: 25 }),
+    ...stamp('rw', '신청하기 · 6만 원', [72, 1260, 320, 70], p.ink, t, { size: 25 }),
   ]);
 };
 
@@ -80,7 +80,7 @@ const designTalk: TemplateBuilder = (meta) => {
     T('dt', '아이브로우', 'DESIGN TALK — SEOUL', [640, 70, 380, 26], 22, { f: F.grotesk, w: 700, c: '#1B1B1B', ls: 4, align: 'right' }),
     T('dt', '스피커', '스피커 사토 렌 · 그래픽 디자이너', [560, 1150, 460, 40], 28, { f: F.sans, w: 700, c: '#1B1B1B', align: 'right' }),
     T('dt', '일시 장소', '12. 22 (화) 오후 7시 30분\n서울시 강남구 디자인 홀', [540, 1204, 480, 82], 24, { f: F.sans, w: 500, c: '#544E68', align: 'right', lh: 1.5 }),
-    ...pill('dt', '무료 신청', [72, 1170, 260, 68], '#1E3AA8', '#FFFFFF', t, { size: 24 }),
+    ...stamp('dt', '무료 신청', [72, 1170, 260, 68], '#1E3AA8', t, { size: 24 }),
   ]);
 };
 
@@ -93,7 +93,7 @@ const bauhausMarket: TemplateBuilder = (meta) => {
     T('bm', '아이브로우', 'BAUHAUS MARKET · VOL.5', [72, 1006, 640, 28], 22, { f: F.grotesk, w: 700, c: p.muted, ls: 4 }),
     H('bm', '제목', '바우하우스\n마켓', [62, 1042, 700, 216], 92, p.ink, t, { lh: 1.16 }),
     T('bm', '일시 장소', '12. 27 – 12. 28 · 서울시 강남구 기하 광장', [72, 1272, 940, 36], 26, { f: F.sans, w: 700, c: p.ink }),
-    ...pill('bm', '셀러 참가 신청', [756, 1004, 252, 56], p.accent, p.on, t, { size: 22 }),
+    ...stamp('bm', '셀러 참가 신청', [756, 1004, 252, 56], p.accent, t, { size: 22 }),
   ]);
 };
 
@@ -110,7 +110,7 @@ const jazzNight: TemplateBuilder = (meta) => {
     T('jn', '일시', '12. 24 (토) 오후 8시', [72, 796, 620, 54], 42, { f: F.bebas, w: 400, c: '#FFFFFF', ls: 2 }),
     T('jn', '장소 가격', '서울시 강남구 라이브 홀 · 전석 3만 원', [72, 866, 860, 36], 26, { f: F.sans, w: 500, c: p.muted }),
     T('jn', '구성', '트리오 편성: 피아노 · 베이스 · 드럼\n1부 60분, 2부 45분', [72, 920, 820, 72], 24, { f: F.sans, w: 500, c: p.muted, lh: 1.5 }),
-    ...pill('jn', '예매', [72, 1170, 240, 72], p.accent, p.on, t, { size: 26 }),
+    ...stamp('jn', '예매', [72, 1170, 240, 72], p.accent, t, { size: 26 }),
     T('jn', '하단 라벨', 'LIVE AT GANGNAM', [600, 1192, 408, 28], 22, { f: F.bebas, w: 400, c: p.muted, ls: 4, align: 'right' }),
   ]);
 };
@@ -124,7 +124,7 @@ const yearEndSale: TemplateBuilder = (meta) => {
     T('ye', '할인율', '70%', [780, 738, 220, 84], 80, { f: F.bebas, w: 400, c: '#0E0E0E', align: 'center' }),
     rule('ye', '구분선', [72, 946, 936, 2], '#2E2E2E'),
     T('ye', '설명', '전 품목 12. 26 – 12. 31\n서울시 강남구 드롭 스토어', [72, 972, 720, 86], 28, { f: F.sans, w: 500, c: '#B8B8B8', lh: 1.55 }),
-    ...pill('ye', '지금 쇼핑하기', [72, 1100, 320, 76], '#D7FF3F', '#111111', t, { size: 26 }),
+    ...stamp('ye', '지금 쇼핑하기', [72, 1100, 320, 76], '#D7FF3F', t, { size: 26 }),
     T('ye', '하단 라벨', 'FINAL SALE · NO RESTOCK', [72, 1270, 700, 26], 21, { f: F.bebas, w: 400, c: '#767676', ls: 4 }),
   ]);
 };

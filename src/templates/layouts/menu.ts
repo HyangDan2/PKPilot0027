@@ -1,4 +1,4 @@
-import { E, F, H, PAL, S, T, TYPO, buildDoc, pill, pic, rule } from './kit';
+import { E, F, H, PAL, S, T, TYPO, buildDoc, note, pic, rule } from './kit';
 import type { TemplateBuilder } from '../types';
 import type { FontKey, Layer } from '../../domain/schema';
 
@@ -71,7 +71,7 @@ const brewDrinkMenu: TemplateBuilder = (meta) => {
     ...right.flatMap(([name, price], i) => itemRow('bdm', i + 10, name, price, 580 + i * 92, undefined, { x: 568, w: 440, size: 30, color: p.ink })),
     rule('bdm', '구분선 2', [72, 1076, 936, 2], p.alt),
     T('bdm', '참고', '샷 추가 +500 · 오트 밀크 +700 · 서울시 강남구', [72, 1098, 920, 30], 24, { f: F.sans, w: 500, c: p.muted }),
-    ...pill('bdm', '시그니처 세트 ₩9,800', [72, 1186, 330, 66], p.accent, p.on, t, { size: 23 }),
+    ...note('bdm', '시그니처 세트 ₩9,800', [72, 1186, 330, 66], p.accent, t, { size: 23 }),
     T('bdm', '영업시간', 'OPEN 08:00 – 21:00', [560, 1206, 448, 28], 22, { f: F.grotesk, w: 600, c: p.muted, ls: 2, align: 'right' }),
   ]);
 };
@@ -111,7 +111,7 @@ const panAndCo: TemplateBuilder = (meta) => {
   ];
   const ink = '#2B1D14';
   return buildDoc(meta, '#FFF8EF', [
-    pic('pnc', '웜 메시', [0, 0, 1080, 340], 'mesh-warm', { fy: 0.5 }),
+    pic('pnc', '테라조 크림', [0, 0, 1080, 340], 'terrazzo-cream', { fy: 0.5 }),
     S('pnc', '하단 종이', [0, 340, 1080, 1010], '#FFF8EF'),
     T('pnc', '아이브로우', 'PAN & CO — BAKERY PRICE', [72, 378, 660, 26], 21, { f: F.grotesk, w: 600, c: '#C8553D', ls: 4 }),
     H('pnc', '제목', '빵 가격표', [64, 410, 620, 88], 70, ink, t),
@@ -146,7 +146,7 @@ const haruSushi: TemplateBuilder = (meta) => {
     rule('hrs', '구분선 2', [72, 1034, 936, 2], p.alt),
     T('hrs', '예약 안내', '2부제 · 예약 필수 · 18:00 / 20:30', [72, 1056, 660, 32], 25, { f: F.sans, w: 600, c: p.ink }),
     T('hrs', '참고', '서울시 강남구 스시야 하루 · 정원 8석', [72, 1104, 900, 30], 23, { f: F.sans, w: 500, c: p.muted }),
-    ...pill('hrs', '예약 문의', [72, 1190, 250, 66], p.ink, p.bg, t, { size: 24 }),
+    ...note('hrs', '예약 문의', [72, 1190, 250, 66], p.ink, t, { size: 24 }),
     T('hrs', '전화', '02-555-0188', [560, 1210, 448, 28], 22, { f: F.grotesk, w: 600, c: p.muted, align: 'right' }),
   ]);
 };
@@ -170,7 +170,7 @@ const gardenBrunch: TemplateBuilder = (meta) => {
     ...rows.flatMap(([name, price, desc], i) => itemRow('gdb', i, name, price, 506 + i * 108, desc, { size: 31, nameFont: F.gowun, color: p.ink, descColor: p.muted })),
     rule('gdb', '구분선 2', [72, 1042, 936, 2], p.alt),
     T('gdb', '음료', '음료 추가: 아메리카노 +3,000 · 오렌지 주스 +4,000', [72, 1064, 920, 30], 24, { f: F.sans, w: 500, c: p.muted }),
-    ...pill('gdb', '브런치 세트 ₩19,000', [72, 1140, 330, 66], p.accent, p.on, t, { size: 24 }),
+    ...note('gdb', '브런치 세트 ₩19,000', [72, 1140, 330, 66], p.accent, t, { size: 24 }),
     T('gdb', '영업시간', 'SAT–SUN 10:00 – 15:00 · 서울시 강남구', [500, 1160, 508, 28], 22, { f: F.sans, w: 500, c: p.muted, align: 'right' }),
   ]);
 };
@@ -212,14 +212,14 @@ const mignonDessert: TemplateBuilder = (meta) => {
     ['레몬 커드 타르트', '₩8,000'],
   ];
   return buildDoc(meta, '#FFF9FB', [
-    pic('mgn', '아이리스 메시', [0, 0, 1080, 330], 'mesh-iris', { fy: 0.5 }),
+    pic('mgn', '파스텔 그라데이션', [0, 0, 1080, 330], 'pastel-grad', { fy: 0.5 }),
     S('mgn', '하단 종이', [0, 330, 1080, 1020], '#FFF9FB'),
     T('mgn', '아이브로우', 'MIGNON — DESSERT MENU', [72, 366, 660, 26], 21, { f: F.grotesk, w: 600, c: '#B05A7A', ls: 4 }),
     H('mgn', '제목', 'Dessert', [60, 394, 680, 114], 96, ink, t),
     T('mgn', '부제', '디저트 메뉴 · 서울시 강남구', [72, 512, 620, 32], 26, { f: F.sans, w: 500, c: '#7A5348' }),
     rule('mgn', '구분선 1', [72, 566, 936, 2], '#E8CBD6'),
     ...rows.flatMap(([name, price], i) => itemRow('mgn', i, name, price, 582 + i * 100, undefined, { size: 31, nameFont: F.gowun, nameWeight: 700, color: ink })),
-    ...pill('mgn', '2층 티 세트 ₩24,000', [72, 1204, 330, 66], '#B05A7A', '#FFFFFF', t, { size: 23 }),
+    ...note('mgn', '2층 티 세트 ₩24,000', [72, 1204, 330, 66], '#B05A7A', t, { size: 23 }),
     T('mgn', '매장', 'MIGNON PÂTISSERIE · 강남', [480, 1224, 528, 28], 22, { f: F.grotesk, w: 600, c: '#7A5348', align: 'right' }),
   ]);
 };
@@ -234,7 +234,7 @@ const picnicCatering: TemplateBuilder = (meta) => {
     ['C. 파티 플래터', '₩ 62,000', '4인용 · 카나페 · 롤 · 와인 1병'],
   ];
   return buildDoc(meta, '#F2EADB', [
-    pic('pcc', '모눈 그래픽', [0, 0, 1080, 300], 'grid-paper', { fy: 0.5 }),
+    pic('pcc', '크라프트 메뉴', [0, 0, 1080, 300], 'kraft-menu', { fy: 0.5 }),
     S('pcc', '하단 종이', [0, 300, 1080, 1050], '#F2EADB'),
     T('pcc', '아이브로우', 'PICNIC CATERING — PACKAGE', [72, 334, 680, 26], 21, { f: F.grotesk, w: 700, c: accent, ls: 4 }),
     H('pcc', '제목', '케이터링 가격표', [62, 366, 800, 90], 68, ink, t),
@@ -251,7 +251,7 @@ const picnicCatering: TemplateBuilder = (meta) => {
     S('pcc', '안내 박스', [72, 944, 936, 152], accent, { r: 18 }),
     T('pcc', '혜택', '4인 이상 주문 시 배달 무료', [104, 968, 760, 38], 28, { f: F.sans, w: 700, c: '#F2EADB' }),
     T('pcc', '예약', '서울시 강남구 케이터링 키친 · 24시간 전 예약', [104, 1024, 860, 32], 24, { f: F.sans, w: 500, c: '#D6C5A8' }),
-    ...pill('pcc', '견적 문의', [72, 1154, 260, 68], ink, '#F2EADB', t, { size: 24 }),
+    ...note('pcc', '견적 문의', [72, 1154, 260, 68], ink, t, { size: 24 }),
     T('pcc', '부가세', 'VAT 별도', [780, 1174, 228, 28], 22, { f: F.sans, w: 500, c: '#75634C', align: 'right' }),
   ]);
 };
@@ -270,7 +270,7 @@ const chaiTea: TemplateBuilder = (meta) => {
     ['대추 생강차', '₩6,800', '국산 대추 · 생강 · 꿀'],
   ];
   return buildDoc(meta, '#1E2A20', [
-    pic('cht', '리스 그래픽', [0, 0, 1080, 320], 'riso', { fy: 0.5 }),
+    pic('cht', '뱀부 잉크', [0, 0, 1080, 320], 'bamboo-ink', { fy: 0.5 }),
     S('cht', '하단 패널', [0, 320, 1080, 1030], '#1E2A20'),
     T('cht', '아이브로우', 'CHAI TEA HOUSE — TEA LIST', [72, 354, 680, 26], 21, { f: F.grotesk, w: 600, c: gold, ls: 4 }),
     H('cht', '제목', '차 메뉴', [64, 386, 620, 88], 70, ink, t),
@@ -278,7 +278,7 @@ const chaiTea: TemplateBuilder = (meta) => {
     ...rows.flatMap(([name, price, desc], i) => itemRow('cht', i, name, price, 508 + i * 104, desc, { size: 31, nameFont: F.gowun, color: ink, descColor: dim })),
     rule('cht', '구분선 2', [72, 1134, 936, 2], '#42583F'),
     T('cht', '참고', '포트 서비스 +2,000 · 서울시 강남구 차이 티하우스', [72, 1154, 920, 30], 24, { f: F.sans, w: 500, c: dim }),
-    ...pill('cht', '티 세트 ₩12,500', [72, 1210, 290, 66], gold, '#1E2A20', t, { size: 24 }),
+    ...note('cht', '티 세트 ₩12,500', [72, 1210, 290, 66], gold, t, { size: 24 }),
   ]);
 };
 
@@ -294,7 +294,7 @@ const weeklyLunch: TemplateBuilder = (meta) => {
     ['금', '버섯 크림 파스타', '브레드 · 수프'],
   ];
   return buildDoc(meta, '#F4F6F8', [
-    pic('wkl', '작업실 사진', [0, 0, 1080, 300], 'desk', { fy: 0.5 }),
+    pic('wkl', '페이퍼 쿨', [0, 0, 1080, 300], 'paper-cool', { fy: 0.5 }),
     S('wkl', '하단 종이', [0, 300, 1080, 1050], '#F4F6F8'),
     T('wkl', '아이브로우', 'WEEKLY LUNCH — 12. 21 – 12. 25', [72, 334, 720, 26], 21, { f: F.grotesk, w: 600, c: accent, ls: 4 }),
     H('wkl', '제목', '점심 주간 메뉴', [64, 366, 800, 88], 68, ink, t),

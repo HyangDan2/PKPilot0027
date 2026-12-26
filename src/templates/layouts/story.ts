@@ -7,7 +7,7 @@ const auraStory: TemplateBuilder = (meta) => {
   const p = PAL.purple;
   const t = TYPO.editorial;
   return buildDoc(meta, p.bg, [
-    pic('as', '퍼퓸 사진', [0, 0, 1080, 1920], 'aurora', { fy: 0.42 }),
+    pic('as', '오로라 소프트', [0, 0, 1080, 1920], 'aurora-soft', { fy: 0.42 }),
     S('as', '하단 어두운 띠', [0, 1180, 1080, 740], '#0B0716', { o: 0.58 }),
     T('as', '아이브로우', 'AURA — NEW EAU DE PARFUM', [80, 1236, 720, 30], 24, { f: F.grotesk, w: 600, c: '#D9CFF2', ls: 5 }),
     H('as', '제목', '겨울의 잔향을\n피우다', [72, 1286, 920, 268], 116, '#FFFFFF', t, { lh: 1.12 }),
@@ -64,7 +64,7 @@ const bloomStory: TemplateBuilder = (meta) => {
   const t = TYPO.gowun;
   return buildDoc(meta, p.bg, [
     frame('bl', '가는 프레임', [40, 120, 1000, 1500], p.ink, 2),
-    pic('bl', '꽃다발 사진', [80, 160, 920, 980], 'bloom', { fy: 0.42 }),
+    pic('bl', '에메랄드 리프', [80, 160, 920, 980], 'emerald-leaf', { fy: 0.42 }),
     H('bl', '제목', '꽃을 다루는\n세 시간', [84, 1176, 720, 228], 94, p.ink, t, { lh: 1.2 }),
     Bd('bl', '설명', 'BLOOM 원데이 클래스 · 12. 28 (일) 오후 2시\n서울시 강남구 블룸 스튜디오 · 4인 소수 정원', [84, 1430, 880, 94], 27, p.muted, t, { lh: 1.55 }),
     ...pill('bl', '신청하기 · 8만 원', [84, 1660, 320, 76], p.accent, p.on, t, { size: 26 }),
@@ -162,7 +162,7 @@ const challengeStory: TemplateBuilder = (meta) => {
 const galleryNight: TemplateBuilder = (meta) => {
   const t = TYPO.editorial;
   return buildDoc(meta, '#111111', [
-    pic('gn', '조각 사진', [0, 0, 1080, 1420], 'sculpture', { fy: 0.4 }),
+    pic('gn', '스타즈 나이트', [0, 0, 1080, 1420], 'stars-night', { fy: 0.4 }),
     frame('gn', '가는 프레임', [36, 36, 1008, 1348], '#F2F2F0', 2),
     S('gn', '하단 블록', [0, 1420, 1080, 500], '#111111'),
     T('gn', '아이브로우', 'GALLERY NIGHT — SEOUL', [72, 1466, 640, 28], 23, { f: F.grotesk, w: 600, c: '#BBBBBB', ls: 5 }),
@@ -176,7 +176,7 @@ const manifestoStory: TemplateBuilder = (meta) => {
   const p = PAL.ivory;
   const t = TYPO.gowun;
   return buildDoc(meta, p.bg, [
-    pic('mf', '붓결 그래픽', [0, 0, 1080, 760], 'ink-brush', { fy: 0.45 }),
+    pic('mf', '잉크 리본', [0, 0, 1080, 760], 'ink-ribbon', { fy: 0.45 }),
     T('mf', '아이브로우', 'BRAND MANIFESTO', [72, 820, 600, 28], 23, { f: F.grotesk, w: 600, c: p.accent, ls: 5 }),
     H('mf', '선언', '우리는\n느리게 만들어도\n오래 남는 것을\n만듭니다.', [66, 880, 948, 520], 86, p.ink, t, { lh: 1.42 }),
     rule('mf', '구분선', [72, 1556, 60, 4], p.accent),

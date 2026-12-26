@@ -1,4 +1,4 @@
-import { Bd, E, F, H, PAL, S, T, TYPO, buildDoc, pill, pic, rule } from './kit';
+import { Bd, E, F, H, PAL, S, T, TYPO, buildDoc, note, pic, rule } from './kit';
 import type { TemplateBuilder } from '../types';
 
 /** 브랜드 소개 카드 (1:1 · 1080×1080) — 10 brand story cards. */
@@ -28,7 +28,7 @@ const values: TemplateBuilder = (meta) => {
     ['03', '오래 쓰게 만듭니다', '유행보다 내구성과 여백을 먼저 생각합니다.'],
   ];
   return buildDoc(meta, '#FAF5E9', [
-    pic('bvl', '모눈 그래픽', [0, 0, 1080, 1080], 'grid-paper', { fy: 0.5 }),
+    pic('bvl', '린넨 아이보리', [0, 0, 1080, 1080], 'linen-ivory', { fy: 0.5 }),
     S('bvl', '흰 패널', [72, 72, 936, 936], '#FFFFFF', { o: 0.9, r: 20 }),
     T('bvl', '아이브로우', 'OUR VALUES', [120, 118, 600, 28], 22, { f: F.grotesk, w: 700, c: accent, ls: 4 }),
     H('bvl', '제목', '세 가지 원칙', [112, 152, 740, 88], 64, ink, t),
@@ -53,7 +53,7 @@ const numbers: TemplateBuilder = (meta) => {
     ['9년', '꾸준히 만든 시간', 730],
   ];
   return buildDoc(meta, '#F2EADB', [
-    pic('bnu', '바우하우스 기하', [0, 0, 1080, 1080], 'bauhaus', { fy: 0.5 }),
+    pic('bnu', '러스트 바우하우스', [0, 0, 1080, 1080], 'rust-bauhaus', { fy: 0.5 }),
     S('bnu', '스탯 카드', [72, 620, 936, 390], '#F2EADB', { o: 0.94, r: 20 }),
     T('bnu', '아이브로우', 'BY THE NUMBERS', [110, 654, 620, 28], 22, { f: F.grotesk, w: 700, c: ink, ls: 4 }),
     ...stats.flatMap(([value, label, x]) => [
@@ -77,7 +77,7 @@ const services: TemplateBuilder = (meta) => {
     ['디지털 콘텐츠', 'SNS · 배너 · 썸네일', 560, 540],
   ];
   return buildDoc(meta, '#F3EFFF', [
-    pic('bsv', '아이리스 메시', [0, 0, 1080, 1080], 'mesh-iris', { fy: 0.5 }),
+    pic('bsv', '패스텔 블롭', [0, 0, 1080, 1080], 'blob-pastel', { fy: 0.5 }),
     S('bsv', '흰 패널', [72, 72, 936, 936], '#FFFFFF', { o: 0.88, r: 20 }),
     T('bsv', '아이브로우', 'SERVICES', [116, 114, 600, 28], 22, { f: F.grotesk, w: 700, c: accent, ls: 4 }),
     H('bsv', '제목', '이런 일을 합니다', [108, 148, 800, 88], 60, ink, t),
@@ -86,7 +86,7 @@ const services: TemplateBuilder = (meta) => {
       T('bsv', `서비스 제목 ${i + 1}`, title, [x + 28, y + 40, 348, 42], 30, { f: F.sans, w: 800, c: ink }),
       T('bsv', `서비스 설명 ${i + 1}`, desc, [x + 28, y + 96, 348, 34], 22, { f: F.sans, w: 500, c: muted }),
     ]),
-    ...pill('bsv', '프로젝트 문의', [116, 812, 290, 64], accent, '#FFFFFF', t, { size: 24 }),
+    ...note('bsv', '프로젝트 문의', [116, 812, 290, 64], accent, t, { size: 24 }),
     T('bsv', '연락처', 'hello@haru.studio · 서울시 강남구', [436, 830, 532, 30], 22, { f: F.sans, w: 600, c: muted, align: 'right' }),
   ]);
 };
@@ -113,7 +113,7 @@ const processCard: TemplateBuilder = (meta) => {
     ['04', '납품', '인쇄·파일 인도'],
   ];
   return buildDoc(meta, '#FAF4EA', [
-    pic('bpr', '리스 그래픽', [0, 0, 1080, 430], 'riso', { fy: 0.5 }),
+    pic('bpr', '리소 서클', [0, 0, 1080, 430], 'riso-circles', { fy: 0.5 }),
     S('bpr', '하단 종이', [0, 430, 1080, 650], '#FAF4EA'),
     T('bpr', '아이브로우', 'HOW WE WORK', [72, 470, 600, 28], 22, { f: F.grotesk, w: 600, c: p.accent, ls: 4 }),
     H('bpr', '제목', '작업 과정 4단계', [62, 504, 780, 82], 58, p.ink, t),
@@ -127,20 +127,20 @@ const processCard: TemplateBuilder = (meta) => {
     }),
     rule('bpr', '구분선', [72, 824, 936, 2], p.alt),
     T('bpr', '참고', '보통 4주에서 8주가 걸립니다 · 서울시 강남구', [72, 848, 920, 32], 24, { f: F.sans, w: 500, c: p.muted }),
-    ...pill('bpr', '상담 예약', [72, 920, 260, 64], p.accent, p.on, t, { size: 24 }),
+    ...note('bpr', '상담 예약', [72, 920, 260, 64], p.accent, t, { size: 24 }),
   ]);
 };
 
 const renewal: TemplateBuilder = (meta) => {
   const t = TYPO.black;
   return buildDoc(meta, '#2146D8', [
-    pic('brn', '체크 팝', [0, 0, 1080, 1080], 'checker-pop', { fy: 0.4 }),
+    pic('brn', '러스트 바우하우스', [0, 0, 1080, 1080], 'rust-bauhaus', { fy: 0.4 }),
     S('brn', '공지 카드', [72, 430, 936, 580], '#FFFFFF', { o: 0.94, r: 24 }),
     T('brn', '아이브로우', 'RENEWAL OPEN', [112, 470, 640, 28], 22, { f: F.grotesk, w: 700, c: '#1E46D6', ls: 4 }),
     H('brn', '제목', '새로운 모습으로\n다시 문을 엽니다', [104, 506, 870, 186], 64, '#161616', t, { lh: 1.28 }),
     T('brn', '일시', '2027. 01. 05 (화) 오전 10시', [112, 710, 820, 40], 30, { f: F.sans, w: 700, c: '#161616' }),
     T('brn', '설명', '로고와 공간을 새롭게 단장했습니다.\n서울시 강남구 하루 스튜디오', [112, 764, 860, 82], 25, { f: F.sans, w: 500, c: '#4A4318', lh: 1.5 }),
-    ...pill('brn', '오픈 이벤트 보기', [112, 878, 320, 68], '#1E46D6', '#FFFFFF', t, { size: 25 }),
+    ...note('brn', '오픈 이벤트 보기', [112, 878, 320, 68], '#1E46D6', t, { size: 25 }),
   ]);
 };
 
@@ -154,7 +154,7 @@ const contact: TemplateBuilder = (meta) => {
     ['SNS', '@haru.studio · Instagram / Behance'],
   ];
   return buildDoc(meta, p.bg, [
-    pic('bct', '오션 메시', [0, 0, 1080, 1080], 'mesh-ocean', { fy: 0.5 }),
+    pic('bct', '딥 티드', [0, 0, 1080, 1080], 'tide-deep', { fy: 0.5 }),
     T('bct', '아이브로우', 'CONTACT', [76, 96, 520, 28], 22, { f: F.grotesk, w: 600, c: p.muted, ls: 5 }),
     H('bct', '제목', '연락 주세요', [64, 136, 840, 94], 72, p.ink, t),
     S('bct', '연락처 카드', [72, 290, 936, 540], p.bg, { o: 0.62, r: 20 }),
@@ -174,7 +174,7 @@ const philosophy: TemplateBuilder = (meta) => {
   const t = TYPO.editorial;
   const ink = '#141414';
   return buildDoc(meta, '#F4F0E6', [
-    pic('bph', '하프톤 그래픽', [0, 0, 1080, 360], 'halftone', { fy: 0.5 }),
+    pic('bph', '할프톤 로즈', [0, 0, 1080, 360], 'halftone-rose', { fy: 0.5 }),
     S('bph', '하단 종이', [0, 360, 1080, 720], '#F4F0E6'),
     T('bph', '아이브로우', 'PHILOSOPHY', [72, 400, 520, 28], 22, { f: F.grotesk, w: 600, c: ink, ls: 4 }),
     H('bph', '제목', '여백이\n내용을 만든다', [62, 438, 920, 204], 84, ink, t, { lh: 1.2 }),
@@ -190,7 +190,7 @@ const thanks: TemplateBuilder = (meta) => {
   const muted = '#7C5E49';
   const accent = '#C8553D';
   return buildDoc(meta, '#FFF6EE', [
-    pic('bth', '웜 메시', [0, 0, 1080, 1080], 'mesh-warm', { fy: 0.5 }),
+    pic('bth', '썬버스트 샌드', [0, 0, 1080, 1080], 'sunburst-sand', { fy: 0.5 }),
     S('bth', '감사 카드', [120, 180, 840, 720], '#FFFFFF', { o: 0.9, r: 24 }),
     T('bth', '아이브로우', 'THANK YOU', [180, 240, 720, 30], 22, { f: F.grotesk, w: 700, c: accent, ls: 5, align: 'center' }),
     H('bth', '제목', '함께해 주셔서\n감사합니다', [180, 288, 720, 204], 74, ink, t, { lh: 1.3, align: 'center' }),

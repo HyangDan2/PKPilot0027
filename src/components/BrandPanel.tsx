@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { normalizeBrandKit } from '../domain/brand';
-import { FONT_KEYS, type FontKey } from '../domain/schema';
+import type { FontKey } from '../domain/schema';
+import { BUNDLED_FONTS } from '../fonts/catalog';
 import { editorStore } from '../store/store';
 import { useEditor } from '../store/useEditor';
 import { Button, ColorField } from './ui';
@@ -155,9 +156,9 @@ export function BrandPanel() {
                   })
                 }
               >
-                {FONT_KEYS.map((font) => (
-                  <option key={font} value={font}>
-                    {font}
+                {BUNDLED_FONTS.map((font) => (
+                  <option key={font.family} value={font.family}>
+                    {font.family}
                   </option>
                 ))}
               </select>
@@ -173,9 +174,9 @@ export function BrandPanel() {
                   })
                 }
               >
-                {FONT_KEYS.map((font) => (
-                  <option key={font} value={font}>
-                    {font}
+                {BUNDLED_FONTS.map((font) => (
+                  <option key={font.family} value={font.family}>
+                    {font.family}
                   </option>
                 ))}
               </select>

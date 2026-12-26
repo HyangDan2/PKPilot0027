@@ -1,10 +1,10 @@
 import { nowIso, uid } from './ids';
+import { isKnownFontFamily } from '../fonts/catalog';
 import {
   ARTBOARD_MAX,
   ARTBOARD_MIN,
   MAX_LAYERS,
   MAX_TEXT_LENGTH,
-  FONT_KEYS,
   type AssetRecord,
   type BrandKit,
   type Crop,
@@ -101,7 +101,7 @@ export function applyLayerPatch(doc: DesignDocument, id: string, patch: LayerPat
 
   if (layer.type === 'text') {
     if (typeof p.text === 'string') layer.text = p.text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').slice(0, MAX_TEXT_LENGTH);
-    if (typeof p.fontFamily === 'string' && (FONT_KEYS as readonly string[]).includes(p.fontFamily)) {
+    if (typeof p.fontFamily === 'string' && isKnownFontFamily(p.fontFamily)) {
       layer.fontFamily = p.fontFamily as FontKey;
     }
     if (typeof p.fontSize === 'number' && Number.isFinite(p.fontSize)) layer.fontSize = round2(clamp(p.fontSize, 4, 600));

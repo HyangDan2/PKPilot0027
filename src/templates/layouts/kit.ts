@@ -1,7 +1,7 @@
 import { F, T, S, E, TRI, IMG, templateDoc, type Box, type ImageOpts, type ShapeOpts, type TextOpts } from '../../examples/kit';
 import { artOf } from '../art';
 import type { TemplateMeta } from '../types';
-import type { DesignDocument, FontKey, FontWeight, Layer } from '../../domain/schema';
+import type { DesignDocument, FontKey, FontWeight, Layer, TextAlign } from '../../domain/schema';
 
 /**
  * Authoring kit for the R1.1–R3.0 curated template layouts.
@@ -147,6 +147,80 @@ export function pill(
       lh: 1.1,
     }),
   ];
+}
+
+/**
+ * REV04 — print-convention outlined stamp/tag (square corners, outlined or
+ * solid rectangular fill). Posters, menus and product-detail pages use this
+ * instead of the web CTA pill; digital shelves keep `pill`.
+ */
+export function stamp(
+  pre: string,
+  text: string,
+  box: Box,
+  color: string,
+  t: Typo,
+  opts: { size?: number; weight?: 600 | 700 | 800; font?: TextOpts['f']; fill?: string; r?: number } = {},
+): Layer[] {
+  const [x, y, w, h] = box;
+  const size = opts.size ?? Math.round(h * 0.34);
+  const font = opts.font ?? t.b;
+  const weight: FontWeight = opts.weight ?? 700;
+  const out: Layer[] = [];
+  if (opts.fill) out.push(S(`${pre}_stamp_bg`, `${text} 배경`, [x, y, w, h], opts.fill, { r: opts.r ?? 3 }));
+  out.push(
+    S(`${pre}_stamp_box`, `${text} 테두리`, [x, y, w, h], 'transparent', {
+      r: opts.r ?? 3,
+      stroke: color,
+      sw: Math.max(2, Math.round(h * 0.045)),
+    }),
+  );
+  out.push(
+    T(`${pre}_stamp_label`, `${text} 라벨`, text, [x, y + Math.round((h - size * 1.25) / 2), w, Math.round(size * 1.3)], size, {
+      f: font,
+      w: weight,
+      c: color,
+      align: 'center',
+      lh: 1.1,
+      ls: 1,
+    }),
+  );
+  return out;
+}
+
+/**
+ * REV04 — typographic caption with a short rule (invitations, covers, magazine
+ * ads): information lines instead of clickable-button pills.
+ */
+export function note(
+  pre: string,
+  text: string,
+  box: Box,
+  color: string,
+  t: Typo,
+  opts: { size?: number; weight?: 400 | 500 | 600 | 700; font?: TextOpts['f']; align?: TextAlign; rule?: boolean } = {},
+): Layer[] {
+  const [x, y, w, h] = box;
+  const size = opts.size ?? Math.round(h * 0.46);
+  const font = opts.font ?? t.b;
+  const weight: FontWeight = opts.weight ?? 600;
+  const align: TextAlign = opts.align ?? 'left';
+  const out: Layer[] = [];
+  if (opts.rule !== false) {
+    const rw = Math.min(72, w);
+    out.push(rule(`${pre}_note_rule`, `${text} 구분선`, [align === 'center' ? x + (w - rw) / 2 : x, y - 12, rw, 3], color));
+  }
+  out.push(
+    T(`${pre}_note`, `${text} 안내`, text, [x, y, w, h], size, {
+      f: font,
+      w: weight,
+      c: color,
+      align,
+      lh: 1.25,
+      ls: 0.5,
+    }),
+  );
+  return out;
 }
 
 /** Thin rule / accent bar. */

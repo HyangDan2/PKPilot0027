@@ -6,7 +6,7 @@ import type { TemplateBuilder } from '../types';
 const cafeReview: TemplateBuilder = (meta) => {
   const t = TYPO.black;
   return buildDoc(meta, '#2A1A10', [
-    pic('cr', '라떼 사진', [0, 0, 860, 900], 'brew', { fy: 0.45 }),
+    pic('cr', '카페 타일', [0, 0, 860, 900], 'cafe-tile', { fy: 0.45 }),
     S('cr', '오른쪽 패널', [860, 0, 740, 900], '#2A1A10'),
     T('cr', '아이브로우', 'CAFE VLOG EP.12', [920, 108, 620, 30], 24, { f: F.grotesk, w: 600, c: '#D9A36B', ls: 4 }),
     H('cr', '제목', '강남 라떼\n찾았습니다', [906, 164, 680, 262], 100, '#FFFFFF', t, { lh: 1.18 }),
@@ -33,7 +33,7 @@ const seoulVlog: TemplateBuilder = (meta) => {
   const p = PAL.cream;
   const t = TYPO.black;
   return buildDoc(meta, p.bg, [
-    pic('sv', '빈티지 사진', [0, 0, 1000, 900], 'vintage', { fy: 0.5 }),
+    pic('sv', '윈도우 라이트', [0, 0, 1000, 900], 'window-light', { fy: 0.5 }),
     S('sv', '오른쪽 패널', [1000, 0, 600, 900], '#FAF4EA'),
     T('sv', '아이브로우', 'SEOUL VLOG', [1040, 100, 520, 30], 24, { f: F.grotesk, w: 700, c: p.accent, ls: 4 }),
     H('sv', '제목', '서울 골목\n하루 산책', [1032, 148, 560, 248], 86, p.ink, t, { lh: 1.2 }),
@@ -82,7 +82,7 @@ const bookSummary: TemplateBuilder = (meta) => {
 const cookingEp: TemplateBuilder = (meta) => {
   const t = TYPO.black;
   return buildDoc(meta, '#1A0F0A', [
-    pic('ck', '파스타 사진', [0, 0, 1600, 900], 'pasta', { fy: 0.5 }),
+    pic('ck', '시트러스 팝', [0, 0, 1600, 900], 'citrus-pop', { fy: 0.5 }),
     E('ck', 'EP 배지', [70, 70, 130, 130], '#E2573A'),
     T('ck', 'EP', 'EP1', [70, 100, 130, 62], 46, { f: F.bebas, w: 400, c: '#FFFFFF', align: 'center' }),
     T('ck', '부제', '실패 없는 8분 레시피', [1060, 92, 460, 36], 26, { f: F.sans, w: 600, c: '#FFFFFF', align: 'right' }),

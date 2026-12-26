@@ -7,7 +7,7 @@ const novaLaunch: TemplateBuilder = (meta) => {
   const p = PAL.sky;
   const t = TYPO.modern;
   return buildDoc(meta, p.bg, [
-    pic('nv', '작업실 사진', [820, 0, 780, 900], 'desk', { fx: 0.5, fy: 0.5 }),
+    pic('nv', '오빗 테크', [820, 0, 780, 900], 'orbit-tech', { fx: 0.5, fy: 0.5 }),
     T('nv', '아이브로우', 'NOVA 2.0 — NOW LIVE', [80, 148, 640, 30], 24, { f: F.grotesk, w: 600, c: p.accent, ls: 4 }),
     H('nv', '제목', '디자인이\n가벼워졌다', [68, 196, 760, 256], 106, p.ink, t, { lh: 1.16 }),
     Bd('nv', '설명', '한 줄 요청으로 시작하는 브랜드 디자인 워크벤치.\n이제 오프라인에서도 초안을 만들고 고칠 수 있어요.', [80, 478, 700, 90], 28, p.muted, t, { lh: 1.5 }),
@@ -20,7 +20,7 @@ const brewSub: TemplateBuilder = (meta) => {
   const p = PAL.cream;
   const t = TYPO.gowun;
   return buildDoc(meta, p.bg, [
-    pic('bsb', '라떼 사진', [760, 0, 840, 900], 'brew', { fx: 0.5, fy: 0.5 }),
+    pic('bsb', '타탄 포레스트', [760, 0, 840, 900], 'tartan-forest', { fx: 0.5, fy: 0.5 }),
     T('bsb', '아이브로우', 'MORNING BREW SUBSCRIPTION', [80, 108, 640, 28], 22, { f: F.grotesk, w: 600, c: p.accent, ls: 4 }),
     H('bsb', '제목', '매주 아침,\n원두가 문 앞에', [66, 156, 680, 208], 84, p.ink, t, { lh: 1.22 }),
     Bd('bsb', '설명', '첫 달 30% 할인 · 언제든 일시정지\n서울시 강남구 로스터리에서 당일 로스팅', [80, 392, 650, 86], 27, p.muted, t, { lh: 1.5 }),
@@ -34,7 +34,7 @@ const brewSub: TemplateBuilder = (meta) => {
 const vintageSale: TemplateBuilder = (meta) => {
   const t = TYPO.bebas;
   return buildDoc(meta, '#16110D', [
-    pic('vs', '빈티지 사진', [0, 0, 1600, 900], 'vintage', { fy: 0.5 }),
+    pic('vs', '포스트마크 잉크', [0, 0, 1600, 900], 'postmark-ink', { fy: 0.5 }),
     S('vs', '어두운 오버레이', [0, 0, 1600, 900], '#120C08', { o: 0.3 }),
     S('vs', '하단 띠', [0, 620, 1600, 280], '#120C08', { o: 0.76 }),
     T('vs', '아이브로우', 'VINTAGE ARCHIVE — SEASON SALE', [80, 80, 820, 30], 24, { f: F.grotesk, w: 600, c: '#F4E9D8', ls: 5 }),
@@ -60,7 +60,7 @@ const brandTalk: TemplateBuilder = (meta) => {
 const sunriseTour: TemplateBuilder = (meta) => {
   const t = TYPO.black;
   return buildDoc(meta, '#082B3C', [
-    pic('stb', '일출 그래픽', [0, 0, 1600, 900], 'sunrise', { fy: 0.5 }),
+    pic('stb', '웜 듄', [0, 0, 1600, 900], 'dunes-warm', { fy: 0.5 }),
     S('stb', '왼쪽 스크림', [0, 0, 860, 900], '#0E1420', { o: 0.46 }),
     T('stb', '아이브로우', 'SUNRISE TOUR — 2027 WINTER', [80, 118, 720, 30], 24, { f: F.grotesk, w: 600, c: '#FFFFFF', ls: 5 }),
     H('stb', '제목', '해 뜨는 섬으로\n3박 4일', [62, 166, 780, 244], 98, '#FFFFFF', t, { lh: 1.16 }),
@@ -74,7 +74,7 @@ const serumLaunch: TemplateBuilder = (meta) => {
   const p = PAL.ivory;
   const t = TYPO.editorial;
   return buildDoc(meta, p.bg, [
-    pic('sl', '세럼 사진', [1020, 0, 580, 900], 'serum', { fx: 0.5, fy: 0.5 }),
+    pic('sl', '마블 아이보리', [1020, 0, 580, 900], 'marble-ivory', { fx: 0.5, fy: 0.5 }),
     T('sl', '아이브로우', 'NEW SKINCARE — LUMIÈRE', [80, 128, 600, 28], 22, { f: F.grotesk, w: 600, c: p.accent, ls: 4 }),
     H('sl', '제목', '겨울을 지키는\n한 방울', [66, 176, 720, 208], 86, p.ink, t, { lh: 1.22 }),
     Bd('sl', '설명', '보습 세럼 40ml · 서울시 강남구 뷰티 랩\n런칭 기념 첫 구매 20% 할인', [80, 408, 660, 86], 27, p.muted, t, { lh: 1.5 }),
@@ -100,7 +100,7 @@ const designMentoring: TemplateBuilder = (meta) => {
   const p = PAL.navy;
   const t = TYPO.modern;
   return buildDoc(meta, p.bg, [
-    pic('dm', '스튜디오 사진', [0, 0, 1600, 900], 'studio', { fy: 0.5 }),
+    pic('dm', '아크 포레스트', [0, 0, 1600, 900], 'arcs-forest', { fy: 0.5 }),
     S('dm', '어두운 오버레이', [0, 0, 1600, 900], '#0E1A33', { o: 0.6 }),
     T('dm', '아이브로우', 'DESIGN MENTORING — 4TH COHORT', [80, 108, 820, 30], 24, { f: F.grotesk, w: 600, c: p.accent, ls: 5 }),
     H('dm', '제목', '8주 동안,\n포트폴리오를 완성합니다', [66, 156, 1120, 224], 84, '#FFFFFF', t, { lh: 1.2 }),

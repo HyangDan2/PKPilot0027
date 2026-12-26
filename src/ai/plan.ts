@@ -11,8 +11,8 @@ import {
 } from '../domain/documentOps';
 import { artboardForRatio } from '../domain/defaults';
 import { nowIso, uid } from '../domain/ids';
+import { isKnownFontFamily } from '../fonts/catalog';
 import {
-  FONT_KEYS,
   formatZodIssues,
   normalizeHexColor,
   type BrandKit,
@@ -113,7 +113,7 @@ const FONT_ALIASES: Record<string, FontKey> = {
 export function resolveFontKey(candidate: string | undefined, fallback: FontKey): FontKey {
   if (!candidate) return fallback;
   const trimmed = candidate.trim();
-  if ((FONT_KEYS as readonly string[]).includes(trimmed)) return trimmed as FontKey;
+  if (isKnownFontFamily(trimmed)) return trimmed;
   const alias = FONT_ALIASES[trimmed.toLowerCase()];
   return alias ?? fallback;
 }

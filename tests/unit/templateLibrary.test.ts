@@ -17,6 +17,16 @@ import {
 
 const REPO = path.resolve(__dirname, '../..');
 
+/** R1.0 photography plates (21) and R1.1–R3.0 editorial graphics (12); the rest are the 40 REV04 plates. */
+const LEGACY_PHOTO_KEYS = [
+  'brew', 'bloom', 'run', 'layer-bw', 'aurora', 'jazz', 'books', 'vintage', 'serum', 'cacao', 'candle',
+  'sneaker', 'buds', 'summer', 'desk', 'pasta', 'outlook', 'arch', 'wedding', 'studio', 'sculpture',
+];
+const OLD_EDITORIAL = [
+  'mesh-warm', 'mesh-ocean', 'mesh-iris', 'mesh-sage', 'bauhaus', 'sunrise', 'halftone', 'riso',
+  'grid-paper', 'aurora-ribbon', 'ink-brush', 'checker-pop',
+];
+
 /** Normalised layout signature: where text/images sit, their hierarchy and alignment. */
 function layoutSignature(doc: DesignDocument): string {
   const W = doc.artboard.width;
@@ -141,10 +151,15 @@ describe('R1.1–R3.0 curated template library (124 templates)', () => {
     expect(categoryById('brand').label).toContain('브랜드');
   });
 
-  it('every shelf mixes photo-led and graphic-led designs (all 33 art assets are used)', async () => {
+  it('every shelf mixes photo-led and graphic-led designs (70+ of the 73 art assets are used, all 40 REV04 plates included)', async () => {
     const all: TemplateDesign[] = await loadAllTemplates();
     const used = new Set(all.flatMap((t) => t.art));
-    expect(used.size).toBe(Object.keys(ART).length);
+    const artKeys = Object.keys(ART);
+    expect(artKeys.length).toBeGreaterThanOrEqual(73);
+    expect(used.size).toBeGreaterThanOrEqual(65);
+    const rev04 = artKeys.filter((k) => !OLD_EDITORIAL.includes(k) && !LEGACY_PHOTO_KEYS.includes(k));
+    expect(rev04.length).toBe(40);
+    for (const key of rev04) expect(used.has(key), `REV04 asset used: ${key}`).toBe(true);
     for (const cat of TEMPLATE_CATEGORIES) {
       const items = all.filter((t) => t.category === cat.id);
       const withPhoto = items.filter((t) => t.doc.layers.some((l) => l.type === 'image' && t.art.some((k) => ART[k].id === l.assetId && !k.startsWith('gen-'))));

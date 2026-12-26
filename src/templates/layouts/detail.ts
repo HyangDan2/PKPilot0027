@@ -1,4 +1,4 @@
-import { Bd, E, F, H, PAL, S, T, TYPO, buildDoc, pill, pic, rule } from './kit';
+import { Bd, E, F, H, PAL, S, T, TYPO, buildDoc, pic, rule, stamp } from './kit';
 import type { TemplateBuilder } from '../types';
 import type { Layer } from '../../domain/schema';
 
@@ -15,7 +15,7 @@ const serumHowto: TemplateBuilder = (meta) => {
     ['3', '크림으로 마무리', '수분 증발을 막아 주는 한 겹을 더해요.'],
   ];
   return buildDoc(meta, '#FBF6F0', [
-    pic('sh', '세럼 사진', [0, 0, 1080, 600], 'serum', { fy: 0.4 }),
+    pic('sh', '로즈 아치', [0, 0, 1080, 600], 'arch-rose', { fy: 0.4 }),
     T('sh', '아이브로우', 'HOW TO USE — LUMIÈRE SERUM', [72, 648, 660, 26], 21, { f: F.grotesk, w: 600, c: accent, ls: 4 }),
     H('sh', '제목', '세럼, 이렇게 써요', [62, 682, 940, 88], 66, ink, t),
     ...steps.flatMap(([no, title, desc], i) => {
@@ -54,7 +54,7 @@ const sneakerSpec: TemplateBuilder = (meta) => {
       T('ss', `스펙 값 ${i + 1}`, value, [x + 28, y + 62, 392, 46], 34, { f: F.sans, w: 700, c: p.ink }),
     ]),
     T('ss', '설명', '발을 감싸는 메시 어퍼와 반응형 폼 쿠셔닝.\n가벼운 일상 러닝부터 인터벌까지.', [72, 1068, 936, 82], 24, { f: F.sans, w: 500, c: p.ink, lh: 1.5 }),
-    ...pill('ss', '사이즈 표 보기', [72, 1210, 300, 68], p.ink, '#D7FF3F', t, { size: 24 }),
+    ...stamp('ss', '사이즈 표 보기', [72, 1210, 300, 68], '#D7FF3F', t, { fill: p.ink, size: 24 }),
     T('ss', '가격', '₩ 189,000', [640, 1226, 368, 46], 34, { f: F.sans, w: 800, c: p.ink, align: 'right' }),
   ]);
 };
@@ -84,7 +84,7 @@ const cacaoOrigin: TemplateBuilder = (meta) => {
       ];
     }),
     T('co', '참고', '서울시 강남구 카카오 랩 · 직접 로스팅한 카카오빈', [72, 1152, 920, 28], 22, { f: F.sans, w: 500, c: dim }),
-    ...pill('co', '구매하기 ₩12,000', [72, 1210, 320, 68], gold, '#17110C', t, { size: 24 }),
+    ...stamp('co', '구매하기 ₩12,000', [72, 1210, 320, 68], '#17110C', t, { fill: gold, size: 24 }),
   ]);
 };
 
@@ -134,7 +134,7 @@ const pulseFeatures: TemplateBuilder = (meta) => {
       T('pf', `특징 설명 ${i + 1}`, desc, [x + 28, y + 88, 392, 34], 24, { f: F.sans, w: 500, c: p.ink }),
     ]),
     T('pf', '참고', '서울시 강남구 체험 스토어에서 청음 가능', [72, 1070, 920, 30], 24, { f: F.sans, w: 500, c: p.muted }),
-    ...pill('pf', '사전 예약하기', [72, 1160, 300, 72], p.accent, p.on, t, { size: 25 }),
+    ...stamp('pf', '사전 예약하기', [72, 1160, 300, 72], p.on, t, { fill: p.accent, size: 25 }),
     T('pf', '가격', '₩ 159,000', [640, 1178, 368, 42], 32, { f: F.sans, w: 700, c: p.ink, align: 'right' }),
   ]);
 };
@@ -148,7 +148,7 @@ const brewRoast: TemplateBuilder = (meta) => {
     ['추천', '에스프레소 · 모카포트 · 콜드브루'],
   ];
   return buildDoc(meta, p.bg, [
-    pic('br', '라떼 사진', [0, 0, 1080, 560], 'brew', { fy: 0.45 }),
+    pic('br', '웜 페이퍼', [0, 0, 1080, 560], 'paper-warm', { fy: 0.45 }),
     S('br', '하단 종이', [0, 560, 1080, 790], p.bg),
     T('br', '아이브로우', 'ROAST PROFILE — WINTER BLEND', [72, 604, 720, 26], 21, { f: F.grotesk, w: 600, c: p.accent, ls: 4 }),
     H('br', '제목', '로스팅 정보', [62, 638, 640, 82], 64, p.ink, t),
@@ -167,7 +167,7 @@ const brewRoast: TemplateBuilder = (meta) => {
       ];
     }),
     T('br', '가격', '₩ 18,000 (200g)', [72, 1086, 620, 46], 32, { f: F.sans, w: 700, c: p.ink }),
-    ...pill('br', '정기 구독', [72, 1190, 280, 68], p.ink, p.bg, t, { size: 24 }),
+    ...stamp('br', '정기 구독', [72, 1190, 280, 68], p.bg, t, { fill: p.ink, size: 24 }),
     T('br', '안내', '로스팅일로부터 7일 이내 발송 · 서울시 강남구', [520, 1210, 488, 28], 21, { f: F.sans, w: 500, c: p.muted, align: 'right' }),
   ]);
 };
@@ -185,7 +185,7 @@ const pastaKit: TemplateBuilder = (meta) => {
   ];
   return buildDoc(meta, '#FFF4EC', [
     pic('pk', '파스타 사진', [0, 0, 1080, 540], 'pasta', { fy: 0.5 }),
-    ...pill('pk', '밀키트', [72, 72, 150, 50], accent, '#FFFFFF', t, { size: 22 }),
+    ...stamp('pk', '밀키트', [72, 72, 150, 50], '#FFFFFF', t, { fill: accent, size: 22 }),
     T('pk', '아이브로우', 'PASTA KIT — 2 SERVINGS', [72, 584, 700, 26], 21, { f: F.grotesk, w: 600, c: accent, ls: 4 }),
     H('pk', '제목', '트러플 크림 파스타 밀키트', [62, 618, 960, 78], 56, ink, t),
     ...parts.flatMap(([name, x, y], i) => [
@@ -211,7 +211,7 @@ const bloomCare: TemplateBuilder = (meta) => {
     ['03', '시든 꽃은 바로 골라내요', '남은 꽃이 더 오래 버팁니다.'],
   ];
   return buildDoc(meta, p.bg, [
-    pic('bc', '꽃다발 사진', [520, 72, 488, 560], 'bloom', { fy: 0.4 }),
+    pic('bc', '보태니컬 라인', [520, 72, 488, 560], 'botanical-line', { fy: 0.4 }),
     T('bc', '아이브로우', 'FLOWER CARE', [72, 96, 420, 26], 21, { f: F.grotesk, w: 600, c: p.accent, ls: 4 }),
     H('bc', '제목', '꽃다발,\n일주일 더\n오래 보는 법', [60, 140, 450, 336], 64, p.ink, t, { lh: 1.3 }),
     T('bc', '부제', 'FLEUR 관리 안내 · 서울시 강남구', [72, 506, 430, 30], 24, { f: F.gowun, w: 400, c: p.muted }),
@@ -226,7 +226,7 @@ const bloomCare: TemplateBuilder = (meta) => {
       );
       return out;
     }),
-    ...pill('bc', '관리 키트 함께 받기', [72, 1236, 350, 68], p.accent, p.on, t, { size: 24 }),
+    ...stamp('bc', '관리 키트 함께 받기', [72, 1236, 350, 68], p.on, t, { fill: p.accent, size: 24 }),
     T('bc', '가격', '₩ 4,900', [760, 1254, 248, 38], 28, { f: F.sans, w: 700, c: p.ink, align: 'right' }),
   ]);
 };
@@ -277,7 +277,7 @@ const ebookToc: TemplateBuilder = (meta) => {
     T('et', '판형', 'PDF · 124쪽 · 2026 개정판', [540, 292, 460, 30], 24, { f: F.sans, w: 500, c: muted }),
     T('et', '저자', '사토 렌 지음', [540, 334, 460, 30], 24, { f: F.sans, w: 600, c: ink }),
     T('et', '설명', '좋은 책의 판형과 여백, 활자를\n직접 조판하며 배우는 워크북.', [540, 390, 460, 82], 23, { f: F.sans, w: 500, c: muted, lh: 1.5 }),
-    ...pill('et', '미리보기', [540, 500, 200, 60], accent, p_on(), t, { size: 23 }),
+    ...stamp('et', '미리보기', [540, 500, 200, 60], p_on(), t, { fill: accent, size: 23 }),
     T('et', '목차 제목', '목차 미리보기', [72, 648, 520, 38], 28, { f: F.sans, w: 700, c: ink }),
     rule('et', '구분선', [72, 700, 936, 2], '#D8CFBB'),
     ...rows.flatMap(([name, page], i) => {

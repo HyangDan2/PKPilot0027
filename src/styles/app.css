@@ -6915,3 +6915,115 @@ body {
     padding: 8px;
   }
 }
+
+/* ==== REV04 Step 2 — searchable font catalog picker ==== */
+.font-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+}
+.font-picker-current {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.font-picker-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.font-picker-meta {
+  font-size: 10.5px;
+  color: var(--muted);
+  line-height: 1.3;
+}
+.font-picker-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel-soft, var(--surface));
+}
+.font-picker-search {
+  width: 100%;
+  height: 34px;
+}
+.font-picker-search input {
+  font-size: 13px;
+}
+.font-picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 250px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.font-picker-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.font-picker-group-label {
+  padding: 4px 4px 2px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.font-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.font-option:hover,
+.font-option:focus-visible {
+  background: var(--surface);
+  outline: none;
+}
+.font-option.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft, rgba(108, 76, 214, 0.12));
+}
+.font-option-sample {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  line-height: 1.3;
+}
+.font-option small {
+  font-size: 10px;
+  color: var(--muted);
+}
+.font-picker-foot {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--muted);
+  word-break: break-all;
+}

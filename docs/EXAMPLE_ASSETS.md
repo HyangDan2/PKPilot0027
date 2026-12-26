@@ -140,3 +140,58 @@
 
 - 레지스트리: `src/templates/art.ts`의 `ART` 레코드(키 → asset id·파일·치수·바이트). R1.0 자산 id(`as_t01_…`)는 무변경.
 - 썸네일: `node tools/thumbs/render.mjs --mode thumbs` → `public/templates/thumbs/*.webp` 124장.
+
+---
+
+## 7. REV04 오리지널 편집 플레이트 40종 — `public/templates/art/gen-*.jpg` (1400×1400, 자체 제작)
+
+R1.1–R3.0 템플릿 100종이 같은 사진 8종(퍼퓸·커피·꽃·러닝·재즈·파스타·스니커즈·이어폰 등)을 반복 사용하던 문제를 줄이기 위해, **글자·얼굴·로고 없는 기하·패턴·텍스처·배지·프레임 플레이트 40종**을 추가했습니다. 생성 스크립트: `tools/assets/gen-rev04-assets.mjs`(Canvas 2D API, 헤드리스 Chromium, 결정적 그리기 — 외부 에셋·AI 이미지 사용 0).
+
+| 키 | 파일 | 크기 | SHA-256(앞 16) | 배치 템플릿 |
+| --- | --- | --- | --- | --- |
+| `arch-rose` | `gen-arch-rose.jpg` | 36,832 B | `bfc082c1bffbe6f3…` | serum-howto-detail |
+| `arcs-forest` | `gen-arcs-forest.jpg` | 108,713 B | `95d02b0828a97888…` | design-mentoring-banner |
+| `aurora-soft` | `gen-aurora-soft.jpg` | 56,684 B | `1e9cd1e5a82220cf…` | aura-story-launch |
+| `badge-sun` | `gen-badge-sun.jpg` | 91,544 B | `82130ed45e4039e5…` | mini-birthday-invite |
+| `bamboo-ink` | `gen-bamboo-ink.jpg` | 53,857 B | `0f56cecc0e8fe2ee…` | chai-tea-house-menu |
+| `blob-pastel` | `gen-blob-pastel.jpg` | 45,870 B | `a3a1fe8ee80e377a…` | brand-services-card |
+| `botanical-line` | `gen-botanical-line.jpg` | 69,963 B | `01bf2bf20d9e42c2…` | bloom-care-detail |
+| `cafe-tile` | `gen-cafe-tile.jpg` | 63,140 B | `0c23ab3867f70dd8…` | cafe-review-thumb |
+| `citrus-pop` | `gen-citrus-pop.jpg` | 120,080 B | `112783cbae3f2181…` | cooking-episode-thumb |
+| `coin-gold` | `gen-coin-gold.jpg` | 42,723 B | `2287ae20f69fac45…` | 10th-anniversary-invite |
+| `diagonal-ink` | `gen-diagonal-ink.jpg` | 75,206 B | `a8f9ba23c0a67bc7…` | risoprint-workshop-poster |
+| `dots-navy` | `gen-dots-navy.jpg` | 104,561 B | `59fb39810fc0633a…` | ai-research-cover |
+| `dunes-warm` | `gen-dunes-warm.jpg` | 26,461 B | `354258ba03a0b8e2…` | sunrise-tour-banner |
+| `emerald-leaf` | `gen-emerald-leaf.jpg` | 41,120 B | `14ed69e9b90381e0…` | bloom-story-class |
+| `fold-cream` | `gen-fold-cream.jpg` | 20,366 B | `b81e343a28bf1579…` | housewarming-invite |
+| `frame-brass` | `gen-frame-brass.jpg` | 54,501 B | `cb6e61c7ac571487…` | brand-book-cover |
+| `grid-mono` | `gen-grid-mono.jpg` | 73,010 B | `c97745937d814e28…` | lecture-deck-cover |
+| `halftone-rose` | `gen-halftone-rose.jpg` | 303,575 B | `72c45992a8deeb78…` | brand-philosophy-card |
+| `ink-ribbon` | `gen-ink-ribbon.jpg` | 84,372 B | `e976b66a84de52dd…` | manifesto-story |
+| `kraft-menu` | `gen-kraft-menu.jpg` | 136,596 B | `a7e2b517b4827660…` | picnic-catering-price |
+| `linen-ivory` | `gen-linen-ivory.jpg` | 179,016 B | `3818bd41686a2754…` | brand-values-card |
+| `marble-ivory` | `gen-marble-ivory.jpg` | 41,219 B | `46e539c8b603d7db…` | serum-launch-banner |
+| `noir-glass` | `gen-noir-glass.jpg` | 40,265 B | `acfcfb2ac3f6f277…` | small-concert-invite |
+| `orbit-tech` | `gen-orbit-tech.jpg` | 97,530 B | `08661c6859e70827…` | nova-20-launch-banner |
+| `paper-cool` | `gen-paper-cool.jpg` | 115,398 B | `1d6478dbefce7180…` | weekly-lunch-menu |
+| `paper-warm` | `gen-paper-warm.jpg` | 113,743 B | `0ddc425561e9d939…` | brew-beans-roast-detail |
+| `pastel-grad` | `gen-pastel-grad.jpg` | 18,085 B | `1b99dd40cd58e1f7…` | mignon-dessert-menu |
+| `petals-blush` | `gen-petals-blush.jpg` | 37,598 B | `1ba95e24b3bd9f00…` | one-day-class-invite |
+| `postmark-ink` | `gen-postmark-ink.jpg` | 55,200 B | `0ec8961e00df6869…` | vintage-archive-sale-banner |
+| `riso-circles` | `gen-riso-circles.jpg` | 54,552 B | `080d1eb1b1e58517…` | brand-process-card |
+| `rust-bauhaus` | `gen-rust-bauhaus.jpg` | 44,726 B | `394f9c9af69459ce…` | brand-numbers-card, brand-renewal-card |
+| `stars-night` | `gen-stars-night.jpg` | 46,229 B | `64c8421980330119…` | gallery-night-story |
+| `stripe-retro` | `gen-stripe-retro.jpg` | 48,322 B | `40601e04ec0d7c1c…` | workshop-deck-cover |
+| `sunburst-sand` | `gen-sunburst-sand.jpg` | 69,416 B | `e9870b1eeb9065cb…` | brand-thanks-card |
+| `tartan-forest` | `gen-tartan-forest.jpg` | 70,795 B | `e2ea1f386b730792…` | brew-subscription-banner |
+| `terrazzo-cream` | `gen-terrazzo-cream.jpg` | 155,998 B | `305c0b7a02ea6db2…` | pan-and-co-bakery-menu |
+| `tide-deep` | `gen-tide-deep.jpg` | 27,885 B | `c6c73f7a0437e1ff…` | brand-contact-card |
+| `velvet-plum` | `gen-velvet-plum.jpg` | 46,760 B | `a59696e3c13bf0d2…` | private-dinner-invite |
+| `waves-cobalt` | `gen-waves-cobalt.jpg` | 69,481 B | `1556e98446a6529f…` | annual-report-2027-cover |
+| `window-light` | `gen-window-light.jpg` | 31,436 B | `71a23b9ecf167219…` | seoul-vlog-thumb |
+
+- **라이선스·출처**: 40종 전부 HD2Lab 자체 제작(절차적 벡터풍 그래픽)이며 제3자 사진·스톡·브랜드·인물·워터마크가 없습니다. API 키·Live AI 생성 결과가 아닙니다.
+- **배치**: 40종 모두 템플릿 124종 중 최소 1종 이상에 실제 배치되었습니다(테스트 `fontCatalog.test.ts`가 40종 사용 여부를 강제). 자산 풀은 21장 사진 + 12종 R1.1 그래픽 + 40종 REV04 = **73종**입니다.
+- **인쇄물 CTA 관례 분리**: 웹 CTA 알약(pill)은 디지털 매체(SNS·스토리·배너·썸네일)에만 남기고, 포스터는 각진 테두리 `stamp`, 메뉴·초대·표지·상품광고·브랜드 카드는 구분선+활자 `note`, 상세 페이지는 각진 채움 `stamp`로 바꿨습니다(`src/templates/layouts/kit.ts`의 `stamp()`·`note()`). R1.0 인쇄 템플릿(t05·t07·t09·t10·t12·t22·t23)도 같은 관례로 정리했습니다.
+- **재렌더**: `node tools/thumbs/render.mjs --mode both` → 썸네일 124장(`public/templates/thumbs/*.webp`) + 대표 콘택트 시트 `docs/template-contact-sheet-rev04.jpg`.
+- REV04에서 템플릿 아트 재배치는 카탈로그(`src/templates/catalog.data.ts`의 art 배열·설명)와 레이아웃 `pic()` 키를 함께 바꿔 메타와 렌더가 일치하도록 했습니다. 템플릿 id·레이어 구조·v2 문서 호환은 유지합니다.

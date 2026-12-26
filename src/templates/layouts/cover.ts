@@ -1,4 +1,4 @@
-import { F, H, PAL, S, T, TYPO, buildDoc, pill, pic, rule } from './kit';
+import { F, H, PAL, S, T, TYPO, buildDoc, note, pic, rule } from './kit';
 import type { TemplateBuilder } from '../types';
 
 /** 프레젠테이션 표지 (16:9 · 1600×900) — 8 new cover layouts. */
@@ -7,7 +7,7 @@ const annualReport: TemplateBuilder = (meta) => {
   const p = PAL.ocean;
   const t = TYPO.playfair;
   return buildDoc(meta, p.bg, [
-    pic('ar', '오션 메시', [0, 0, 1600, 900], 'mesh-ocean', { fy: 0.5 }),
+    pic('ar', '코발트 웨이브', [0, 0, 1600, 900], 'waves-cobalt', { fy: 0.5 }),
     S('ar', '오버레이', [0, 0, 1600, 900], '#082B3C', { o: 0.35 }),
     T('ar', '아이브로우', 'ANNUAL REPORT 2027', [80, 96, 720, 30], 24, { f: F.grotesk, w: 600, c: p.muted, ls: 5 }),
     H('ar', '제목', 'Next Horizon\nReport', [64, 146, 1120, 290], 136, '#EAF6F8', t, { lh: 1.06 }),
@@ -26,7 +26,7 @@ const luminaPitch: TemplateBuilder = (meta) => {
     T('lp', '아이브로우', 'SEED ROUND — 2027', [80, 100, 660, 30], 24, { f: F.grotesk, w: 700, c: '#E2573A', ls: 4 }),
     H('lp', '제목', 'LUMINA\n브랜드 스튜디오', [62, 146, 830, 300], 100, ink, t, { lh: 1.2 }),
     T('lp', '부제', '투자 제안서 · 사토 렌 대표', [80, 476, 720, 38], 28, { f: F.sans, w: 600, c: ink }),
-    ...pill('lp', '2027. 01', [80, 556, 240, 68], ink, '#F2EADB', t, { size: 26 }),
+    ...note('lp', '2027. 01', [80, 556, 300, 46], ink, t, { size: 28 }),
     T('lp', '기관', 'LUMINA LABS · 서울시 강남구', [80, 800, 800, 30], 22, { f: F.sans, w: 600, c: ink }),
   ]);
 };
@@ -46,7 +46,7 @@ const studioPortfolio: TemplateBuilder = (meta) => {
 const lectureDeck: TemplateBuilder = (meta) => {
   const t = TYPO.black;
   return buildDoc(meta, '#FAF5E9', [
-    pic('ld', '모눈 그래픽', [0, 0, 1600, 900], 'grid-paper', { fy: 0.5 }),
+    pic('ld', '모노 그리드', [0, 0, 1600, 900], 'grid-mono', { fy: 0.5 }),
     S('ld', '블루 블록', [80, 80, 640, 740], '#1E3AA8'),
     T('ld', '아이브로우', 'LECTURE 01 — DESIGN', [120, 120, 560, 28], 22, { f: F.grotesk, w: 600, c: '#C4D2FF', ls: 4 }),
     H('ld', '제목', '좋은 디자인의\n기본기', [112, 168, 590, 244], 76, '#FFFFFF', t, { lh: 1.22 }),
@@ -74,7 +74,7 @@ const brandBook: TemplateBuilder = (meta) => {
   const p = PAL.cream;
   const t = TYPO.black;
   return buildDoc(meta, '#FAF4EA', [
-    pic('bb', '리스 그래픽', [900, 0, 700, 900], 'riso', { fy: 0.5 }),
+    pic('bb', '브라스 프레임', [900, 0, 700, 900], 'frame-brass', { fy: 0.5 }),
     S('bb', '왼쪽 패널', [0, 0, 900, 900], '#FAF4EA'),
     T('bb', '아이브로우', 'BRAND BOOK — V 2.0', [80, 110, 620, 30], 24, { f: F.grotesk, w: 700, c: p.accent, ls: 5 }),
     H('bb', '제목', '브랜드\n가이드북', [62, 156, 760, 248], 96, p.ink, t, { lh: 1.2 }),
@@ -87,19 +87,19 @@ const brandBook: TemplateBuilder = (meta) => {
 const workshopDeck: TemplateBuilder = (meta) => {
   const t = TYPO.black;
   return buildDoc(meta, '#FFE14D', [
-    pic('wd', '체크 팝', [0, 0, 1600, 900], 'checker-pop', { fy: 0.5 }),
+    pic('wd', '레트로 스트라이프', [0, 0, 1600, 900], 'stripe-retro', { fy: 0.5 }),
     S('wd', '크림 패널', [640, 90, 890, 720], '#FFFDF5'),
     T('wd', '아이브로우', 'WORKSHOP DECK', [700, 140, 780, 28], 22, { f: F.grotesk, w: 700, c: '#161616', ls: 4 }),
     H('wd', '제목', '브랜드 워크숍\n진행 가이드', [692, 186, 800, 226], 74, '#161616', t, { lh: 1.24 }),
     T('wd', '부제', '12. 27 (토) · 서울시 강남구', [700, 430, 760, 36], 28, { f: F.sans, w: 600, c: '#4A4318' }),
-    ...pill('wd', '팀 워크숍', [700, 540, 240, 68], '#161616', '#FFE14D', t, { size: 26 }),
+    ...note('wd', '팀 워크숍', [700, 540, 300, 46], '#161616', t, { size: 26 }),
   ]);
 };
 
 const aiResearch: TemplateBuilder = (meta) => {
   const t = TYPO.black;
   return buildDoc(meta, '#060B18', [
-    pic('air', '오로라 리본', [0, 0, 1600, 900], 'aurora-ribbon', { fy: 0.5 }),
+    pic('air', '네이비 도트', [0, 0, 1600, 900], 'dots-navy', { fy: 0.5 }),
     S('air', '오버레이', [0, 0, 1600, 900], '#060B18', { o: 0.3 }),
     T('air', '아이브로우', 'RESEARCH BRIEF — NO.03', [80, 100, 720, 30], 24, { f: F.grotesk, w: 600, c: '#3CFFB0', ls: 5 }),
     H('air', '제목', 'AI 네이티브\n디자인 도구의 경계', [62, 146, 1240, 250], 90, '#FFFFFF', t, { lh: 1.2 }),

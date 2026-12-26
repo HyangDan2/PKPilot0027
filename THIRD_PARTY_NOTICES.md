@@ -1,6 +1,6 @@
 # THIRD_PARTY_NOTICES
 
-HD2Lab AI Design Studio (PKPilot0027 R1.0 · R10 REV02) includes and depends on the open-source software below.
+HD2Lab AI Design Studio (PKPilot0027 R1.0–R3.0 · REV04) includes and depends on the open-source software below.
 All trademarks, copyrights and licenses remain with their respective owners.
 
 ## Runtime dependencies
@@ -39,9 +39,21 @@ All families are bundled locally as woff2 under `src/assets/fonts/` (no CDN) and
 - R10 REV01 removed the previous `@fontsource-variable/noto-sans-kr` bundle (and its `OFL-1.1-NotoSansKR.txt`) because its registered
   family name did not match the CSS stack and the DOM fell back to a system bitmap Korean font.
 
+
+### REV04 font catalog expansion — 60 bundled families (27 Korean-capable + 33 Latin)
+
+REV04 generalises the font catalog to a data registry (`src/fonts/catalog.json`) and bundles **52 additional
+SIL OFL 1.1 families** from [google/fonts](https://github.com/google/fonts) (`ofl/<slug>/`): 22 new Korean-capable
+families and 30 Latin-only families, each subset with `fontTools.pyftsubset` (full modern Hangul U+AC00–D7A3 +
+Latin + punctuation for Korean families; Latin + punctuation for Latin families) and saved as woff2 under
+`src/assets/fonts/`. All are declared as `@font-face` with `font-display: swap` and load lazily. Full licence file,
+source URL, weights, byte size and SHA-256 for every family: [docs/FONT_CATALOG.md](docs/FONT_CATALOG.md).
+Licence texts: `docs/licenses/OFL-1.1-*.txt` (60 files). No outlines were modified; the families are unmodified
+subsets of the official releases.
+
 ## Bundled template artwork (self-created)
 
-- `public/templates/art/*.jpg` — 21 static sample photos for the 24-template gallery (3.66 MB total). 18 were generated for this repository
+- `public/templates/art/*.jpg` — **73 self-made plates**: 21 static sample photos (R1.0), 12 R1.1–R3.0 editorial graphics and 40 REV04 geometric/pattern/texture/badge/frame plates (`gen-*.jpg`, drawn by `tools/assets/gen-rev04-assets.mjs`). 18 were generated for this repository
   with the HD2Lab local image tool on 2026-12-26 and cropped/resized to the exact template ratio; 3 (`aurora.jpg`, `brew.jpg`, `buds.jpg`)
   are the self-created REV01 samples re-encoded at the same ratio. They are **not** live Gemini BYOK output, contain no third-party brands,
   real people or watermarks, and carry no third-party notice obligation. Per-file origin, prompt summary, size and SHA-256:

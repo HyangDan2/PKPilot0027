@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { FONT_FAMILIES, fontStackFor, isKnownFontFamily } from '../fonts/catalog';
 
 /**
  * HD2Lab AI Design Studio — versioned document contract (schemaVersion 2).
@@ -30,48 +31,33 @@ export const MAX_ASSET_BASE64_LENGTH = 4 * Math.ceil(MAX_ASSET_BYTES / 3);
 export const MAX_ASSET_DATA_URL_LENGTH = 64 + MAX_ASSET_BASE64_LENGTH; // header + base64 payload
 export const MAX_TEXT_LENGTH = 2000;
 
-export const FONT_KEYS = [
-  'Noto Sans KR',
-  'Noto Serif KR',
-  'Pretendard',
-  'Georgia',
-  'Arial',
-  'Gowun Batang',
-  'Black Han Sans',
-  'Nanum Pen Script',
-  'Playfair Display',
-  'Bebas Neue',
-  'Space Grotesk',
-] as const;
-export type FontKey = (typeof FONT_KEYS)[number];
+export const FONT_KEYS = FONT_FAMILIES;
+export type FontKey = string;
 
 /**
- * CSS font stacks resolved at render/export time (no network fetch).
- * Every family named first in a stack is bundled locally (src/styles/fonts.css,
- * SIL OFL 1.1) as a woff2, so DOM text, the Fabric canvas, PNG/PDF and SVG
- * export all use the same real outline font on every device. Latin-only display
- * faces are paired with a bundled Korean family right after them, so Hangul in
- * a Playfair/Bebas/Space Grotesk layer never falls back to a system bitmap font.
+ * REV04: the font catalog is a data registry (src/fonts/catalog.json) instead
+ * of a fixed enum. Legacy keys (Noto Sans KR · Georgia · Arial) stay valid.
  */
-export const FONT_STACKS: Record<FontKey, string> = {
-  'Noto Sans KR':
-    '"Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif',
-  'Noto Serif KR':
-    '"Noto Serif KR", "Gowun Batang", "AppleMyungjo", Georgia, "Pretendard Variable", Pretendard, serif',
-  Pretendard:
-    '"Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif',
-  Georgia: 'Georgia, "Noto Serif KR", "Gowun Batang", "Pretendard Variable", Pretendard, serif',
-  Arial: 'Arial, "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif',
-  'Gowun Batang': '"Gowun Batang", "Noto Serif KR", Georgia, "Pretendard Variable", Pretendard, serif',
-  'Black Han Sans': '"Black Han Sans", "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", sans-serif',
-  'Nanum Pen Script': '"Nanum Pen Script", "Gowun Batang", "Pretendard Variable", Pretendard, sans-serif',
-  'Playfair Display': '"Playfair Display", "Noto Serif KR", "Gowun Batang", Georgia, serif',
-  'Bebas Neue': '"Bebas Neue", "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", sans-serif',
-  'Space Grotesk': '"Space Grotesk", "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", sans-serif',
-};
+export const FontFamilySchema = z
+  .string()
+  .min(1)
+  .max(80)
+  .refine(isKnownFontFamily, 'font family must be in the font catalog');
+
+/**
+ * CSS font stacks resolved at render/export time (no network fetch). Every
+ * family named first in a stack is bundled locally (src/styles/fonts.css, SIL
+ * OFL 1.1) as a woff2, so DOM text, the Fabric canvas, PNG/PDF and SVG export
+ * all use the same real outline font on every device. Latin-only display faces
+ * are paired with a bundled Korean family right after them, so Hangul never
+ * falls back to a system bitmap font.
+ */
+export const FONT_STACKS: Record<string, string> = Object.fromEntries(
+  FONT_FAMILIES.map((family) => [family, fontStackFor(family)]),
+);
 
 export function fontStack(key: string): string {
-  return FONT_STACKS[key as FontKey] ?? FONT_STACKS['Noto Sans KR'];
+  return FONT_STACKS[key] ?? FONT_STACKS['Noto Sans KR'];
 }
 
 export const FONT_WEIGHTS = [400, 500, 600, 700, 800, 900] as const;
@@ -128,7 +114,7 @@ export const TextLayerSchema = z
     ...baseLayerFields,
     type: z.literal('text'),
     text: z.string().max(MAX_TEXT_LENGTH),
-    fontFamily: z.enum(FONT_KEYS),
+    fontFamily: FontFamilySchema,
     fontSize: z.number().min(4).max(600),
     fontWeight: FontWeightSchema,
     color: ColorSchema,
@@ -287,8 +273,8 @@ export const BrandKitSchema = z
     roles: BrandKitRolesSchema.optional(),
     fonts: z
       .object({
-        heading: z.enum(FONT_KEYS),
-        body: z.enum(FONT_KEYS),
+        heading: FontFamilySchema,
+        body: FontFamilySchema,
       })
       .strict(),
     /** R2.0: tone / style notes for the AI agent and the brand studio. */

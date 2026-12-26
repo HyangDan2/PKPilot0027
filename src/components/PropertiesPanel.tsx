@@ -1,6 +1,5 @@
 import { useRef } from 'react';
 import {
-  FONT_KEYS,
   FONT_WEIGHTS,
   SHAPE_KINDS,
   type ImageLayer,
@@ -12,6 +11,7 @@ import {
 import type { LayerPatch } from '../domain/documentOps';
 import { editorStore } from '../store/store';
 import { useEditor } from '../store/useEditor';
+import { FontPicker } from './FontPicker';
 import { Icon, type IconName } from './icons';
 import { Button, ColorField, NumberField, RangeField, Segmented } from './ui';
 
@@ -149,16 +149,10 @@ function TextProps({ layer, apply }: { layer: TextLayer; apply: (patch: LayerPat
         />
       </label>
       <div className="field-grid-2">
-        <label className="field">
+        <div className="field field-font">
           <span className="field-label">글꼴</span>
-          <select value={layer.fontFamily} onChange={(e) => apply({ fontFamily: e.target.value as TextLayer['fontFamily'] })}>
-            {FONT_KEYS.map((font) => (
-              <option key={font} value={font}>
-                {font}
-              </option>
-            ))}
-          </select>
-        </label>
+          <FontPicker value={layer.fontFamily} onChange={(family) => apply({ fontFamily: family })} />
+        </div>
         <label className="field">
           <span className="field-label">굵기</span>
           <select
