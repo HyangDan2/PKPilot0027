@@ -4,8 +4,10 @@ import { describe, expect, it } from 'vitest';
 import { FONT_KEYS, parseDocument, type DesignDocument } from '../../src/domain/schema';
 import {
   ART,
+  SERIES_GROUPS,
   TEMPLATE_CATEGORIES,
   TEMPLATE_META,
+  groupSeries,
   categoryById,
   findTemplateMeta,
   loadAllTemplates,
@@ -51,16 +53,17 @@ function layoutSignature(doc: DesignDocument): string {
   return `${W}x${H}|${parts.join(';')}`;
 }
 
-describe('R1.1–R3.0 curated template library (124 templates)', () => {
-  it('catalog: 11 shelves, 124 unique templates, unique titles and design languages', () => {
-    expect(TEMPLATE_CATEGORIES).toHaveLength(11);
-    expect(TEMPLATE_META).toHaveLength(124);
+describe('R1.1–R3.0 curated template library (145 templates incl. REV06 pack)', () => {
+  it('catalog: 12 shelves, 145 unique templates, unique titles and design languages', () => {
+    expect(TEMPLATE_CATEGORIES).toHaveLength(12);
+    expect(TEMPLATE_META).toHaveLength(145);
     expect(TEMPLATE_META.filter((m) => m.source === 'r1.0')).toHaveLength(24);
     expect(TEMPLATE_META.filter((m) => m.source === 'r1.1-r3.0')).toHaveLength(100);
-    expect(new Set(TEMPLATE_META.map((m) => m.id)).size).toBe(124);
-    expect(new Set(TEMPLATE_META.map((m) => m.title)).size).toBe(124);
-    expect(new Set(TEMPLATE_META.map((m) => m.style)).size).toBe(124);
-    expect(new Set(TEMPLATE_META.map((m) => m.prompt)).size).toBe(124);
+    expect(TEMPLATE_META.filter((m) => m.source === 'rev06')).toHaveLength(21);
+    expect(new Set(TEMPLATE_META.map((m) => m.id)).size).toBe(145);
+    expect(new Set(TEMPLATE_META.map((m) => m.title)).size).toBe(145);
+    expect(new Set(TEMPLATE_META.map((m) => m.style)).size).toBe(145);
+    expect(new Set(TEMPLATE_META.map((m) => m.prompt)).size).toBe(145);
     // every shelf holds at least 8 distinct templates
     for (const cat of TEMPLATE_CATEGORIES) {
       expect(metaByCategory(cat.id).length, cat.id).toBeGreaterThanOrEqual(8);
@@ -69,42 +72,47 @@ describe('R1.1–R3.0 curated template library (124 templates)', () => {
     expect(ratiosInCatalog()).toEqual(['1:1', '4:5', '16:9', '9:16']);
   });
 
-  it('every template builds a valid editable v2 document (schema, bounds, fonts, crops)', async () => {
+  it('every template builds a valid editable v2 document (schema, bounds, fonts, crops) across all pages', async () => {
     const all = await loadAllTemplates();
-    expect(all).toHaveLength(124);
+    expect(all).toHaveLength(145);
     for (const t of all) {
       const doc = parseDocument(t.doc);
       expect(doc.schemaVersion, t.id).toBe(2);
-      expect(doc.pages, t.id).toHaveLength(1);
+      expect(doc.pages, t.id).toHaveLength(t.pages ?? 1);
       expect(doc.artboard.width, t.id).toBe(t.width);
       expect(doc.artboard.height, t.id).toBe(t.height);
-      expect(doc.layers.length, t.id).toBeGreaterThanOrEqual(5);
-      expect(doc.layers.length, t.id).toBeLessThanOrEqual(40);
-      const types = doc.layers.map((l) => l.type);
-      expect(types, `${t.id} text`).toContain('text');
-      expect(types, `${t.id} shape`).toContain('shape');
+      expect(doc.layers, `${t.id} mirror`).toEqual(doc.pages[0].layers);
       const assetIds = new Set(t.assets.map((a) => a.id));
-      for (const layer of doc.layers) {
-        expect(layer.x, `${t.id}/${layer.name} x`).toBeGreaterThanOrEqual(0);
-        expect(layer.y, `${t.id}/${layer.name} y`).toBeGreaterThanOrEqual(0);
-        expect(layer.x + layer.width, `${t.id}/${layer.name} right`).toBeLessThanOrEqual(t.width + 0.01);
-        expect(layer.y + layer.height, `${t.id}/${layer.name} bottom`).toBeLessThanOrEqual(t.height + 0.01);
-        if (layer.type === 'text') {
-          expect(layer.text.trim().length, `${t.id}/${layer.name} text`).toBeGreaterThan(0);
-          expect(FONT_KEYS, `${t.id}/${layer.name} font`).toContain(layer.fontFamily);
-          expect(layer.fontSize, `${t.id}/${layer.name} size`).toBeGreaterThanOrEqual(10);
-        }
-        if (layer.type === 'image') {
-          expect(layer.assetId, `${t.id}/${layer.name} asset`).toBeTruthy();
-          expect(assetIds.has(layer.assetId!), `${t.id}/${layer.name} asset ref`).toBe(true);
-          const c = layer.crop;
-          expect(c.x + c.w, `${t.id}/${layer.name} crop x`).toBeLessThanOrEqual(1.0001);
-          expect(c.y + c.h, `${t.id}/${layer.name} crop y`).toBeLessThanOrEqual(1.0001);
-          const asset = t.assets.find((a) => a.id === layer.assetId)!;
-          // crop aspect matches the layer box so photos are never stretched
-          const cropAspect = (c.w * asset.width) / (c.h * asset.height);
-          const boxAspect = layer.width / layer.height;
-          expect(Math.abs(cropAspect - boxAspect) / boxAspect, `${t.id}/${layer.name} crop aspect`).toBeLessThan(0.03);
+      for (const [pageIndex, page] of doc.pages.entries()) {
+        const tag = `${t.id}[p${pageIndex + 1}]`;
+        expect(page.artboard.width, tag).toBe(t.width);
+        expect(page.artboard.height, tag).toBe(t.height);
+        expect(page.layers.length, tag).toBeGreaterThanOrEqual(5);
+        expect(page.layers.length, tag).toBeLessThanOrEqual(40);
+        const types = page.layers.map((l) => l.type);
+        expect(types, `${tag} text`).toContain('text');
+        expect(types, `${tag} shape`).toContain('shape');
+        for (const layer of page.layers) {
+          expect(layer.x, `${tag}/${layer.name} x`).toBeGreaterThanOrEqual(0);
+          expect(layer.y, `${tag}/${layer.name} y`).toBeGreaterThanOrEqual(0);
+          expect(layer.x + layer.width, `${tag}/${layer.name} right`).toBeLessThanOrEqual(t.width + 0.01);
+          expect(layer.y + layer.height, `${tag}/${layer.name} bottom`).toBeLessThanOrEqual(t.height + 0.01);
+          if (layer.type === 'text') {
+            expect(layer.text.trim().length, `${tag}/${layer.name} text`).toBeGreaterThan(0);
+            expect(FONT_KEYS, `${tag}/${layer.name} font`).toContain(layer.fontFamily);
+            expect(layer.fontSize, `${tag}/${layer.name} size`).toBeGreaterThanOrEqual(10);
+          }
+          if (layer.type === 'image') {
+            expect(layer.assetId, `${tag}/${layer.name} asset`).toBeTruthy();
+            expect(assetIds.has(layer.assetId!), `${tag}/${layer.name} asset ref`).toBe(true);
+            const c = layer.crop;
+            expect(c.x + c.w, `${tag}/${layer.name} crop x`).toBeLessThanOrEqual(1.0001);
+            expect(c.y + c.h, `${tag}/${layer.name} crop y`).toBeLessThanOrEqual(1.0001);
+            const asset = t.assets.find((a) => a.id === layer.assetId)!;
+            const cropAspect = (c.w * asset.width) / (c.h * asset.height);
+            const boxAspect = layer.width / layer.height;
+            expect(Math.abs(cropAspect - boxAspect) / boxAspect, `${tag}/${layer.name} crop aspect`).toBeLessThan(0.03);
+          }
         }
       }
     }
@@ -128,7 +136,7 @@ describe('R1.1–R3.0 curated template library (124 templates)', () => {
 
   it('bundles every art file, thumbnail and asset metadata locally (no external URLs)', async () => {
     for (const [key, asset] of Object.entries(ART)) {
-      expect(asset.file.startsWith('templates/art/'), key).toBe(true);
+      expect(['templates/art/', 'assets/library/'].some((p) => asset.file.startsWith(p)), key).toBe(true);
       const file = path.join(REPO, 'public', asset.file);
       expect(fs.existsSync(file), asset.file).toBe(true);
       expect(fs.statSync(file).size, asset.file).toBe(asset.bytes);
@@ -159,10 +167,11 @@ describe('R1.1–R3.0 curated template library (124 templates)', () => {
     const all: TemplateDesign[] = await loadAllTemplates();
     const used = new Set(all.flatMap((t) => t.art));
     const artKeys = Object.keys(ART);
-    expect(artKeys.length).toBeGreaterThanOrEqual(74);
-    expect(used.size).toBeGreaterThanOrEqual(66);
-    const rev04 = artKeys.filter((k) => !OLD_EDITORIAL.includes(k) && !LEGACY_PHOTO_KEYS.includes(k) && !REV05_PLATES.includes(k));
+    expect(artKeys.length).toBeGreaterThanOrEqual(77);
+    expect(used.size).toBeGreaterThanOrEqual(69);
+    const rev04 = artKeys.filter((k) => !OLD_EDITORIAL.includes(k) && !LEGACY_PHOTO_KEYS.includes(k) && !REV05_PLATES.includes(k) && !k.startsWith('rev07-'));
     expect(rev04.length).toBe(40);
+    for (const key of ['rev07-soundbar', 'rev07-speaker-sphere', 'rev07-interior-living']) expect(used.has(key), `REV07 photo used: ${key}`).toBe(true);
     for (const key of rev04) expect(used.has(key), `REV04 asset used: ${key}`).toBe(true);
     for (const key of REV05_PLATES) expect(used.has(key), `REV05 asset used: ${key}`).toBe(true);
     for (const cat of TEMPLATE_CATEGORIES) {
@@ -192,8 +201,11 @@ describe('REV05 — art direction polish', () => {
     expect(findTemplateMeta('aurora-edp-perfume-ad')?.series).toBe('AURORA 캠페인 02');
     expect(findTemplateMeta('aurora-note-detail')?.series).toBe('AURORA 캠페인 03');
     expect(TEMPLATE_META.filter((m) => m.series).map((m) => m.id)).toEqual([
+      'kori-fragrance-sns',
       'aurora-poster',
+      'kori-fragrance-poster',
       'aurora-edp-perfume-ad',
+      'kori-fragrance-detail-ad',
       'aurora-note-detail',
     ]);
     const note = await loadTemplate('aurora-note-detail');
@@ -218,5 +230,77 @@ describe('REV05 — art direction polish', () => {
     expect(renewal?.art).toEqual(['dunes-warm']);
     expect(numbers?.art).toEqual(['rust-bauhaus']);
     expect(renewal!.doc.artboard.background).not.toBe(numbers!.doc.artboard.background);
+  });
+});
+
+describe('REV06 — content pack, presentation decks & series grouping', () => {
+  it('adds 13 single-page templates across Poster/SNS/Product/Detail/Brand/Invite + 8 multi-page presentation decks (REV07: 38 slides)', () => {
+    const rev06 = TEMPLATE_META.filter((m) => m.source === 'rev06');
+    expect(rev06).toHaveLength(21);
+    const decks = rev06.filter((m) => m.category === 'presentation');
+    expect(decks).toHaveLength(8);
+    expect(decks.map((d) => d.pages)).toEqual([5, 5, 6, 5, 4, 5, 4, 4]);
+    expect(decks.reduce((sum, d) => sum + (d.pages ?? 0), 0)).toBe(38);
+    for (const d of decks) {
+      expect(d.ratio).toBe('16:9');
+      expect(d.width).toBe(1600);
+      expect(d.height).toBe(900);
+    }
+    const singles = rev06.filter((m) => m.category !== 'presentation');
+    expect(singles).toHaveLength(13);
+    const byCat = singles.reduce<Record<string, number>>((acc, m) => {
+      acc[m.category] = (acc[m.category] ?? 0) + 1;
+      return acc;
+    }, {});
+    expect(byCat).toEqual({ poster: 3, sns: 2, product: 2, detail: 3, brand: 2, invite: 1 });
+    expect(searchTemplates('프레젠테이션', 'presentation')).toHaveLength(8);
+  });
+
+  it('presentation decks are real editable content slides — not just covers (agenda, metrics, bar charts, timeline, pricing)', async () => {
+    const decks = await Promise.all(
+      TEMPLATE_META.filter((m) => m.category === 'presentation').map((m) => loadTemplate(m.id)),
+    );
+    for (const deck of decks) {
+      expect(deck, 'deck exists').toBeTruthy();
+      const doc = parseDocument(deck!.doc);
+      expect(doc.pages.length).toBeGreaterThanOrEqual(4);
+      const pageTexts = doc.pages.map((p) => p.layers.filter((l) => l.type === 'text').map((l) => (l as { text: string }).text).join(' '));
+      // every slide keeps an editable title + supporting copy
+      for (const [i, txt] of pageTexts.entries()) {
+        expect(txt.trim().length, `${deck!.id} slide ${i + 1}`).toBeGreaterThan(12);
+      }
+      // content slide (not the cover) carries big numbers / bullet structure / chart shapes
+      const hasStructured = doc.pages.some((p, i) =>
+        i > 0 &&
+        (p.layers.filter((l) => l.type === 'shape' && l.fill !== 'transparent').length >= 4 ||
+          p.layers.filter((l) => l.type === 'text').length >= 7),
+      );
+      expect(hasStructured, `${deck!.id} content slide with data/structure`).toBe(true);
+      // multi-page deck keeps every page editable (no flattened single-image page)
+      for (const page of doc.pages) {
+        const flat = page.layers.filter((l) => l.type === 'image').length;
+        expect(flat, `${deck!.id} ${page.name}`).toBeLessThanOrEqual(4);
+      }
+    }
+    const annual = await loadTemplate('deck-annual-report');
+    expect(annual!.doc.pages.map((p) => p.name)).toEqual(['연간 리포트 표지', '핵심 지표', '영역별 성과', '대표의 편지', '전망']);
+    const kpiTexts = annual!.doc.pages[1].layers.filter((l) => l.type === 'text').map((l) => (l as { text: string }).text);
+    expect(kpiTexts).toEqual(expect.arrayContaining(['480억', '14.2%', '92만', '47%']));
+  });
+
+  it('groups campaign derivatives (AURORA, KŌRI) cleanly for Home curation and search', () => {
+    expect(SERIES_GROUPS.map((g) => g.id).sort()).toEqual(['aurora', 'kori']);
+    for (const g of SERIES_GROUPS) {
+      expect(g.items).toHaveLength(3);
+      expect(g.lead.id).toBe(g.items[0].id);
+      expect(g.items.every((m) => m.series?.startsWith(g.label))).toBe(true);
+    }
+    expect(findTemplateMeta('kori-fragrance-poster')).toMatchObject({ series: 'KŌRI 캠페인 01', seriesId: 'kori' });
+    const hits = searchTemplates('캠페인');
+    const grouped = groupSeries(hits);
+    const koriGroup = grouped.find((g) => g.seriesId === 'kori');
+    expect(koriGroup?.items.map((m) => m.id)).toEqual(['kori-fragrance-poster', 'kori-fragrance-sns', 'kori-fragrance-detail-ad']);
+    // KŌRI pieces live on three different shelves (poster / sns / product) yet form one series group
+    expect(new Set(koriGroup!.items.map((m) => m.category))).toEqual(new Set(['poster', 'sns', 'product']));
   });
 });

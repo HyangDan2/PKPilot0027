@@ -127,6 +127,21 @@ export function HomeScreen() {
               await editorStore.generateFromHome(text, ratioId);
             }}
           />
+          <div className="home-refine-row">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={state.ai.autoRefine}
+              className={`refine-toggle${state.ai.autoRefine ? ' is-on' : ''}`}
+              data-testid="auto-refine-toggle"
+              title="생성한 시안을 렌더·계측해 AI가 한 번 더 살펴보고 필요할 때만 다듬어요 (선택 · 텍스트 호출 1~2회 추가)"
+              onClick={() => editorStore.setAutoRefine(!state.ai.autoRefine)}
+            >
+              <Icon name="sparkles" size={13} />
+              <span>AI 자가 점검·개선</span>
+              <em>{state.ai.autoRefine ? '켜짐' : '꺼짐'}</em>
+            </button>
+          </div>
         </section>
 
         {hasSession ? (

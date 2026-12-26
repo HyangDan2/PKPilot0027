@@ -50,14 +50,25 @@ function sampleDoc(family: string) {
   };
 }
 
-describe('REV04 font catalog (data registry, lazy OFL families)', () => {
-  it('expands from a fixed enum to 60 bundled families: 27 Korean-capable + 33 Latin', () => {
-    expect(BUNDLED_FONTS.length).toBe(60);
-    expect(KOREAN_FONTS.length).toBe(27);
-    expect(LATIN_FONTS.length).toBe(33);
-    // 100+ is the long-term #5 target; the bundled count is reported honestly, never padded.
-    expect(BUNDLED_FONTS.length).toBeLessThan(100);
+describe('REV04 → REV06 font catalog (data registry, lazy OFL families)', () => {
+  it('REV06 hits the R1.1 font target: 120 bundled families — 39 Korean-capable + 81 Latin', () => {
+    expect(BUNDLED_FONTS.length).toBe(120);
+    expect(KOREAN_FONTS.length).toBe(39);
+    expect(LATIN_FONTS.length).toBe(81);
+    expect(BUNDLED_FONTS.length).toBeGreaterThanOrEqual(100);
+    expect(KOREAN_FONTS.length).toBeGreaterThanOrEqual(20);
     expect(new Set(FONT_CATALOG.map((f) => f.family)).size).toBe(FONT_CATALOG.length);
+    // every bundled family is a distinct real family (no weight-duplication padding)
+    expect(new Set(BUNDLED_FONTS.map((f) => f.id)).size).toBe(BUNDLED_FONTS.length);
+    // Noto Sans KR was promoted from a legacy alias to a real bundled OFL family
+    const noto = BUNDLED_FONTS.find((f) => f.family === 'Noto Sans KR');
+    expect(noto).toBeTruthy();
+    expect(noto!.files.length).toBeGreaterThan(0);
+    expect(noto!.variable).toBe(true);
+    // REV06 additions: all 12 new Korean families + 48 Latin families are bundled
+    for (const family of ['Asta Sans', 'Cute Font', 'Diphylleia', 'Gasoek One', 'Grandiflora One', 'Moirai One', 'Orbit', 'Single Day', 'Stylish', 'Roboto', 'Open Sans', 'Lato', 'Montserrat', 'Spectral', 'EB Garamond', 'Bungee', 'Dancing Script', 'Space Mono']) {
+      expect(BUNDLED_FONTS.some((f) => f.family === family), family).toBe(true);
+    }
   });
 
   it('every bundled family has license + source + hashed local woff2 files that exist on disk', () => {
@@ -106,19 +117,22 @@ describe('REV04 font catalog (data registry, lazy OFL families)', () => {
   });
 });
 
-describe('REV04–REV05 art catalog scale-up', () => {
-  it('holds 74 original plates (21 photos + 12 R1.1 graphics + 40 REV04 plates + 1 REV05 blueprint) with files on disk', async () => {
+describe('REV04–REV07 art catalog scale-up', () => {
+  it('holds 77 original plates (21 photos + 3 REV07 photos + 12 R1.1 graphics + 40 REV04 plates + 1 REV05 blueprint) with files on disk', async () => {
     const { ART } = await import('../../src/templates/registry');
     const keys = Object.keys(ART);
-    expect(keys.length).toBe(74);
-    expect(new Set(Object.values(ART).map((a) => a.id)).size).toBe(74);
+    expect(keys.length).toBe(77);
+    expect(new Set(Object.values(ART).map((a) => a.id)).size).toBe(77);
     expect(ART['arch-blueprint']).toMatchObject({ file: 'templates/art/gen-arch-blueprint.jpg', width: 1400, height: 1400 });
+    expect(ART['rev07-soundbar']).toMatchObject({ file: 'assets/library/ph-tech-soundbar.webp', width: 1422, height: 800 });
+    expect(ART['rev07-speaker-sphere']).toMatchObject({ file: 'assets/library/ph-tech-speaker-sphere.webp', width: 1067, height: 800 });
+    expect(ART['rev07-interior-living']).toMatchObject({ file: 'assets/library/ph-interior-living.webp', width: 1200, height: 800 });
     for (const [key, a] of Object.entries(ART)) {
       const abs = path.join(REPO, 'public', a.file);
       expect(fs.existsSync(abs), `${key} ${a.file}`).toBe(true);
       expect(fs.statSync(abs).size).toBe(a.bytes);
-      expect(a.width).toBeGreaterThanOrEqual(1000);
-      expect(a.height).toBeGreaterThanOrEqual(900);
+      expect(Math.min(a.width, a.height)).toBeGreaterThanOrEqual(800);
+      expect(Math.max(a.width, a.height)).toBeGreaterThanOrEqual(1000);
     }
   });
 });

@@ -1,6 +1,6 @@
 import { TEMPLATES as LEGACY_TEMPLATES } from '../examples';
 import { ART } from './art';
-import { NEW_TEMPLATE_META, TEMPLATE_CATEGORIES } from './catalog.data';
+import { NEW_TEMPLATE_META, REV06_TEMPLATE_META, TEMPLATE_CATEGORIES } from './catalog.data';
 import type {
   TemplateAsset,
   TemplateBuilder,
@@ -42,17 +42,62 @@ const LEGACY_BY_ID = new Map(LEGACY_TEMPLATES.map((t) => [t.id, t]));
  * The three templates share one fragrance world on purpose, so the catalog
  * labels them as a numbered series instead of pretending they are unrelated.
  */
-const CAMPAIGN_SERIES: Record<string, string> = {
-  'aurora-poster': 'AURORA 캠페인 01',
-  'aurora-edp-perfume-ad': 'AURORA 캠페인 02',
-  'aurora-note-detail': 'AURORA 캠페인 03',
+const CAMPAIGN_SERIES: Record<string, { label: string; seriesId: string }> = {
+  'aurora-poster': { label: 'AURORA 캠페인 01', seriesId: 'aurora' },
+  'aurora-edp-perfume-ad': { label: 'AURORA 캠페인 02', seriesId: 'aurora' },
+  'aurora-note-detail': { label: 'AURORA 캠페인 03', seriesId: 'aurora' },
+  'kori-fragrance-poster': { label: 'KŌRI 캠페인 01', seriesId: 'kori' },
+  'kori-fragrance-sns': { label: 'KŌRI 캠페인 02', seriesId: 'kori' },
+  'kori-fragrance-detail-ad': { label: 'KŌRI 캠페인 03', seriesId: 'kori' },
 };
 
-/** Canonical catalog order: shelf by shelf, R1.0 originals then new curated layouts. */
+/** Canonical catalog order: shelf by shelf, R1.0 originals then curated packs. */
 export const TEMPLATE_META: TemplateMeta[] = TEMPLATE_CATEGORIES.flatMap((cat) => [
   ...LEGACY_META.filter((m) => m.category === cat.id),
   ...NEW_TEMPLATE_META.filter((m) => m.category === cat.id),
-]).map((m) => (CAMPAIGN_SERIES[m.id] ? { ...m, series: CAMPAIGN_SERIES[m.id] } : m));
+  ...REV06_TEMPLATE_META.filter((m) => m.category === cat.id),
+]).map((m) => {
+  const series = CAMPAIGN_SERIES[m.id];
+  return series ? { ...m, series: series.label, seriesId: series.seriesId } : m;
+});
+
+/** Campaign series groups (lead item first) used for Home curation & search grouping. */
+export interface TemplateSeriesGroup {
+  id: string;
+  label: string;
+  lead: TemplateMeta;
+  items: TemplateMeta[];
+}
+
+export const SERIES_GROUPS: TemplateSeriesGroup[] = Object.values(
+  TEMPLATE_META.reduce<Record<string, TemplateMeta[]>>((acc, m) => {
+    if (m.seriesId) (acc[m.seriesId] ??= []).push(m);
+    return acc;
+  }, {}),
+).map((items) => ({ id: items[0].seriesId as string, label: items[0].series!.replace(/\s*0\d+$/, ''), lead: items[0], items }));
+
+/** Series members in DOM order (series lead first) — used to cluster search results. */
+export function groupSeries(items: TemplateMeta[]): Array<{ seriesId: string | null; items: TemplateMeta[] }> {
+  const out: Array<{ seriesId: string | null; items: TemplateMeta[] }> = [];
+  const bySeries = new Map<string, TemplateMeta[]>();
+  for (const item of items) {
+    if (!item.seriesId) {
+      out.push({ seriesId: null, items: [item] });
+      continue;
+    }
+    let bucket = bySeries.get(item.seriesId);
+    if (!bucket) {
+      bucket = [];
+      bySeries.set(item.seriesId, bucket);
+      out.push({ seriesId: item.seriesId, items: bucket });
+    }
+    bucket.push(item);
+  }
+  for (const group of out) {
+    if (group.seriesId) group.items.sort((a, b) => (a.series ?? '').localeCompare(b.series ?? ''));
+  }
+  return out;
+}
 
 const META_BY_ID = new Map(TEMPLATE_META.map((m) => [m.id, m]));
 
@@ -131,9 +176,35 @@ const BUILDERS: Record<TemplateCategoryId, () => Promise<BuilderMap>> = {
   cover: () => import('./layouts/cover').then((m) => m.BUILDERS),
   invite: () => import('./layouts/invite').then((m) => m.BUILDERS),
   brand: () => import('./layouts/brand').then((m) => m.BUILDERS),
+  presentation: () => import('./layouts/presentation').then((m) => m.BUILDERS),
+};
+
+const REV06_BUILDERS: Record<TemplateCategoryId, () => Promise<BuilderMap>> = {
+  sns: () => import('./layouts/rev06').then((m) => m.BUILDERS),
+  story: () => Promise.resolve({}),
+  poster: () => import('./layouts/rev06').then((m) => m.BUILDERS),
+  product: () => import('./layouts/rev06').then((m) => m.BUILDERS),
+  banner: () => Promise.resolve({}),
+  menu: () => Promise.resolve({}),
+  detail: () => import('./layouts/rev06').then((m) => m.BUILDERS),
+  thumb: () => Promise.resolve({}),
+  cover: () => Promise.resolve({}),
+  invite: () => import('./layouts/rev06').then((m) => m.BUILDERS),
+  brand: () => import('./layouts/rev06').then((m) => m.BUILDERS),
+  presentation: () => import('./layouts/presentation').then((m) => m.BUILDERS),
 };
 
 const builderCache = new Map<TemplateCategoryId, Promise<BuilderMap>>();
+const rev06Cache = new Map<TemplateCategoryId, Promise<BuilderMap>>();
+
+function loadRev06Builder(category: TemplateCategoryId): Promise<BuilderMap> {
+  let pending = rev06Cache.get(category);
+  if (!pending) {
+    pending = REV06_BUILDERS[category]();
+    rev06Cache.set(category, pending);
+  }
+  return pending;
+}
 
 function loadBuilders(category: TemplateCategoryId): Promise<BuilderMap> {
   let pending = builderCache.get(category);
@@ -157,10 +228,16 @@ export async function loadTemplate(id: string): Promise<TemplateDesign | null> {
     if (!legacy) return null;
     return { ...meta, assets: legacy.assets, doc: legacy.doc };
   }
+  if (meta.source === 'rev06') {
+    const rev06 = await loadRev06Builder(meta.category);
+    const buildRev06 = rev06[id];
+    if (!buildRev06) return null;
+    return { ...meta, assets: templateAssets(meta), doc: buildRev06(meta) };
+  }
   const builders = await loadBuilders(meta.category);
   const build = builders[id];
   if (!build) return null;
-  return { ...meta, assets: templateAssets(meta), doc: build(meta) };
+  return { ...meta, assets: templateAssets(meta), doc: build(meta) }; 
 }
 
 /** Load every template (unit tests, thumbnail renderer, contact sheets). */

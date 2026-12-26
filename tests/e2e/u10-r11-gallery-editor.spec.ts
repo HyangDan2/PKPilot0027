@@ -29,17 +29,17 @@ test.describe('U10 — R1.1 design library & effortless editor', () => {
     await openHome(page);
     await page.waitForSelector('.featured-hero .template-media img', { timeout: 20000 });
 
-    // ratio filter chips narrow every shelf to templates of that aspect (16:9 = banner 12 + thumb 10 + cover 12)
+    // ratio filter chips narrow every shelf to templates of that aspect (16:9 = banner 12 + thumb 10 + cover 12 + presentation 8 = 42)
     await openGalleryFilters(page);
     await page.getByTestId('ratio-16x9').click();
-    await expect(page.getByTestId('gallery-count')).toHaveText('34종');
+    await expect(page.getByTestId('gallery-count')).toHaveText('42종');
     const shownRatios = await page.locator('.template-grid .template-card').evaluateAll((els) => els.map((e) => e.getAttribute('data-ratio')));
-    expect(shownRatios).toHaveLength(34);
+    expect(shownRatios).toHaveLength(42);
     expect(shownRatios.every((r) => r === '16:9')).toBe(true);
-    await expect(page.locator('.gallery-section')).toHaveCount(3);
+    await expect(page.locator('.gallery-section')).toHaveCount(4);
     await saveShot(page, 'u10-gallery-ratio-16x9-1440x900.png');
     await page.getByTestId('ratio-all').click();
-    await expect(page.getByTestId('gallery-count')).toHaveText('124종');
+    await expect(page.getByTestId('gallery-count')).toHaveText('145종');
     await closeGalleryFilters(page);
 
     // favorites from the gallery card (tools reveal on hover; persisted in localStorage across reload)

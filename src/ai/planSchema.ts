@@ -111,6 +111,80 @@ export const AiGenerationPlanSchema = z
   })
   .strict();
 
+/* ------------------------------------------------------------------ */
+/* REV06 campaign plan — one art direction + shared visual assets      */
+/* ------------------------------------------------------------------ */
+
+/** Shared generated visual used by one or more ratio pages. */
+export const AiCampaignAssetSchema = z
+  .object({
+    /** stable key referenced by page image layers, e.g. "backdrop" or "product" */
+    key: z
+      .string()
+      .min(2)
+      .max(24)
+      .regex(/^[a-z][a-z0-9_]*$/, 'asset key must be lower_snake_case'),
+    name: z.string().min(1).max(40).optional(),
+    prompt: z.string().min(2).max(600),
+    style: z.enum(['photo', 'illustration', 'graphic', 'texture', 'background']).optional(),
+  })
+  .strict();
+
+/** Image layer inside a campaign page: references a shared asset and adapts the crop per ratio. */
+export const AiCampaignImageLayerSchema = z
+  .object({
+    ...DraftBase,
+    type: z.literal('image'),
+    /** which shared asset (from `assets[]`) this layer shows */
+    assetKey: z
+      .string()
+      .min(2)
+      .max(24)
+      .regex(/^[a-z][a-z0-9_]*$/, 'assetKey must be lower_snake_case'),
+    /** crop anchor in 0..1 image space — lets the same photo focus on a different part per ratio */
+    focus: z
+      .object({
+        x: z.number().finite().min(0).max(1),
+        y: z.number().finite().min(0).max(1),
+      })
+      .strict()
+      .optional(),
+    /** optional tighter crop (1 = full cover crop, 2 = zoomed 2×) for per-ratio framing */
+    zoom: z.number().finite().min(1).max(2.5).optional(),
+  })
+  .strict();
+
+export const AiCampaignLayerSchema = z.union([
+  AiTextLayerSchema,
+  AiShapeLayerSchema,
+  AiCampaignImageLayerSchema,
+]);
+
+export const AiCampaignPageSchema = z
+  .object({
+    /** requested ratio key — one page per output ratio */
+    ratio: z.enum(RATIO_KEYS),
+    name: z.string().min(1).max(60).optional(),
+    background: LooseColorSchema,
+    layers: z.array(AiCampaignLayerSchema).min(1).max(40),
+  })
+  .strict();
+
+export const AiCampaignPlanSchema = z
+  .object({
+    direction: z.string().min(1).max(500),
+    brandNote: z.string().max(300).optional(),
+    assets: z.array(AiCampaignAssetSchema).min(1).max(4),
+    pages: z.array(AiCampaignPageSchema).min(1).max(4),
+  })
+  .strict();
+
+export type AiCampaignAsset = z.infer<typeof AiCampaignAssetSchema>;
+export type AiCampaignImageLayer = z.infer<typeof AiCampaignImageLayerSchema>;
+export type AiCampaignLayer = z.infer<typeof AiCampaignLayerSchema>;
+export type AiCampaignPage = z.infer<typeof AiCampaignPageSchema>;
+export type AiCampaignPlan = z.infer<typeof AiCampaignPlanSchema>;
+
 /** Patchable layer fields for `update_layer` (no type/id/assetId — assets cannot be swapped in via a patch). */
 export const AiLayerPatchSchema = z
   .object({
@@ -206,6 +280,33 @@ export const UseReferenceImageOpSchema = z
   })
   .strict();
 
+/**
+ * REV07 — reuse a bundled bump-in library asset (found via the search_library
+ * tool) instead of paying for a new image generation. Either replaces an
+ * existing image layer (with `id`) or adds a new one (with optional box).
+ */
+export const UseLibraryAssetOpSchema = z
+  .object({
+    op: z.literal('use_library_asset'),
+    /** existing image layer to swap; omit to add a new image layer */
+    id: layerId.optional(),
+    /** library entry key, e.g. "ph-tech-soundbar" or "chart-donut" */
+    assetKey: z
+      .string()
+      .min(2)
+      .max(48)
+      .regex(/^[a-z0-9-]+$/, 'assetKey must be a library key'),
+    name: z.string().max(60).optional(),
+    x: z.number().finite().min(-20000).max(20000).optional(),
+    y: z.number().finite().min(-20000).max(20000).optional(),
+    width: z.number().finite().min(1).max(20000).optional(),
+    height: z.number().finite().min(1).max(20000).optional(),
+  })
+  .strict()
+  .refine((op) => op.id !== undefined || (op.width !== undefined && op.height !== undefined), {
+    message: 'use_library_asset without id needs width and height',
+  });
+
 export const AiOperationSchema = z.discriminatedUnion('op', [
   UpdateLayerOpSchema,
   AddLayerOpSchema,
@@ -214,6 +315,7 @@ export const AiOperationSchema = z.discriminatedUnion('op', [
   SetArtboardOpSchema,
   RegenerateImageOpSchema,
   UseReferenceImageOpSchema,
+  UseLibraryAssetOpSchema,
 ]);
 
 export const AiEditPlanSchema = z
@@ -229,6 +331,70 @@ export const AiEditPlanSchema = z
       ctx.addIssue({ code: 'custom', message: 'full scope needs drafts', path: ['drafts'] });
     }
   });
+
+/* ------------------------------------------------------------------ */
+/* REV07 — AI design critique & refinement contract                    */
+/* ------------------------------------------------------------------ */
+
+export const CritiqueToolCallSchema = z.discriminatedUnion('tool', [
+  z
+    .object({
+      tool: z.literal('search_library'),
+      query: z.string().min(1).max(60),
+      category: z.string().max(20).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      tool: z.literal('search_fonts'),
+      query: z.string().min(1).max(60),
+    })
+    .strict(),
+]);
+
+export const CritiqueIssueSchema = z
+  .object({
+    layerId: layerId.optional(),
+    kind: z.enum(['hierarchy', 'contrast', 'spacing', 'crop', 'meaning', 'copy', 'purpose', 'other']),
+    note: z.string().min(1).max(300),
+  })
+  .strict();
+
+export const CritiqueScoresSchema = z
+  .object({
+    aesthetics: z.string().min(1).max(400),
+    meaning: z.string().min(1).max(400),
+    composition: z.string().min(1).max(400),
+    purpose: z.string().min(1).max(400),
+  })
+  .strict();
+
+/**
+ * The model's optional post-render review: a verdict plus at most a bounded
+ * set of minimal edit operations. `verdict: "keep"` (no operations) is a
+ * first-class answer — the pipeline never forces a rewrite.
+ */
+export const CritiquePlanSchema = z
+  .object({
+    verdict: z.enum(['keep', 'refine']),
+    critique: CritiqueScoresSchema,
+    issues: z.array(CritiqueIssueSchema).max(12).optional(),
+    toolCalls: z.array(CritiqueToolCallSchema).max(4).optional(),
+    operations: z.array(AiOperationSchema).max(24).optional(),
+  })
+  .strict()
+  .superRefine((plan, ctx) => {
+    // A first round that only asks for tool searches may say "refine" before it has operations;
+    // the final answer (no toolCalls) must carry at least one operation to refine.
+    const awaitingTools = Boolean(plan.toolCalls && plan.toolCalls.length > 0);
+    if (plan.verdict === 'refine' && (!plan.operations || plan.operations.length === 0) && !awaitingTools) {
+      ctx.addIssue({ code: 'custom', message: 'refine verdict needs operations', path: ['operations'] });
+    }
+  });
+
+export type CritiqueToolCall = z.infer<typeof CritiqueToolCallSchema>;
+export type CritiqueIssue = z.infer<typeof CritiqueIssueSchema>;
+export type CritiquePlan = z.infer<typeof CritiquePlanSchema>;
 
 export type AiTextLayer = z.infer<typeof AiTextLayerSchema>;
 export type AiShapeLayer = z.infer<typeof AiShapeLayerSchema>;

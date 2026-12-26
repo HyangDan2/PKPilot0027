@@ -61,7 +61,7 @@ describe('SVG export (real vector + explicit unsupported notes)', () => {
     expect(svg).toContain('<polygon points="');
     expect(svg).toContain('transform="translate(10 20) rotate(30)"');
     expect(svg).toContain('안녕 &lt;SVG&gt; &amp; &quot;따옴표&quot;');
-    expect(svg).toContain('font-family="&quot;Pretendard Variable&quot;, Pretendard');
+    expect(svg).toContain('font-family="&quot;Noto Sans KR&quot;, &quot;Pretendard Variable&quot;, Pretendard');
     expect(svg).toContain('text-anchor="middle"');
     expect(svg).not.toContain(`layer-${hidden.id}`);
     expect(svg).not.toContain('<script');

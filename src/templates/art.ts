@@ -88,6 +88,11 @@ export const ART: Record<string, TemplateAsset> = {
   'window-light': { id: 'as_gen_window_light', name: 'gen-window-light.jpg', file: 'templates/art/gen-window-light.jpg', width: 1400, height: 1400, bytes: 31436 },
   // REV05 original plate (tools/assets/gen-rev05-assets.mjs) — architecture proposal blueprint.
   'arch-blueprint': { id: 'as_gen_arch_blueprint', name: 'gen-arch-blueprint.jpg', file: 'templates/art/gen-arch-blueprint.jpg', width: 1400, height: 1400, bytes: 157660 },
+  // REV07 original product photography (local images tool → tools/assets/build_rev07_library.py).
+  // Reused directly from the bundled library files so template + library share one source.
+  'rev07-soundbar': { id: 'as_rev07_soundbar', name: 'soundbar-lounge.webp', file: 'assets/library/ph-tech-soundbar.webp', width: 1422, height: 800, bytes: 70834 },
+  'rev07-speaker-sphere': { id: 'as_rev07_speaker_sphere', name: 'speaker-sphere.webp', file: 'assets/library/ph-tech-speaker-sphere.webp', width: 1067, height: 800, bytes: 58012 },
+  'rev07-interior-living': { id: 'as_rev07_interior_living', name: 'sunlit-living-room.webp', file: 'assets/library/ph-interior-living.webp', width: 1200, height: 800, bytes: 110182 },
 };
 
 export function artOf(key: string): TemplateAsset {

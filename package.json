@@ -1,7 +1,7 @@
 {
   "name": "hd2lab-ai-design-studio",
   "private": true,
-  "version": "1.5.0-rev05.polish",
+  "version": "1.7.0-rev07.quality",
   "type": "module",
   "description": "HD2Lab AI Design Studio — AI-first browser-local BYOK design app (PKPilot0027 R1.0 redesign)",
   "scripts": {

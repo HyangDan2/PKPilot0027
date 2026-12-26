@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  SERIES_GROUPS,
   TEMPLATE_CATEGORIES,
   TEMPLATE_META,
   categoryById,
@@ -21,8 +22,12 @@ type RatioFilter = TemplateRatio | 'all';
 /** Thumbnail with a skeleton while decoding and a calm fallback if the file failed. */
 function TemplateThumb({ design }: { design: TemplateMeta }) {
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const thumbUrl = templateThumbUrl(design);
   return (
-    <span className="template-media" style={{ aspectRatio: `${design.width} / ${design.height}` }}>
+    <span
+      className="template-media"
+      style={{ aspectRatio: `${design.width} / ${design.height}`, ['--thumb-url' as string]: `url(${thumbUrl})` } as React.CSSProperties}
+    >
       {status === 'loading' ? <span className="thumb-skeleton" aria-hidden="true" /> : null}
       {status === 'error' ? (
         <span className="template-thumb-error" aria-hidden="true">
@@ -33,7 +38,7 @@ function TemplateThumb({ design }: { design: TemplateMeta }) {
       {status !== 'error' ? (
         <img
           className={status === 'ready' ? 'is-ready' : ''}
-          src={templateThumbUrl(design)}
+          src={thumbUrl}
           alt={`${design.title} 템플릿 미리보기`}
           width={design.width}
           height={design.height}
@@ -136,6 +141,41 @@ function FeaturedStrip({ designs, onPreview }: { designs: TemplateMeta[]; onPrev
   );
 }
 
+function SeriesShowcase({
+  groups,
+  onPreview,
+  title = '캠페인 시리즈',
+}: {
+  groups: Array<{ id: string; label: string; items: TemplateMeta[] }>;
+  onPreview: (id: string) => void;
+  title?: string;
+}) {
+  if (!groups.length) return null;
+  return (
+    <section className="gallery-series" data-testid="gallery-series" aria-label="캠페인 시리즈">
+      <header className="gallery-section-head">
+        <h3>{title}</h3>
+        <p>하나의 캠페인을 비율과 매체에 맞게 이어 쓴 세트입니다. 파생 디자인을 한 묶음으로 모았어요.</p>
+      </header>
+      <div className="series-groups">
+        {groups.map((group) => (
+          <div key={group.id} className="series-group" data-testid={`series-${group.id}`}>
+            <div className="series-head">
+              <span className="series-pill">{group.label}</span>
+              <small>캠페인 {group.items.length}종 묶음</small>
+            </div>
+            <div className="template-grid" data-cols="4">
+              {group.items.map((design) => (
+                <TemplateCard key={design.id} design={design} onPreview={onPreview} />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function TemplatePreviewModal({ meta, onClose }: { meta: TemplateMeta; onClose: () => void }) {
   const state = useEditor();
   const favorite = state.favorites.includes(meta.id);
@@ -229,13 +269,21 @@ export function TemplateGallery() {
 
   const activeFilters = (ratio !== 'all' ? 1 : 0) + (favoritesOnly ? 1 : 0);
 
+  const groupSeriesInView = showingFeatured || Boolean(trimmed);
+  const seriesMatched = useMemo(
+    () =>
+      SERIES_GROUPS.map((g) => ({ id: g.id, label: g.label, items: g.items.filter((i) => results.includes(i)) })).filter(
+        (g) => g.items.length > 0,
+      ),
+    [results],
+  );
   const groups = useMemo(() => {
     return TEMPLATE_CATEGORIES.map((cat) => ({
       category: cat,
-      items: results.filter((t) => t.category === cat.id),
+      items: results.filter((t) => t.category === cat.id && !(groupSeriesInView && t.seriesId)),
       total: TEMPLATE_META.filter((t) => t.category === cat.id).length,
     })).filter((g) => g.items.length > 0);
-  }, [results]);
+  }, [results, groupSeriesInView]);
 
   const reset = () => {
     setQuery('');
@@ -377,7 +425,6 @@ export function TemplateGallery() {
       ) : null}
 
       {showingFeatured ? <FeaturedStrip designs={featured} onPreview={setPreviewId} /> : null}
-
       {results.length === 0 ? (
         <div className="gallery-empty" data-testid="gallery-empty" role="status">
           <span className="gallery-empty-icon" aria-hidden="true">
@@ -392,7 +439,7 @@ export function TemplateGallery() {
       ) : (
         <div className="gallery-sections">
           {groups.map(({ category: cat, items, total }) => {
-            const fullShelf = category === 'all' && !trimmed && ratio === 'all' && !favoritesOnly && items.length === total;
+            const fullShelf = category === 'all' && !trimmed && ratio === 'all' && !favoritesOnly && !groupSeriesInView && items.length === total;
             return (
               <section
                 key={cat.id}
@@ -414,6 +461,17 @@ export function TemplateGallery() {
           })}
         </div>
       )}
+
+      {/* Campaign series sit after the shelves so the REV05 first-screen skeleton
+          (featured row + first shelf above the fold) stays intact; derivatives are
+          pulled out of their shelves above to remove repetition. */}
+      {results.length > 0 && groupSeriesInView ? (
+        <SeriesShowcase
+          groups={seriesMatched}
+          onPreview={setPreviewId}
+          title={trimmed && !showingFeatured ? `‘${trimmed}’ 캠페인 시리즈` : '캠페인 시리즈'}
+        />
+      ) : null}
 
       {preview ? <TemplatePreviewModal meta={preview} onClose={() => setPreviewId(null)} /> : null}
     </section>

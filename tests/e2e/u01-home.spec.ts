@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { layerNames, openHome, saveShot, scrollHomeThrough, trackPage } from './helpers';
 
 test.describe('U01 — gallery-first home (PC)', () => {
-  test('first screen is one prompt line + the real 124-template gallery (11 shelves) with featured showcase, filters and search', async ({ page }) => {
+  test('first screen is one prompt line + the real 145-template gallery (12 shelves + campaign series) with featured showcase, filters and search', async ({ page }) => {
     const tracker = trackPage(page);
     await openHome(page);
     await page.waitForSelector('.featured-hero .template-media img', { timeout: 20000 });
@@ -16,21 +16,26 @@ test.describe('U01 — gallery-first home (PC)', () => {
     await expect(page.getByTestId('home-key-hint')).toHaveCount(0);
     await expect(page.locator('[data-testid="canvas-host"], [data-testid="studio"], [data-testid="settings-dialog"]')).toHaveCount(0);
 
-    // Gallery structure: 4 curated featured + 11 shelves (R1.0 24 + R1.1–R3.0 100 new) = 124 unique designs
+    // Gallery structure: 4 curated featured + 12 shelves + 2 grouped campaign series (AURORA, KŌRI)
+    // = 145 unique designs (R1.0 24 + R1.1–R3.0 100 + REV06 21 incl. 8 multi-page decks)
     await expect(page.locator('.gallery-featured .template-card')).toHaveCount(4);
-    await expect(page.locator('.gallery-section')).toHaveCount(11);
-    await expect(page.locator('.template-grid .template-card')).toHaveCount(124);
-    await expect(page.locator('.gallery-section .template-grid')).toHaveCount(11);
+    await expect(page.locator('.gallery-section')).toHaveCount(12);
+    await expect(page.locator('.template-grid .template-card')).toHaveCount(145);
+    await expect(page.locator('.gallery-section .template-grid')).toHaveCount(12);
+    // campaign series are grouped once (never repeated on their shelves): 139 shelf cards + 6 series cards
+    await expect(page.getByTestId('gallery-series')).toBeVisible();
+    await expect(page.locator('[data-testid="series-aurora"] .template-card')).toHaveCount(3);
+    await expect(page.locator('[data-testid="series-kori"] .template-card')).toHaveCount(3);
     const shelfCounts: Record<string, number> = {
-      sns: 12, story: 12, poster: 12, product: 12, banner: 12, menu: 10,
-      detail: 10, thumb: 10, cover: 12, invite: 12, brand: 10,
+      sns: 13, story: 12, poster: 13, product: 12, banner: 12, menu: 10,
+      detail: 12, thumb: 10, cover: 12, invite: 13, brand: 12, presentation: 8,
     };
     for (const [cat, count] of Object.entries(shelfCounts)) {
       await expect(page.locator(`[data-testid="gallery-section-${cat}"] .template-card`)).toHaveCount(count);
     }
-    // every card on screen is a distinct template (124 unique test ids)
+    // every card on screen is a distinct template (145 unique test ids)
     const ids = await page.locator('.template-grid .template-card').evaluateAll((els) => els.map((e) => e.getAttribute('data-template-id')));
-    expect(new Set(ids).size).toBe(124);
+    expect(new Set(ids).size).toBe(145);
 
     // Featured showcase is above the fold on 1440×900 — the whole uniform row of 4 artworks is fully visible.
     const fold = await page.evaluate(() => {
@@ -102,6 +107,7 @@ test.describe('U01 — gallery-first home (PC)', () => {
     expect(ratios['gallery-section-product'][0]).toBeCloseTo(0.8, 2);
     expect(ratios['gallery-section-banner'][0]).toBeCloseTo(16 / 9, 2);
     expect(ratios['gallery-section-cover'][0]).toBeCloseTo(16 / 9, 2);
+    expect(ratios['gallery-section-presentation'][0]).toBeCloseTo(16 / 9, 2);
     expect(ratios['gallery-section-invite'][0]).toBeCloseTo(0.8, 2);
 
     // Thumbnails are lazy-loaded compressed bundles and decode to real images once scrolled into view.
@@ -109,7 +115,7 @@ test.describe('U01 — gallery-first home (PC)', () => {
     const imgs = await page.locator('.template-media img').evaluateAll((els) =>
       els.map((i) => ({ ok: (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth > 0, lazy: i.getAttribute('loading') })),
     );
-    expect(imgs.length).toBe(128); // 4 featured + 124 grid cards
+    expect(imgs.length).toBe(149); // 4 featured + 145 grid cards
     expect(imgs.every((x) => x.ok)).toBe(true);
     expect(imgs.every((x) => x.lazy === 'lazy')).toBe(true);
     await saveShot(page, 'u01-home-1440x900.png');
@@ -127,13 +133,13 @@ test.describe('U01 — gallery-first home (PC)', () => {
     // shelf filter: only that category's 4 cards, featured strip hidden
     await page.getByTestId('filter-poster').click();
     await expect(page.locator('.gallery-section')).toHaveCount(1);
-    await expect(page.locator('[data-testid="gallery-section-poster"] .template-card')).toHaveCount(12);
+    await expect(page.locator('[data-testid="gallery-section-poster"] .template-card')).toHaveCount(15);
     await expect(page.locator('.gallery-featured')).toHaveCount(0);
     await page.waitForTimeout(500);
     await saveShot(page, 'u01-gallery-filter-poster-1440x900.png');
 
     await page.getByTestId('filter-all').click();
-    await expect(page.locator('.template-grid .template-card')).toHaveCount(124);
+    await expect(page.locator('.template-grid .template-card')).toHaveCount(145);
 
     // Korean keyword search across shelves (R1.0 + R1.1–R3.0 templates)
     await page.getByTestId('template-search').fill('카페');
@@ -157,7 +163,7 @@ test.describe('U01 — gallery-first home (PC)', () => {
     await saveShot(page, 'u01-gallery-empty-1440x900.png');
     await page.getByRole('button', { name: '전체 템플릿 보기' }).click();
     await expect(page.getByTestId('template-search')).toHaveValue('');
-    await expect(page.locator('.template-grid .template-card')).toHaveCount(124);
+    await expect(page.locator('.template-grid .template-card')).toHaveCount(145);
 
     expect(tracker.consoleErrors).toEqual([]);
     expect(tracker.pageErrors).toEqual([]);
@@ -216,7 +222,7 @@ test.describe('U01 — gallery-first home (PC)', () => {
     const names = await layerNames(page);
     expect(names).toContain('제목');
     expect(names).toContain('배경 아트');
-    expect(names.length).toBe(10);
+    expect(names.length).toBe(10); // REV07: scrim box removed → 10 editable layers
     await page.getByTestId('close-edit').click();
     await saveShot(page, 'u01-template-studio-1440x900.png');
 

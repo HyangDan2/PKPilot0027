@@ -69,7 +69,7 @@ export function CampaignDialog() {
             icon="sparkles"
             data-testid="campaign-create-ai"
             disabled={busy || draft.ratios.length === 0 || !hasKey}
-            title={hasKey ? 'BYOK Gemini로 비율마다 새로 생성' : 'Gemini 키가 있어야 실행할 수 있어요'}
+            title={hasKey ? 'BYOK Gemini로 공용 비주얼을 한 번만 만들고 비율별로 재구성' : 'Gemini 키가 있어야 실행할 수 있어요'}
             onClick={() => void create(true)}
           >
             AI로 세트 만들기 (BYOK)
@@ -182,7 +182,7 @@ export function CampaignDialog() {
         </div>
         <p className={`campaign-note${hasKey ? ' is-live' : ''}`} data-testid="campaign-mode-note">
           {hasKey
-            ? '로컬 레이아웃은 AI 없이 즉시 만들고, ‘AI로 세트 만들기’는 BYOK Gemini로 비율마다 새로 생성해요.'
+            ? '로컬 레이아웃은 AI 없이 즉시 만들고, ‘AI로 세트 만들기’는 BYOK Gemini로 공용 아트 방향과 공용 비주얼을 한 번만 만든 뒤 비율마다 재구성해요.'
             : 'Gemini 키가 없어 AI 생성은 잠겨 있어요. 로컬 레이아웃은 키 없이 오프라인에서 동작합니다 (AI 미사용).'}
         </p>
       </div>

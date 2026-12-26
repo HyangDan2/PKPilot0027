@@ -72,5 +72,11 @@ describe('R1.1–R3.0 PII / example-data guard', () => {
     const withAddress = newOnes.filter((t) => t.doc.layers.some((l) => l.type === 'text' && allowedPlaces.test((l as { text: string }).text)));
     expect(withAddress.length).toBeGreaterThanOrEqual(85); // the rest carry no location text at all — never another district
     expect(TEMPLATE_META.filter((m) => m.source === 'r1.1-r3.0').every((m) => m.keywords.length >= 2 && m.keywords.length <= 8)).toBe(true);
+    // REV06 content pack + presentation decks follow the same location / keyword rules
+    const rev06 = all.filter((t) => t.source === 'rev06');
+    expect(rev06.length).toBe(21);
+    const rev06WithAddress = rev06.filter((t) => t.doc.pages.some((p) => p.layers.some((l) => l.type === 'text' && allowedPlaces.test((l as { text: string }).text))));
+    expect(rev06WithAddress.length).toBeGreaterThanOrEqual(18);
+    expect(TEMPLATE_META.filter((m) => m.source === 'rev06').every((m) => m.keywords.length >= 2 && m.keywords.length <= 8)).toBe(true);
   });
 });

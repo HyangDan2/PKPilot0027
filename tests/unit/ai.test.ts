@@ -555,9 +555,17 @@ describe('generation + edit engine', () => {
     expect(calls[1].body.contents[0].parts.every((p: any) => !p.inlineData)).toBe(true);
   });
 
-  it('generateDesigns fails cleanly when the image model returns no image and never invents layers', async () => {
+  it('generateDesigns keeps usable text/shape layers, never invents an image and reports a warning when the image model returns no image', async () => {
     const deps = engineDeps((url) => (url.includes('gemini-test-text') ? textReply(plan) : { candidates: [{ content: { parts: [{ text: 'sorry' }] } }] }));
-    await expect(generateDesigns({ prompt: '포스터', artboard: { width: 1080, height: 1350 } }, deps)).rejects.toThrow(/이미지를 만들지 못했어요/);
+    const result = await generateDesigns({ prompt: '포스터', artboard: { width: 1080, height: 1350 } }, deps);
+    expect(result.drafts).toHaveLength(1);
+    const doc = result.drafts[0].doc;
+    // no image layer is ever invented without a real asset
+    expect(doc.layers.filter((l) => l.type === 'image')).toHaveLength(0);
+    expect(doc.layers.some((l) => l.type === 'text')).toBe(true);
+    expect(doc.layers.some((l) => l.type === 'shape')).toBe(true);
+    expect(result.warnings.length).toBe(1);
+    expect(result.warnings[0]).toContain('만들지 못해');
   });
 
   it('editDesign (patch) applies a minimal diff, preserves manual edits and regenerates an image', async () => {
@@ -608,13 +616,19 @@ describe('generation + edit engine', () => {
     expect(doc.layers.find((l) => l.name === '제목')).toMatchObject({ text: '원래 제목' });
   });
 
-  it('editDesign fails atomically when the image call fails (original preserved)', async () => {
+  it('editDesign (patch) skips only the failed image op and preserves the original layer byte-for-byte', async () => {
     const doc = sampleDoc();
     const photo = doc.layers.find((l) => l.type === 'image')!;
     const snapshot = JSON.stringify(doc);
     const editPlan = { direction: 'x', scope: 'patch', operations: [{ op: 'regenerate_image', id: photo.id, prompt: 'a new floral image' }] };
     const deps = engineDeps((url) => (url.includes('gemini-test-text') ? textReply(editPlan) : { candidates: [{ finishReason: 'IMAGE_SAFETY' }] }));
-    await expect(editDesign({ instruction: '바꿔줘', doc, selection: [], history: [] }, deps)).rejects.toThrow(/안전 정책/);
+    const result = await editDesign({ instruction: '바꿔줘', doc, selection: [], history: [] }, deps);
+    expect(result.scope).toBe('patch');
+    expect(result.applied).toBe(0);
+    expect(result.skipped).toBe(1);
+    expect(result.warnings).toHaveLength(1);
+    expect(result.warnings[0]).toContain('건너뛰고');
+    expect(JSON.stringify(result.doc)).toBe(snapshot);
     expect(JSON.stringify(doc)).toBe(snapshot);
   });
 });

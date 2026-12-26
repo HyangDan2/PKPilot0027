@@ -56,6 +56,7 @@ export type IconName =
   | 'arrow-right'
   | 'star'
   | 'search'
+  | 'swap'
   | 'more';
 
 const PATH: Record<IconName, React.ReactNode> = {
@@ -247,6 +248,7 @@ const PATH: Record<IconName, React.ReactNode> = {
       <circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none" />
     </>
   ),
+  swap: <path d="M7 7h10m0 0-3-3m3 3-3 3M17 17H7m0 0 3 3m-3-3 3-3" />,
 };
 
 export function Icon({

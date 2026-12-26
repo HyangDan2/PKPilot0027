@@ -174,6 +174,10 @@ export function ExportDialog() {
                 <span>모든 페이지를 하나의 PDF로 ({pageCount}페이지)</span>
               </label>
             ) : null}
+            <p className="field-hint" data-testid="export-pdf-note">
+              PDF는 현재 페이지를 고해상도 래스터 이미지로 담아요(한글 글꼴 임베드 없음). 글자·도형을 편집 가능한 벡터로
+              받으려면 SVG 내보내기(현재 페이지)를 쓰세요 — 실제 텍스트·벡터 PDF는 향후 로드맵입니다.
+            </p>
             <div className="export-inline">
               <label className="field field-inline">
                 <span className="field-label">인쇄 여백 (블리드)</span>

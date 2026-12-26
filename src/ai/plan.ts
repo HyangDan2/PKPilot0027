@@ -24,8 +24,13 @@ import {
 } from '../domain/schema';
 import { AiError } from './gemini';
 import {
+  AiCampaignPlanSchema,
   AiEditPlanSchema,
   AiGenerationPlanSchema,
+  CritiquePlanSchema,
+  type AiCampaignImageLayer,
+  type AiCampaignPage,
+  type AiCampaignPlan,
   type AiDraft,
   type AiEditPlan,
   type AiGenerationPlan,
@@ -33,6 +38,7 @@ import {
   type AiLayer,
   type AiLayerPatch,
   type AiOperation,
+  type CritiquePlan,
 } from './planSchema';
 
 /* ------------------------------------------------------------------ */
@@ -65,11 +71,30 @@ export function parseGenerationPlan(raw: string | unknown): AiGenerationPlan {
   return result.data;
 }
 
+export function parseCampaignPlan(raw: string | unknown): AiCampaignPlan {
+  const value = typeof raw === 'string' ? extractJsonObject(raw) : raw;
+  const result = AiCampaignPlanSchema.safeParse(value);
+  if (!result.success) {
+    throw new AiError('schema', `AI 캠페인 응답 형식이 맞지 않아요: ${formatZodIssues(result.error)}`);
+  }
+  return result.data;
+}
+
 export function parseEditPlan(raw: string | unknown): AiEditPlan {
   const value = typeof raw === 'string' ? extractJsonObject(raw) : raw;
   const result = AiEditPlanSchema.safeParse(value);
   if (!result.success) {
     throw new AiError('schema', `AI 응답 형식이 맞지 않아요: ${formatZodIssues(result.error)}`);
+  }
+  return result.data;
+}
+
+/** REV07 — parse the optional post-render design critique / refinement plan. */
+export function parseCritiquePlan(raw: string | unknown): CritiquePlan {
+  const value = typeof raw === 'string' ? extractJsonObject(raw) : raw;
+  const result = CritiquePlanSchema.safeParse(value);
+  if (!result.success) {
+    throw new AiError('schema', `AI 비평 응답 형식이 맞지 않아요: ${formatZodIssues(result.error)}`);
   }
   return result.data;
 }
@@ -365,6 +390,8 @@ export interface EditApplyOptions {
   generatedImages: Map<string, string>;
   referenceAssetId: string | null;
   brandKit?: BrandKit | null;
+  /** REV07 — resolved library assets (assetKey → record id + intrinsic size) for `use_library_asset` ops. */
+  libraryAssets?: Map<string, { id: string; width: number; height: number; name?: string }>;
 }
 
 export interface EditApplyResult {
@@ -536,6 +563,56 @@ export function applyEditPlan(current: DesignDocument, plan: AiEditPlan, opts: E
       touched.push({ op: 'reference', detail: layer.name });
       return;
     }
+
+    if (op.op === 'use_library_asset') {
+      const asset = opts.libraryAssets?.get(op.assetKey);
+      if (!asset) {
+        skipped += 1;
+        return;
+      }
+      if (op.id) {
+        const layer = findLayer(doc, op.id);
+        if (!layer || layer.type !== 'image' || layer.locked) {
+          skipped += 1;
+          return;
+        }
+        layer.assetId = asset.id;
+        layer.crop = { x: 0, y: 0, w: 1, h: 1 };
+        applied += 1;
+        changed.add(layer.id);
+        touched.push({ op: 'library_asset', detail: `${layer.name} ← ${op.assetKey}` });
+        return;
+      }
+      if (doc.layers.length >= 200 || op.width === undefined || op.height === undefined) {
+        skipped += 1;
+        return;
+      }
+      const box = clampBox({ x: op.x ?? 0, y: op.y ?? 0, width: op.width, height: op.height }, doc.artboard.width, doc.artboard.height);
+      const layer: Layer = {
+        id: uid('l'),
+        type: 'image',
+        name: (op.name?.trim() || asset.name || `라이브러리 · ${op.assetKey}`).slice(0, 80),
+        x: box.x,
+        y: box.y,
+        width: box.width,
+        height: box.height,
+        rotation: 0,
+        opacity: 1,
+        locked: false,
+        visible: true,
+        groupId: null,
+        assetId: asset.id,
+        crop: { x: 0, y: 0, w: 1, h: 1 },
+      };
+      if (!insertLayerAt(doc, layer)) {
+        skipped += 1;
+        return;
+      }
+      applied += 1;
+      changed.add(layer.id);
+      touched.push({ op: 'library_add', detail: layer.name });
+      return;
+    }
   });
 
   return { doc, applied, skipped, changedLayerIds: [...changed], touched };
@@ -572,4 +649,141 @@ export function buildDocFromDraft(
     activePageIndex: 0,
     brandKitId: null,
   };
+}
+
+
+/* ------------------------------------------------------------------ */
+/* REV06 campaign plan → editable multi-page pages                     */
+/* ------------------------------------------------------------------ */
+
+export interface CampaignConversionOptions {
+  /** generated asset id per shared assetKey */
+  assetIds: Map<string, string>;
+  /** measured pixel size of each generated asset (for aspect-correct crops) */
+  assetSizes: Map<string, { width: number; height: number }>;
+  brandKit?: BrandKit | null;
+}
+
+export interface CampaignPageConversion {
+  layers: Layer[];
+  /** shared assetKeys referenced by the page that were unavailable (failed generation / dropped) */
+  missingAssets: string[];
+}
+
+function campaignCropFor(
+  item: AiCampaignImageLayer,
+  box: { width: number; height: number },
+  assetSize: { width: number; height: number } | undefined,
+): { x: number; y: number; w: number; h: number } {
+  const zoom = clamp(item.zoom ?? 1, 1, 2.5);
+  const focus = item.focus ?? { x: 0.5, y: 0.5 };
+  if (!assetSize || !assetSize.width || !assetSize.height) {
+    // unknown source size: keep the full image; caller only has this when asset metadata is missing
+    return { x: 0, y: 0, w: 1, h: 1 };
+  }
+  const sourceAspect = assetSize.width / assetSize.height;
+  const boxAspect = box.width / box.height;
+  let w: number;
+  let h: number;
+  if (sourceAspect > boxAspect) {
+    // source is wider than the box → crop left/right
+    h = 1 / zoom;
+    w = h * (boxAspect / sourceAspect);
+  } else {
+    // source is taller than the box → crop top/bottom
+    w = 1 / zoom;
+    h = w * (sourceAspect / boxAspect);
+  }
+  w = clamp(w, 0.02, 1);
+  h = clamp(h, 0.02, 1);
+  const x = clamp(focus.x - w / 2, 0, Math.max(0, 1 - w));
+  const y = clamp(focus.y - h / 2, 0, Math.max(0, 1 - h));
+  return { x: round2(x), y: round2(y), w: round2(w), h: round2(h) };
+}
+
+/** One validated campaign layer (text | shape | shared-asset image) → strict document layer. */
+export function campaignLayerToDocLayer(
+  item: AiLayer | AiCampaignImageLayer,
+  index: number,
+  artboard: { width: number; height: number },
+  opts: CampaignConversionOptions,
+  missingAssets: string[],
+): Layer | null {
+  if (item.type !== 'image') {
+    // text / shape share the exact conversion (allowed fonts, normalized hex, clamped box)
+    return aiLayerToDocLayer(item as AiLayer, index, artboard, {
+      keyForLayer: () => '',
+      referenceAssetId: null,
+      brandKit: opts.brandKit ?? null,
+    });
+  }
+  const image = item as AiCampaignImageLayer;
+  const assetId = opts.assetIds.get(image.assetKey);
+  if (!assetId) {
+    if (!missingAssets.includes(image.assetKey)) missingAssets.push(image.assetKey);
+    return null;
+  }
+  const box = clampBox(image, artboard.width, artboard.height);
+  const crop = campaignCropFor(image, box, opts.assetSizes.get(image.assetKey));
+  return {
+    id: uid('l'),
+    type: 'image',
+    name: (image.name?.trim() || `공용 이미지 · ${image.assetKey}`).slice(0, 80),
+    x: box.x,
+    y: box.y,
+    width: box.width,
+    height: box.height,
+    rotation: round2(clamp(image.rotation ?? 0, -360, 360)),
+    opacity: clamp(image.opacity ?? 1, 0, 1),
+    locked: false,
+    visible: true,
+    groupId: null,
+    assetId,
+    crop,
+  };
+}
+
+/** Convert a campaign page into strict editable layers (image layers referencing failed assets are dropped safely). */
+export function campaignPageToDocLayers(
+  page: AiCampaignPage,
+  artboard: { width: number; height: number },
+  opts: CampaignConversionOptions,
+): CampaignPageConversion {
+  const layers: Layer[] = [];
+  const missingAssets: string[] = [];
+  for (const item of page.layers) {
+    const layer = campaignLayerToDocLayer(item, layers.length, artboard, opts, missingAssets);
+    if (layer) layers.push(layer);
+  }
+  return { layers, missingAssets };
+}
+
+/**
+ * Adapt a raw page layout (model wrote it for one ratio) to another artboard
+ * by proportional reflow. Used only when the model omitted a requested ratio
+ * or returned an unusable page — shared asset references, focus and zoom are
+ * preserved so crops are recomputed for the target ratio.
+ */
+export function reflowCampaignPage(
+  page: AiCampaignPage,
+  from: { width: number; height: number },
+  to: { width: number; height: number },
+  ratioKey: AiCampaignPage['ratio'],
+  name?: string,
+): AiCampaignPage {
+  const sx = to.width / from.width;
+  const sy = to.height / from.height;
+  const sMin = Math.min(sx, sy);
+  const layers = page.layers.map((item) => {
+    const box = clampBox({ x: item.x * sx, y: item.y * sy, width: item.width * sx, height: item.height * sy }, to.width, to.height);
+    if (item.type === 'text') {
+      return { ...item, ...box, fontSize: Math.round(clamp(item.fontSize * sMin, 6, 400) * 100) / 100 };
+    }
+    if (item.type === 'shape') {
+      return { ...item, ...box, cornerRadius: Math.round(clamp((item.cornerRadius ?? 0) * sMin, 0, 400) * 100) / 100 };
+    }
+    // image layers: keep focus/zoom so the new box aspect produces a fresh, un-stretched crop
+    return { ...item, ...box };
+  });
+  return { ...page, ratio: ratioKey, name: name ?? page.name, layers };
 }

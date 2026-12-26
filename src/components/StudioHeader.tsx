@@ -34,6 +34,7 @@ export function StudioHeader() {
     { id: 'open-agent', label: 'AI 디자인 에이전트', icon: 'sparkles', action: () => editorStore.openAgent() },
     { id: 'open-campaign', label: '캠페인 세트', icon: 'layers', action: () => editorStore.openCampaign() },
     { id: 'open-resize', label: '크기 변경 · 비율 재구성', icon: 'resize', action: () => editorStore.openResize() },
+    { id: 'open-layout-review', label: '레이아웃 진단', icon: 'check', action: () => editorStore.openLayoutReview() },
     { id: 'open-projects', label: '내 프로젝트', icon: 'folder', action: () => editorStore.openProjects() },
     { id: 'open-settings', label: '설정', icon: 'settings', action: () => editorStore.openSettings() },
   ];

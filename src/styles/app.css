@@ -7345,3 +7345,912 @@ body {
     white-space: nowrap;
   }
 }
+
+/* ==========================================================================
+   REV06 Phase 1 — reusable asset library panel (uploaded + bundled catalog)
+   ========================================================================== */
+.assets-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  margin-bottom: 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 11px;
+  background: var(--panel-soft);
+}
+
+.assets-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 32px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.assets-tab em {
+  margin-left: 3px;
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 700;
+  opacity: 0.7;
+}
+
+.assets-tab.is-active {
+  background: var(--surface);
+  color: var(--accent-text);
+  box-shadow: var(--shadow-card);
+}
+
+.library-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.library-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.library-search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.library-search input::placeholder {
+  color: var(--muted);
+}
+
+.library-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.library-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 9px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.library-chip em {
+  font-style: normal;
+  font-size: 10px;
+  opacity: 0.62;
+}
+
+.library-chip.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.library-summary {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.library-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.library-skeleton {
+  aspect-ratio: 0.82;
+  border-radius: 10px;
+  background: linear-gradient(100deg, var(--panel-soft) 20%, var(--surface) 45%, var(--panel-soft) 70%);
+  background-size: 220% 100%;
+  animation: library-shimmer 1.2s linear infinite;
+}
+
+@keyframes library-shimmer {
+  from { background-position: 120% 0; }
+  to { background-position: -120% 0; }
+}
+
+.library-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 5px;
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.library-thumb {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 7px;
+  overflow: hidden;
+  background: var(--panel-soft);
+}
+
+.library-thumb.is-cutout {
+  background:
+    repeating-conic-gradient(color-mix(in srgb, var(--line-soft) 55%, transparent) 0% 25%, transparent 0% 50%) 50% / 12px 12px,
+    var(--surface);
+}
+
+.library-thumb img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.library-thumb.is-cutout img {
+  object-fit: contain;
+  padding: 6px;
+}
+
+.library-name {
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.library-meta {
+  font-size: 10px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.library-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  margin-top: 2px;
+}
+
+.library-actions .chip-text {
+  font-size: 10.5px;
+  padding: 2px 0;
+}
+
+.library-actions .chip-text:disabled {
+  opacity: 0.55;
+}
+
+.library-more {
+  align-self: center;
+  height: 32px;
+  padding: 0 14px;
+  font-size: 12px;
+}
+
+@media (max-width: 1023px) {
+  .library-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .library-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ==========================================================================
+   REV06 — Home campaign series grouping (one bundle instead of repeats)
+   ========================================================================== */
+.gallery-series {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.series-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.series-group {
+  padding: 12px 14px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface) 78%, var(--background));
+}
+
+.series-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.series-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+.series-head small {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.series-group .template-grid {
+  gap: 14px 12px;
+}
+
+.gallery-series .gallery-section-head {
+  margin-bottom: 0;
+}
+
+/* ==========================================================================
+   REV06 — layout review diagnostic dialog
+   ========================================================================== */
+.layout-review {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.layout-review-summary {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.layout-review-fix-note {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.layout-review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.layout-review-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.layout-review-item.is-info {
+  opacity: 0.9;
+}
+
+.layout-review-kind {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  background: var(--panel-soft);
+  color: var(--text-secondary);
+}
+
+.layout-review-kind.kind-text_overflow,
+.layout-review-kind.kind-contrast {
+  background: #fde8e4;
+  color: #a3341f;
+}
+
+.layout-review-kind.kind-out_of_bounds,
+.layout-review-kind.kind-low_resolution {
+  background: #fff1d6;
+  color: #8a5a0a;
+}
+
+.layout-review-kind.kind-print_dpi {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.layout-review-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.layout-review-copy strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.layout-review-copy strong small {
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.layout-review-copy p {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.layout-review-fix {
+  flex: none;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+  padding-top: 2px;
+}
+
+.layout-review-fix.is-auto {
+  color: var(--accent-text);
+}
+
+.layout-review-ok {
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--panel-soft);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.layout-review-print {
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  padding: 8px 12px;
+  background: var(--surface);
+}
+
+.layout-review-print summary {
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.layout-review-print .layout-review-list {
+  margin-top: 8px;
+  max-height: 200px;
+}
+
+.layout-review-note {
+  margin-top: 2px;
+}
+
+/* ==========================================================================
+   REV06 Phase 3 — Home featured cards: artwork-matched blurred mat instead of
+   a white letterbox. Mixed-aspect thumbnails keep their full artwork visible
+   but the leftover space becomes a dark, tinted mat from the artwork itself.
+   ========================================================================== */
+.gallery-featured .template-media {
+  position: relative;
+  isolation: isolate;
+  padding: 0 !important;
+  overflow: hidden;
+  background: #14121c;
+  box-shadow: inset 0 0 0 1px var(--line-soft), 0 1px 2px rgb(18 18 28 / 8%);
+}
+
+.gallery-featured .template-media::before {
+  content: '';
+  position: absolute;
+  inset: -18%;
+  z-index: 0;
+  background-image: var(--thumb-url);
+  background-size: cover;
+  background-position: center;
+  filter: blur(22px) saturate(1.2) brightness(0.66);
+  opacity: 0.95;
+  transform: scale(1.06);
+  pointer-events: none;
+}
+
+.gallery-featured .template-media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(180deg, rgb(12 10 22 / 18%) 0%, rgb(12 10 22 / 6%) 45%, rgb(12 10 22 / 34%) 100%);
+  pointer-events: none;
+}
+
+.gallery-featured .template-media img {
+  position: relative;
+  z-index: 1;
+  object-fit: contain;
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  filter: drop-shadow(0 6px 14px rgb(0 0 0 / 32%));
+}
+
+.gallery-featured .template-media .thumb-skeleton,
+.gallery-featured .template-media .template-thumb-error {
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 1023px) {
+  .gallery-featured .template-media {
+    padding: 0 !important;
+  }
+}
+
+/* ==========================================================================
+   REV07 Step 2 — content-first asset selection (mobile compact sheet + clean PC cards)
+   ========================================================================== */
+.library-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.library-select {
+  display: none;
+  position: relative;
+  flex: none;
+  align-items: center;
+}
+
+.library-select select {
+  height: 36px;
+  max-width: 112px;
+  padding: 0 22px 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  appearance: none;
+  cursor: pointer;
+}
+
+.library-select::after {
+  content: '';
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-right: 1.6px solid var(--muted);
+  border-bottom: 1.6px solid var(--muted);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+.library-search {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 36px;
+}
+
+/* Category chips: one swipeable row instead of three wrapped rows. */
+.library-cats {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 1px;
+}
+
+.library-cats::-webkit-scrollbar {
+  display: none;
+}
+
+.library-chip {
+  flex: none;
+}
+
+.library-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.library-hint strong {
+  font-weight: 800;
+}
+
+.library-card {
+  position: relative;
+  padding: 4px;
+  gap: 3px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.library-card:hover,
+.library-card:focus-within {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-card);
+}
+
+.library-card.is-replace-mode {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line-soft));
+}
+
+button.library-thumb {
+  position: relative;
+  width: 100%;
+  padding: 0;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+
+button.library-thumb:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+button.library-thumb:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.library-replace-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 25%);
+  pointer-events: none;
+}
+
+.library-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+  padding: 0 1px;
+}
+
+.library-row .library-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-top: 0;
+}
+
+.library-actions {
+  flex: none;
+  flex-direction: row;
+  align-items: center;
+  gap: 2px;
+  margin-top: 0;
+}
+
+.lib-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 4px;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.lib-icon-btn:hover,
+.lib-icon-btn:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.lib-icon-btn:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+.lib-icon-btn.is-replace {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  padding: 0 6px;
+}
+
+.lib-icon-btn.lib-danger:hover,
+.lib-icon-btn.lib-danger:focus-visible {
+  border-color: #d9534f;
+  color: #d9534f;
+}
+
+.asset-thumb {
+  border: none;
+  padding: 0;
+  width: 100%;
+  cursor: pointer;
+}
+
+.asset-actions {
+  flex-direction: row;
+  align-items: center;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 1023px) {
+  .library-select {
+    display: flex;
+  }
+
+  /* Compact (228px) sheet: one slim toolbar row + thumbnails immediately visible */
+  .edit-drawer.is-compact .right-content {
+    padding: 5px 10px 8px;
+  }
+
+  .edit-drawer.is-compact .assets-panel,
+  .edit-drawer.is-compact .library-panel {
+    gap: 4px;
+  }
+
+  .edit-drawer.is-compact .assets-tabs {
+    height: 24px;
+    margin-bottom: 0;
+    padding: 2px;
+  }
+
+  .edit-drawer.is-compact .assets-tab {
+    height: 18px;
+    font-size: 10.5px;
+  }
+
+  .edit-drawer.is-compact .library-toolbar {
+    flex: none;
+  }
+
+  .edit-drawer.is-compact .library-select select,
+  .edit-drawer.is-compact .library-search {
+    height: 28px;
+    border-radius: 8px;
+    font-size: 11.5px;
+  }
+
+  .edit-drawer.is-compact .library-search {
+    padding: 0 8px;
+  }
+
+  .edit-drawer.is-compact .library-cats,
+  .edit-drawer.is-compact .library-summary,
+  .edit-drawer.is-compact .library-hint,
+  .edit-drawer.is-compact .panel-note {
+    display: none;
+  }
+
+  .edit-drawer.is-compact .library-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .edit-drawer.is-compact .library-card {
+    padding: 2px;
+    border-radius: 8px;
+  }
+
+  .edit-drawer.is-compact .library-thumb {
+    border-radius: 6px;
+  }
+
+  .edit-drawer.is-compact .library-name,
+  .edit-drawer.is-compact .library-actions {
+    display: none;
+  }
+
+  .edit-drawer.is-compact .asset-thumb img {
+    border-radius: 6px;
+  }
+
+  /* Expanded sheet: full chip row, names and per-card actions are available again */
+  .edit-drawer.is-expanded .library-cats {
+    display: flex;
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+}
+
+/* ==========================================================================
+   REV07 Step 3 — optional AI self-review toggle (Home + Settings)
+   ========================================================================== */
+.home-refine-row {
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+.refine-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.refine-toggle em {
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 800;
+  opacity: 0.75;
+}
+
+.refine-toggle.is-on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.refine-toggle:hover,
+.refine-toggle:focus-visible {
+  border-color: var(--accent);
+}
+
+/* REV07 Step 2 — card overlays: clean caption (name only) + persistent corner actions */
+.library-thumb-wrap {
+  position: relative;
+  display: block;
+}
+
+.lib-overlay-btn {
+  position: absolute;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 1px solid var(--line-soft);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  color: var(--text-secondary);
+  cursor: pointer;
+  line-height: 1;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 18%);
+}
+
+.lib-overlay-add {
+  right: 4px;
+  bottom: 4px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.lib-overlay-add:hover,
+.lib-overlay-add:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.lib-overlay-replace {
+  left: 4px;
+  top: 4px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 6px;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.lib-overlay-replace:hover,
+.lib-overlay-replace:focus-visible {
+  filter: brightness(1.08);
+}
+
+.lib-overlay-btn:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.library-card > .library-name {
+  display: block;
+  width: 100%;
+  margin-top: 1px;
+}
+
+@media (max-width: 1023px) {
+  .edit-drawer.is-compact .lib-overlay-add {
+    display: none;
+  }
+
+  .edit-drawer.is-compact .lib-overlay-replace {
+    left: 3px;
+    top: 3px;
+    height: 18px;
+    padding: 0 4px;
+    font-size: 9px;
+  }
+}

@@ -3,6 +3,7 @@ import { AgentDialog } from './components/AgentDialog';
 import { CampaignDialog } from './components/CampaignDialog';
 import { ResizeDialog, ToastView } from './components/Dialogs';
 import { ExportDialog } from './components/ExportDialog';
+import { LayoutReviewDialog } from './components/LayoutReviewDialog';
 import { HomeScreen } from './components/HomeScreen';
 import { ProjectsDialog } from './components/ProjectsDialog';
 import { SettingsDialog } from './components/SettingsDialog';
@@ -81,6 +82,7 @@ export default function App() {
       <SettingsDialog />
       <ResizeDialog />
       <ExportDialog />
+      <LayoutReviewDialog />
       <AgentDialog />
       <CampaignDialog />
       <ProjectsDialog />

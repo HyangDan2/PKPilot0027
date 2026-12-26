@@ -21,6 +21,7 @@ export const TEMPLATE_CATEGORIES: TemplateCategory[] = [
   { id: 'cover', label: '프레젠테이션 표지', blurb: '제안서·리포트의 첫 장을 여는 표지' },
   { id: 'invite', label: '초대·안내 카드', blurb: '초대와 안내를 정성껏 전하는 카드' },
   { id: 'brand', label: '브랜드 소개 카드', blurb: '브랜드의 철학·숫자·서비스를 소개하는 카드' },
+  { id: 'presentation', label: '프레젠테이션 슬라이드', blurb: '표지부터 목차·지표·로드맵까지 이어지는 멀티페이지 덱' },
 ];
 
 const SIZES: Record<TemplateCategoryId, { ratio: TemplateRatio; width: number; height: number }> = {
@@ -35,6 +36,7 @@ const SIZES: Record<TemplateCategoryId, { ratio: TemplateRatio; width: number; h
   cover: { ratio: '16:9', width: 1600, height: 900 },
   invite: { ratio: '4:5', width: 1080, height: 1350 },
   brand: { ratio: '1:1', width: 1080, height: 1080 },
+  presentation: { ratio: '16:9', width: 1600, height: 900 },
 };
 
 function m(
@@ -186,4 +188,76 @@ export const NEW_TEMPLATE_META: TemplateMeta[] = [
   m('brand-contact-card', 'brand', '연락처·SNS 안내 카드', '오션 컨택트 카드', '깊은 청록 물결 배경에 반투명 연락처 카드와 운영시간·SNS를 정리한 브랜드 컨택트 카드.', ['tide-deep'], ['브랜드', '연락처', 'SNS', '운영시간', '문의', '카드']),
   m('brand-philosophy-card', 'brand', '브랜드 철학 에세이 카드', '하프톤 철학 카드', '로즈빛 하프톤 띠 아래 명조 에세이 문단을 얹은 브랜드 철학 카드.', ['halftone-rose'], ['브랜드', '철학', '에세이', '명조', '소개', '하프톤']),
   m('brand-thanks-card', 'brand', '파트너 감사 카드', '웜 감사 카드', '크림빛 햇살 방사 그래픽 위에 흰 감사 카드와 서명을 얹은 파트너 감사 카드.', ['sunburst-sand'], ['브랜드', '감사', '파트너', '카드', '협업', '소개']),
+];
+
+function r6(
+  id: string,
+  category: TemplateCategoryId,
+  title: string,
+  style: string,
+  prompt: string,
+  art: string[],
+  keywords: string[],
+  extra: { featured?: boolean; pages?: number } = {},
+): TemplateMeta {
+  const size = SIZES[category];
+  return {
+    id,
+    title,
+    category,
+    style,
+    ratio: size.ratio,
+    width: size.width,
+    height: size.height,
+    prompt,
+    keywords,
+    ...(extra.featured ? { featured: true } : {}),
+    ...(extra.pages ? { pages: extra.pages } : {}),
+    source: 'rev06',
+    art,
+  };
+}
+
+/**
+ * REV06 content pack — 13 single-page templates (Poster / SNS / Product /
+ * Detail / Brand / Invite) + 8 multi-page presentation decks (REV07: 38
+ * slides — added comparison table, flowchart, editorial letter and image
+ * showcase slides). KŌRI is a three-piece soy-candle campaign series
+ * (poster 01 · SNS 02 · detail 03).
+ */
+export const REV06_TEMPLATE_META: TemplateMeta[] = [
+  /* ---------------- POSTER +3 ---------------- */
+  r6('kori-fragrance-poster', 'poster', 'KŌRI 고요가 남긴 향 포스터', '한국적 미니멀 소이 캔들', '리넨 패널 아래 큰 바탕체 제목, 상단 캔들 사진과 골드 라인으로 짠 소이 캔들 브랜드 포스터.', ['candle', 'linen-ivory'], ['캔들', '소이캔들', 'KŌRI', '캠페인', '미니멀', '포스터', '고요']),
+  r6('winter-bookmarket-poster', 'poster', '겨울 책마켓 포스터', '타이포그래픽 북마켓', '모눈 띠와 거대한 흑색 제목, 책 사진과 하단 네이비 밴드로 짠 독립 책마켓 포스터.', ['grid-paper', 'books'], ['책마켓', '북마켓', '독립출판', '겨울', '포스터', '타이포']),
+  r6('sunrise-yoga-retreat-poster', 'poster', '선라이즈 요가 리트리트 포스터', '웜 선라이즈 웰니스', '살구빛 바탕에 일출 그래픽과 아치 프레임, 바탕체 제목으로 짠 요가 리트리트 포스터.', ['sunrise', 'botanical-line'], ['요가', '리트리트', '웰니스', '일출', '포스터', '겨울']),
+
+  /* ---------------- SNS 1:1 +2 ---------------- */
+  r6('kori-fragrance-sns', 'sns', 'KŌRI 고요함을 담은 향 SNS', '딥 포레스트 캔들', '딥 포레스트 바탕에 골드 프레임 캔들 사진과 큰 영문 로고, 220g·45시간·가격·버튼을 정리한 SNS 카드.', ['candle'], ['캔들', '소이캔들', 'KŌRI', '캠페인', 'SNS', '딥그린']),
+  r6('monday-focus-sns', 'sns', '월요일 집중 카드', '모던 타이포 인용', '코발트 블루 바탕에 거대한 흑색 제목과 흰 체크 카드, 모눈 스트립을 얹은 집중 카드.', ['grid-paper'], ['월요일', '집중', '동기부여', '인용', '타이포', 'SNS']),
+
+  /* ---------------- PRODUCT 4:5 +2 ---------------- */
+  r6('kori-fragrance-detail-ad', 'product', 'KŌRI 하루의 끝에 남는 고요 광고', '에디토리얼 스플릿 캔들 광고', '왼쪽 세로 캔들 사진과 오른쪽 프래그런스 노트·220g·45시간·가격·구매 버튼으로 짠 미니멀 소이 캔들 광고.', ['candle', 'kraft-menu'], ['캔들', '프래그런스', 'KŌRI', '캠페인', '광고', '에디토리얼']),
+  r6('noir-soundbar-ad', 'product', 'NOIR BAR 사운드바 광고', '다크 테크 사운드바 광고', '다크 월넛 라운지의 사운드바 제품 사진 위에 360° 배지와 큰 테크 제목, 스펙 칩과 가격을 얹은 사운드바 광고.', ['rev07-soundbar'], ['사운드바', '오디오', '테크', '다크', '광고', '스피커']),
+
+  /* ---------------- DETAIL 4:5 +3 ---------------- */
+  r6('flower-kit-detail', 'detail', '플라워 키트 상세 안내', '플라워 키트 상세', '상단 꽃다발 사진 아래 네 가지 구성품 번호 목록과 짙은 구매 패널을 정리한 키트 상세 이미지.', ['bloom'], ['플라워', '꽃', '키트', '상세', '원데이', 'DIY']),
+  r6('speaker-spec-detail', 'detail', 'PULSE SPHERE 스피커 스펙 상세', '테크 스펙 상세', '딥 틸 바탕에 스피어 블루투스 스피커 제품 사진과 2×3 스펙 박스, 사전예약 버튼을 정리한 스피커 상세 이미지.', ['rev07-speaker-sphere'], ['스피커', '테크', '스펙', '상세', '가전', '오디오']),
+  r6('brewing-guide-detail', 'detail', 'MORNING BREW 핸드드립 가이드', '브루잉 가이드 상세', '커피 사진 띠와 명조 제목, 세 단계 스텝 카드와 구독 버튼으로 짠 커피 브루잉 상세 이미지.', ['brew'], ['커피', '핸드드립', '가이드', '브루잉', '상세', '카페']),
+
+  /* ---------------- BRAND 1:1 +2 ---------------- */
+  r6('brand-guideline-sheet', 'brand', '브랜드 가이드 시트', '브랜드 시스템 시트', '모눈 상단 패널과 로고·컬러·활자·사용 규칙 카드로 짠 브랜드 가이드 시트.', ['grid-paper'], ['브랜드', '가이드', '시스템', '컬러', '활자', '로고']),
+  r6('studio-services-card', 'brand', '스튜디오 서비스 안내 카드', '아치 서비스 카드', '아치 그래픽과 세 가지 서비스 카드, 하단 문의 바로 짠 스튜디오 서비스 안내 카드.', ['arch-rose'], ['스튜디오', '서비스', '안내', '인테리어', '문의', '브랜드']),
+
+  /* ---------------- INVITE 4:5 +1 ---------------- */
+  r6('year-end-dinner-invite', 'invite', '연말 디너 초대장', '딥틸 골드 디너 초대', '딥틸 바탕에 골드 이중 프레임과 중앙 캔들 사진, 명조 초대 문구를 얹은 연말 디너 초대장.', ['candle'], ['초대장', '디너', '연말', '파티', '골드', '모임']),
+
+  /* ---------------- PRESENTATION 16:9 multi-page decks (8 decks · 34 slides) ---------------- */
+  r6('deck-kori-brand-proposal', 'presentation', 'KŌRI 브랜드 제안서', '소이 캔들 브랜드 제안 덱', '표지·목차·시장 인사이트·캠페인 전략·12주 로드맵 5장으로 이어지는 KŌRI 소이 캔들 브랜드 제안서 덱.', ['candle', 'botanical-line'], ['프레젠테이션', '제안서', '브랜드', 'KŌRI', '로드맵', '슬라이드'], { pages: 5 }),
+  r6('deck-studio-portfolio', 'presentation', 'STUDIO MORU 포트폴리오 덱', '에디토리얼 스튜디오 포트폴리오', '표지·선정 프로젝트·공간 쇼케이스·작업 방식·연락 5장으로 이어지는 스튜디오 포트폴리오 덱.', ['arch', 'bloom', 'studio', 'rev07-interior-living'], ['프레젠테이션', '포트폴리오', '스튜디오', '건축', '프로젝트', '슬라이드'], { pages: 5 }),
+  r6('deck-startup-pitch', 'presentation', 'LOOP CARGO 투자 피치덱', '스타트업 투자 피치 덱', '표지·문제·솔루션·경쟁 비교표·트랙션·투자 요청 6장으로 이어지는 스타트업 피치덱.', ['orbit-tech', 'grid-mono', 'riso-circles', 'blob-pastel'], ['프레젠테이션', '피치덱', '투자', '스타트업', '트랙션', '슬라이드'], { pages: 6 }),
+  r6('deck-annual-report', 'presentation', 'STEADY GROWTH 연간 리포트', '에디토리얼 연간 리포트 덱', '표지·핵심 지표·영역별 성과·대표의 편지(에디토리얼)·전망 5장으로 이어지는 연간 리포트 덱.', ['outlook'], ['프레젠테이션', '연간', '리포트', '지표', '성과', '슬라이드'], { pages: 5 }),
+  r6('deck-workshop-class', 'presentation', 'FLEUR 원데이 클래스 안내 덱', '플라워 클래스 안내 덱', '표지·배우는 것·타임테이블·장소 안내 4장으로 이어지는 원데이 클래스 안내 덱.', ['bloom', 'petals-blush', 'emerald-leaf'], ['프레젠테이션', '클래스', '원데이', '플라워', '안내', '슬라이드'], { pages: 4 }),
+  r6('deck-product-launch', 'presentation', 'PULSE WAVE 2 런치 플랜 덱', '테크 제품 런치 플랜 덱', '표지·시장과 타깃·런치 타임라인·런치 플로우차트·채널과 예산 5장으로 이어지는 제품 런치 플랜 덱.', ['buds', 'mesh-sage', 'mesh-iris', 'mesh-warm'], ['프레젠테이션', '런치', '제품', '마케팅', '타임라인', '슬라이드'], { pages: 5 }),
+  r6('deck-cafe-brandbook', 'presentation', 'MORNING BREW 브랜드 북 덱', '카페 브랜드 북 덱', '표지·브랜드 스토리·아이덴티티 토큰·메뉴와 매장 4장으로 이어지는 카페 브랜드 북 덱.', ['brew', 'cafe-tile'], ['프레젠테이션', '카페', '브랜드북', '커피', '아이덴티티', '슬라이드'], { pages: 4 }),
+  r6('deck-event-sponsorship', 'presentation', 'JAZZ IN GANGNAM 스폰서십 제안 덱', '재즈 페스티벌 스폰서십 덱', '표지·행사 개요·스폰서십 패키지·기대 효과 4장으로 이어지는 재즈 행사 스폰서십 제안 덱.', ['jazz'], ['프레젠테이션', '스폰서십', '재즈', '행사', '제안', '슬라이드'], { pages: 4 }),
 ];
