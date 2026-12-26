@@ -167,11 +167,13 @@ test.describe('U09 — template → edit → save → reload → export (6 shelv
       expect(pngSize).toEqual({ width: rep.w * 2, height: rep.h * 2 });
 
       await page.getByTestId('open-export').click();
+      await page.getByTestId('export-format-pdf').click();
       const pdf = await downloadTo(page, () => page.getByTestId('export-pdf').click(), `u09-${rep.id}-edited.pdf`);
       expect(fs.readFileSync(pdf.path).subarray(0, 5).toString('latin1')).toBe('%PDF-');
       expect(fs.statSync(pdf.path).size).toBeGreaterThan(20_000);
 
       await page.getByTestId('open-export').click();
+      await page.getByTestId('export-format-svg').click();
       const svg = await downloadTo(page, () => page.getByTestId('export-svg').click(), `u09-${rep.id}-edited.svg`);
       const svgText = fs.readFileSync(svg.path, 'utf8');
       expect(svgText).toMatch(/^<\?xml[^>]*\?>\s*<svg /);

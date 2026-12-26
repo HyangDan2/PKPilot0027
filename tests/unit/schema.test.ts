@@ -12,13 +12,38 @@ function validDoc() {
   return createBlankDocument({ name: '테스트', width: 1080, height: 1080 });
 }
 
-describe('document schema (schemaVersion 1)', () => {
+describe('document schema (schemaVersion 2)', () => {
   it('accepts a freshly created document', () => {
     const doc = validDoc();
     const parsed = parseDocument(JSON.parse(JSON.stringify(doc)));
-    expect(parsed.schemaVersion).toBe(1);
+    expect(parsed.schemaVersion).toBe(2);
     expect(parsed.artboard).toEqual({ width: 1080, height: 1080, background: '#FAFAFD' });
     expect(parsed.layers.length).toBeGreaterThan(0);
+    expect(parsed.pages).toHaveLength(1);
+    expect(parsed.pages[0].layers).toEqual(parsed.layers);
+    expect(parsed.activePageIndex).toBe(0);
+  });
+
+  it('auto-migrates a legacy schemaVersion 1 document into a single-page v2 document', () => {
+    const v2 = validDoc();
+    const legacy = {
+      schemaVersion: 1,
+      id: v2.id,
+      name: v2.name,
+      createdAt: v2.createdAt,
+      updatedAt: v2.updatedAt,
+      artboard: v2.artboard,
+      layers: v2.layers,
+      brandKitId: null,
+    };
+    const parsed = parseDocument(JSON.parse(JSON.stringify(legacy)));
+    expect(parsed.schemaVersion).toBe(2);
+    expect(parsed.pages).toHaveLength(1);
+    expect(parsed.pages[0].name).toBe('페이지 1');
+    expect(parsed.pages[0].layers).toEqual(v2.layers);
+    expect(parsed.artboard).toEqual(v2.artboard);
+    // legacy documents with an unknown field are still rejected
+    expect(() => parseDocument({ ...legacy, injected: true })).toThrow();
   });
 
   it('rejects unknown fields (no code/styles can ride along in the document)', () => {

@@ -446,6 +446,15 @@ export function resizeCopy(
     updatedAt: now,
     artboard: { width: aw, height: ah, background: source.artboard.background },
     layers,
+    pages: [
+      {
+        id: uid('pg'),
+        name: '페이지 1',
+        artboard: { width: aw, height: ah, background: source.artboard.background },
+        layers: structuredClone(layers),
+      },
+    ],
+    activePageIndex: 0,
     brandKitId: source.brandKitId,
   };
   return { doc, scale, offsetX, offsetY };

@@ -115,3 +115,28 @@
   `work/pk27-r10-0002-rev02-evidence/templates/t01…t24-*.png`, `python3 work/pk27-r10-0002-rev02-evidence/scripts/make-contact-sheet.py`
 - 썸네일 재생성: `node tools/thumbs/render.mjs --mode thumbs` (→ `public/templates/thumbs/*.webp`)
 - 자산 가공: `python3 work/pk27-r10-0002-rev02-evidence/scripts/build-art.py` (원본 `raw-art/` → `public/templates/art/*.jpg` + `art-manifest.json`)
+
+
+---
+
+## 6. R1.1–R3.0 추가 편집 그래픽 에셋 12종 — `public/templates/art/gen-*.jpg`
+
+실사풍 사진 21종을 그대로 재사용하면서, 추상·기하·그래픽 계열 템플릿(프레젠테이션 표지·브랜드 소개·초대·메뉴 등)을 위해 **자체 생성 편집 그래픽 12종**(1400×1400 JPEG)을 추가했습니다. 생성 스크립트: `tools/assets/gen-editorial-assets.mjs`(결정적 그라디언트·블렌드·패턴 렌더, 외부 의존 없음).
+
+| 키 | 파일 | 계열 | 쓰임 예 |
+| --- | --- | --- | --- |
+| `mesh-warm` | `gen-mesh-warm.jpg` | 웜 메시 그라디언트 | 감사·매니페스토 카드 |
+| `mesh-ocean` | `gen-mesh-ocean.jpg` | 오션 메시 | 연간 리포트 표지 · 연락처 카드 |
+| `mesh-iris` | `gen-mesh-iris.jpg` | 아이리스 메시 | 베이비 샤워 초대 · 서비스 카드 |
+| `mesh-sage` | `gen-mesh-sage.jpg` | 세이지 메시 | 하우스웜 초대 · 브런치 메뉴 |
+| `bauhaus` | `gen-bauhaus.jpg` | 바우하우스 기하 | 투자 제안 표지 · 숫자 카드 |
+| `sunrise` | `gen-sunrise.jpg` | 선라이즈 그라디언트 | 페스티벌 포스터 |
+| `halftone` | `gen-halftone.jpg` | 하프톤 도트 | 철학 카드 · 선케어 상세 |
+| `riso` | `gen-riso.jpg` | 리소그래프 겹침 | 브랜드 가이드북 · 작업 과정 카드 |
+| `grid-paper` | `gen-grid-paper.jpg` | 모눈 종이 | 강의 덱 표지 · 가치 카드 |
+| `aurora-ribbon` | `gen-aurora-ribbon.jpg` | 오로라 리본 | 10주년 초대 · AI 리서치 표지 |
+| `ink-brush` | `gen-ink-brush.jpg` | 붓결 그래픽 | 매니페스토 · 오마카세 메뉴 |
+| `checker-pop` | `gen-checker-pop.jpg` | 체커 팝 | 워크숍 덱 · 리뉴얼 카드 |
+
+- 레지스트리: `src/templates/art.ts`의 `ART` 레코드(키 → asset id·파일·치수·바이트). R1.0 자산 id(`as_t01_…`)는 무변경.
+- 썸네일: `node tools/thumbs/render.mjs --mode thumbs` → `public/templates/thumbs/*.webp` 124장.

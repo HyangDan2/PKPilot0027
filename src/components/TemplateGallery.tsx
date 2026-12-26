@@ -1,21 +1,25 @@
 import { useMemo, useState } from 'react';
 import {
-  searchTemplates,
   TEMPLATE_CATEGORIES,
-  TEMPLATES,
+  TEMPLATE_META,
+  categoryById,
+  ratiosInCatalog,
+  searchTemplates,
   templateThumbUrl,
-  templatesByCategory,
   type TemplateCategoryId,
-  type TemplateDesign,
-} from '../examples';
+  type TemplateMeta,
+  type TemplateRatio,
+} from '../templates/registry';
 import { editorStore } from '../store/store';
 import { useEditor } from '../store/useEditor';
 import { Icon } from './icons';
+import { Button, Modal } from './ui';
 
-type Filter = TemplateCategoryId | 'all';
+type CategoryFilter = TemplateCategoryId | 'all';
+type RatioFilter = TemplateRatio | 'all';
 
 /** Thumbnail with a skeleton while decoding and a calm fallback if the file failed. */
-function TemplateThumb({ design }: { design: TemplateDesign }) {
+function TemplateThumb({ design }: { design: TemplateMeta }) {
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   return (
     <span className="template-media" style={{ aspectRatio: `${design.width} / ${design.height}` }}>
@@ -43,53 +47,80 @@ function TemplateThumb({ design }: { design: TemplateDesign }) {
   );
 }
 
-function TemplateCard({ design, featured = false }: { design: TemplateDesign; featured?: boolean }) {
+function TemplateCard({ design, featured = false, onPreview }: { design: TemplateMeta; featured?: boolean; onPreview: (id: string) => void }) {
   const state = useEditor();
   const opening = state.openingTemplate === design.id;
   const busy = state.openingTemplate !== null;
+  const favorite = state.favorites.includes(design.id);
   return (
-    <button
-      type="button"
-      className={`template-card${featured ? ' is-featured' : ''}${opening ? ' is-opening' : ''}`}
-      data-testid={`${featured ? 'featured' : 'template'}-${design.id}`}
-      data-template-id={design.id}
-      data-category={design.category}
-      data-featured={featured ? 'true' : undefined}
-      aria-label={`${design.title} 템플릿으로 시작하기`}
-      aria-busy={opening || undefined}
-      disabled={busy}
-      onClick={() => void editorStore.openTemplate(design.id)}
-    >
-      <span className="template-frame">
-        <TemplateThumb design={design} />
-        <span className="template-hover" aria-hidden="true">
-          <span className="template-hover-pill">
-            {opening ? (
-              <>
-                <span className="spinner" />
-                여는 중…
-              </>
-            ) : (
-              <>
-                이 템플릿으로 시작
-                <Icon name="arrow-right" size={15} />
-              </>
-            )}
+    <div className={`template-card-wrap${featured ? ' is-featured' : ''}`}>
+      <button
+        type="button"
+        className={`template-card${featured ? ' is-featured' : ''}${opening ? ' is-opening' : ''}`}
+        data-testid={`${featured ? 'featured' : 'template'}-${design.id}`}
+        data-template-id={design.id}
+        data-category={design.category}
+        data-ratio={design.ratio}
+        data-featured={featured ? 'true' : undefined}
+        aria-label={`${design.title} 템플릿으로 시작하기`}
+        aria-busy={opening || undefined}
+        disabled={busy}
+        onClick={() => void editorStore.openTemplate(design.id)}
+      >
+        <span className="template-frame">
+          <TemplateThumb design={design} />
+          <span className="template-hover" aria-hidden="true">
+            <span className="template-hover-pill">
+              {opening ? (
+                <>
+                  <span className="spinner" />
+                  여는 중…
+                </>
+              ) : (
+                <>
+                  이 템플릿으로 시작
+                  <Icon name="arrow-right" size={15} />
+                </>
+              )}
+            </span>
           </span>
         </span>
-      </span>
-      <span className="template-info">
-        <strong>{design.title}</strong>
-        <span className="template-meta">
-          {design.style} · {design.ratio}
+        <span className="template-info">
+          <strong>{design.title}</strong>
+          <span className="template-meta">
+            {design.style} · {design.ratio}
+          </span>
         </span>
-      </span>
-    </button>
+      </button>
+      <div className="template-card-tools">
+        <button
+          type="button"
+          className={`template-tool-btn${favorite ? ' is-active' : ''}`}
+          data-testid={`template-favorite-${design.id}`}
+          aria-label={`${design.title} ${favorite ? '즐겨찾기 해제' : '즐겨찾기'}`}
+          aria-pressed={favorite}
+          title={favorite ? '즐겨찾기 해제' : '즐겨찾기'}
+          onClick={() => editorStore.toggleFavorite(design.id)}
+        >
+          <Icon name="star" size={15} />
+        </button>
+        <button
+          type="button"
+          className="template-tool-btn"
+          data-testid={`template-preview-${design.id}`}
+          aria-label={`${design.title} 미리보기`}
+          title="크게 미리보기"
+          onClick={() => onPreview(design.id)}
+        >
+          <Icon name="search" size={15} />
+        </button>
+      </div>
+    </div>
   );
 }
 
 /** Curated top strip: one large portrait hero, one wide banner, two smaller cards. */
-function FeaturedStrip({ designs }: { designs: TemplateDesign[] }) {
+function FeaturedStrip({ designs, onPreview }: { designs: TemplateMeta[]; onPreview: (id: string) => void }) {
   const hero = designs.find((d) => d.ratio === '4:5') ?? designs[0];
   const wide = designs.find((d) => d.ratio === '16:9');
   const rest = designs.filter((d) => d !== hero && d !== wide);
@@ -97,17 +128,17 @@ function FeaturedStrip({ designs }: { designs: TemplateDesign[] }) {
   return (
     <section className="gallery-featured" aria-label="대표 템플릿">
       <div className="featured-hero">
-        <TemplateCard design={hero} featured />
+        <TemplateCard design={hero} featured onPreview={onPreview} />
       </div>
       <div className="featured-side">
         {wide ? (
           <div className="featured-wide">
-            <TemplateCard design={wide} featured />
+            <TemplateCard design={wide} featured onPreview={onPreview} />
           </div>
         ) : null}
         <div className="featured-pair">
           {rest.map((d) => (
-            <TemplateCard key={d.id} design={d} featured />
+            <TemplateCard key={d.id} design={d} featured onPreview={onPreview} />
           ))}
         </div>
       </div>
@@ -115,34 +146,111 @@ function FeaturedStrip({ designs }: { designs: TemplateDesign[] }) {
   );
 }
 
+function TemplatePreviewModal({ meta, onClose }: { meta: TemplateMeta; onClose: () => void }) {
+  const state = useEditor();
+  const favorite = state.favorites.includes(meta.id);
+  const opening = state.openingTemplate === meta.id;
+  return (
+    <Modal
+      title={meta.title}
+      width={820}
+      onClose={onClose}
+      testId="template-preview-dialog"
+      footer={
+        <>
+          <Button
+            variant="secondary"
+            icon="star"
+            data-testid="preview-favorite"
+            onClick={() => editorStore.toggleFavorite(meta.id)}
+          >
+            {favorite ? '즐겨찾기 해제' : '즐겨찾기'}
+          </Button>
+          <Button
+            variant="primary"
+            icon="arrow-right"
+            data-testid="preview-open"
+            disabled={opening || state.openingTemplate !== null}
+            onClick={async () => {
+              onClose();
+              await editorStore.openTemplate(meta.id);
+            }}
+          >
+            {opening ? '여는 중…' : '이 템플릿으로 시작'}
+          </Button>
+        </>
+      }
+    >
+      <div className="template-preview" data-testid="template-preview-body">
+        <div className="template-preview-media">
+          <img src={templateThumbUrl(meta)} alt={`${meta.title} 큰 미리보기`} width={meta.width} height={meta.height} />
+        </div>
+        <div className="template-preview-info">
+          <span className="template-preview-chip">
+            {categoryById(meta.category).label} · {meta.ratio}
+          </span>
+          <span className="template-preview-chip">{meta.style}</span>
+          <span className="template-preview-chip">{meta.width}×{meta.height}px</span>
+          <p className="template-preview-prompt">{meta.prompt}</p>
+          <div className="template-preview-tags">
+            {meta.keywords.map((k) => (
+              <span key={k} className="topic-chip">
+                #{k}
+              </span>
+            ))}
+          </div>
+          <p className="prop-hint">
+            텍스트·도형·사진이 모두 개별 레이어예요. 열면 바로 문구와 사진만 바꿔 저장할 수 있어요.
+          </p>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
 export function TemplateGallery() {
-  const [category, setCategory] = useState<Filter>('all');
+  const state = useEditor();
+  const [category, setCategory] = useState<CategoryFilter>('all');
+  const [ratio, setRatio] = useState<RatioFilter>('all');
   const [query, setQuery] = useState('');
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [previewId, setPreviewId] = useState<string | null>(null);
   const trimmed = query.trim();
 
-  const featured = useMemo(() => TEMPLATES.filter((t) => t.featured), []);
-  const results = useMemo(() => searchTemplates(query, category), [query, category]);
-  const showingFeatured = category === 'all' && !trimmed;
+  const featured = useMemo(() => TEMPLATE_META.filter((t) => t.featured), []);
+  const ratios = useMemo(() => ratiosInCatalog(), []);
+  const results = useMemo(() => {
+    const list = searchTemplates(query, category, ratio);
+    if (!favoritesOnly) return list;
+    return list.filter((t) => state.favorites.includes(t.id));
+  }, [query, category, ratio, favoritesOnly, state.favorites]);
+  const showingFeatured = category === 'all' && !trimmed && ratio === 'all' && !favoritesOnly;
 
-  // Group results by shelf so each row keeps a single artboard ratio (no cropping).
   const groups = useMemo(() => {
     return TEMPLATE_CATEGORIES.map((cat) => ({
       category: cat,
       items: results.filter((t) => t.category === cat.id),
+      total: TEMPLATE_META.filter((t) => t.category === cat.id).length,
     })).filter((g) => g.items.length > 0);
   }, [results]);
 
   const reset = () => {
     setQuery('');
     setCategory('all');
+    setRatio('all');
+    setFavoritesOnly(false);
   };
+
+  const preview = previewId ? TEMPLATE_META.find((t) => t.id === previewId) ?? null : null;
 
   return (
     <section className="gallery" aria-label="템플릿 갤러리" data-testid="template-gallery">
       <div className="gallery-head">
         <div className="gallery-title">
           <h2>템플릿 갤러리</h2>
-          <p>마음에 드는 시안을 누르면 바로 편집할 수 있어요</p>
+          <p>
+            템플릿 {TEMPLATE_META.length}종 · 마음에 드는 시안을 누르면 바로 편집할 수 있어요
+          </p>
         </div>
         <label className="gallery-search">
           <Icon name="search" size={17} />
@@ -150,7 +258,7 @@ export function TemplateGallery() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="템플릿 검색 — 카페, 럭셔리, 배너…"
+            placeholder="템플릿 검색 — 카페, 썸네일, 메뉴, 럭셔리…"
             aria-label="템플릿 검색"
             data-testid="template-search"
           />
@@ -189,27 +297,68 @@ export function TemplateGallery() {
             onClick={() => setCategory(cat.id)}
           >
             {cat.label}
+            <em>{TEMPLATE_META.filter((m) => m.category === cat.id).length}</em>
           </button>
         ))}
       </div>
 
-      {showingFeatured ? <FeaturedStrip designs={featured} /> : null}
+      <div className="gallery-subfilters" role="group" aria-label="비율과 즐겨찾기 필터">
+        <div className="ratio-chips">
+          <span className="subfilter-label">비율</span>
+          <button
+            type="button"
+            className={`ratio-filter-chip${ratio === 'all' ? ' is-active' : ''}`}
+            data-testid="ratio-all"
+            aria-pressed={ratio === 'all'}
+            onClick={() => setRatio('all')}
+          >
+            전체
+          </button>
+          {ratios.map((r) => (
+            <button
+              key={r}
+              type="button"
+              className={`ratio-filter-chip${ratio === r ? ' is-active' : ''}`}
+              data-testid={`ratio-${r.replace(':', 'x')}`}
+              aria-pressed={ratio === r}
+              onClick={() => setRatio(ratio === r ? 'all' : r)}
+            >
+              {r}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          className={`favorites-toggle${favoritesOnly ? ' is-active' : ''}`}
+          data-testid="favorites-only"
+          aria-pressed={favoritesOnly}
+          onClick={() => setFavoritesOnly(!favoritesOnly)}
+        >
+          <Icon name="star" size={15} />
+          즐겨찾기 {state.favorites.length > 0 ? <em>{state.favorites.length}</em> : null}
+        </button>
+        <span className="gallery-count" data-testid="gallery-count">
+          {results.length}종
+        </span>
+      </div>
+
+      {showingFeatured ? <FeaturedStrip designs={featured} onPreview={setPreviewId} /> : null}
 
       {results.length === 0 ? (
         <div className="gallery-empty" data-testid="gallery-empty" role="status">
           <span className="gallery-empty-icon" aria-hidden="true">
             <Icon name="search" size={24} />
           </span>
-          <strong>조건에 맞는 템플릿이 없어요</strong>
-          <p>검색어를 바꾸거나 다른 용도를 골라 보세요.</p>
+          <strong>{favoritesOnly && state.favorites.length === 0 ? '아직 즐겨찾기한 템플릿이 없어요' : '조건에 맞는 템플릿이 없어요'}</strong>
+          <p>{favoritesOnly ? '카드의 별 아이콘을 눌러 마음에 드는 템플릿을 모아 보세요.' : '검색어를 바꾸거나 다른 용도·비율을 골라 보세요.'}</p>
           <button type="button" className="btn-secondary gallery-empty-reset" onClick={reset}>
             전체 템플릿 보기
           </button>
         </div>
       ) : (
         <div className="gallery-sections">
-          {groups.map(({ category: cat, items }) => {
-            const fullShelf = category === 'all' && !trimmed && items.length === templatesByCategory(cat.id).length;
+          {groups.map(({ category: cat, items, total }) => {
+            const fullShelf = category === 'all' && !trimmed && ratio === 'all' && !favoritesOnly && items.length === total;
             return (
               <section
                 key={cat.id}
@@ -223,7 +372,7 @@ export function TemplateGallery() {
                 </header>
                 <div className="template-grid" data-ratio={items[0]?.ratio} data-cols={fullShelf ? '4' : 'auto'}>
                   {items.map((design) => (
-                    <TemplateCard key={design.id} design={design} />
+                    <TemplateCard key={design.id} design={design} onPreview={setPreviewId} />
                   ))}
                 </div>
               </section>
@@ -231,6 +380,8 @@ export function TemplateGallery() {
           })}
         </div>
       )}
+
+      {preview ? <TemplatePreviewModal meta={preview} onClose={() => setPreviewId(null)} /> : null}
     </section>
   );
 }

@@ -72,6 +72,28 @@ export function StudioHeader() {
         <span className="header-divider desktop-only" aria-hidden="true" />
         <button
           type="button"
+          className="header-action"
+          aria-label="AI 디자인 에이전트"
+          title="AI 디자인 에이전트 (브리프 → 3방향 · BYOK Gemini / 로컬 제안)"
+          data-testid="open-agent"
+          onClick={() => editorStore.openAgent()}
+        >
+          <Icon name="sparkles" size={17} />
+          <span className="desktop-only">AI 에이전트</span>
+        </button>
+        <button
+          type="button"
+          className="header-action desktop-only"
+          aria-label="캠페인 세트 만들기"
+          title="캠페인 세트 — 한 브리프로 1:1 · 4:5 · 16:9 · 9:16 페이지를 한 번에"
+          data-testid="open-campaign"
+          onClick={() => editorStore.openCampaign()}
+        >
+          <Icon name="layers" size={17} />
+          <span className="desktop-only">캠페인</span>
+        </button>
+        <button
+          type="button"
           className={`header-action ${editPanelOpen ? 'is-active' : ''}`}
           aria-label="편집"
           aria-pressed={editPanelOpen}

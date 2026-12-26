@@ -2,16 +2,20 @@ import { useRef } from 'react';
 import type { EditTab } from '../store/store';
 import { editorStore } from '../store/store';
 import { useEditor } from '../store/useEditor';
+import { AssetsPanel } from './AssetsPanel';
 import { BrandPanel } from './BrandPanel';
 import { LayersPanel } from './LayersPanel';
 import { PropertiesPanel } from './PropertiesPanel';
+import { TokensPanel } from './TokensPanel';
 import { Icon, type IconName } from './icons';
 import { IconButton } from './ui';
 
 const TABS: Array<{ id: EditTab; label: string; icon: IconName }> = [
   { id: 'layers', label: '레이어', icon: 'layers' },
   { id: 'props', label: '속성', icon: 'sliders' },
-  { id: 'brand', label: '브랜드', icon: 'palette' },
+  { id: 'tokens', label: '스타일', icon: 'palette' },
+  { id: 'brand', label: '브랜드', icon: 'sparkles' },
+  { id: 'assets', label: '에셋', icon: 'image' },
 ];
 
 const ADD_TOOLS: Array<{ id: string; label: string; icon: IconName; action: () => void }> = [
@@ -20,7 +24,7 @@ const ADD_TOOLS: Array<{ id: string; label: string; icon: IconName; action: () =
   { id: 'add-ellipse', label: '원', icon: 'circle', action: () => editorStore.addShapeLayer('ellipse') },
 ];
 
-/** On-demand edit panel: layers, properties, brand kit + quick add tools. */
+/** On-demand edit panel: layers, properties, style tokens, brand kit, asset library + quick add tools. */
 export function EditDrawer() {
   const state = useEditor();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -97,7 +101,9 @@ export function EditDrawer() {
       <div className="panel-scroll right-content" role="tabpanel">
         {state.editTab === 'layers' ? <LayersPanel /> : null}
         {state.editTab === 'props' ? <PropertiesPanel /> : null}
+        {state.editTab === 'tokens' ? <TokensPanel /> : null}
         {state.editTab === 'brand' ? <BrandPanel /> : null}
+        {state.editTab === 'assets' ? <AssetsPanel /> : null}
       </div>
     </aside>
   );

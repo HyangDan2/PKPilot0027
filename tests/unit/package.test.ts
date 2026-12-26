@@ -29,7 +29,7 @@ describe('portable design package', () => {
     };
     const pkg = buildPackage(doc, [kit, otherKit], assets);
     expect(pkg.format).toBe('hd2lab.design-package');
-    expect(pkg.version).toBe(1);
+    expect(pkg.version).toBe(2);
     expect(pkg.assets.map((a) => a.id).sort()).toEqual(['as_1', 'as_logo']);
     expect(pkg.brandKits.map((k) => k.id)).toEqual([kit.id]);
     expect(packageToJson(pkg)).not.toContain('sk-');

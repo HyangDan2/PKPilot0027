@@ -1,6 +1,10 @@
 import { useEffect } from 'react';
+import { AgentDialog } from './components/AgentDialog';
+import { CampaignDialog } from './components/CampaignDialog';
 import { ResizeDialog, ToastView } from './components/Dialogs';
+import { ExportDialog } from './components/ExportDialog';
 import { HomeScreen } from './components/HomeScreen';
+import { ProjectsDialog } from './components/ProjectsDialog';
 import { SettingsDialog } from './components/SettingsDialog';
 import { Studio } from './components/Studio';
 import { editorStore } from './store/store';
@@ -76,6 +80,10 @@ export default function App() {
       {state.screen === 'home' ? <HomeScreen /> : <Studio />}
       <SettingsDialog />
       <ResizeDialog />
+      <ExportDialog />
+      <AgentDialog />
+      <CampaignDialog />
+      <ProjectsDialog />
       <ToastView />
     </div>
   );

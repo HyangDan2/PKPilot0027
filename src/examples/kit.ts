@@ -161,14 +161,17 @@ export function templateDoc(
   background: string,
   layers: Layer[],
 ): DesignDocument {
+  const artboard = { width, height, background };
   return {
     schemaVersion: SCHEMA_VERSION,
     id,
     name,
     createdAt: '2026-12-26T00:00:00.000Z',
     updatedAt: '2026-12-26T00:00:00.000Z',
-    artboard: { width, height, background },
+    artboard,
     layers,
+    pages: [{ id: `pg_${id.replace(/^tpl_/, '').slice(0, 40)}`, name: '페이지 1', artboard: { ...artboard }, layers: structuredClone(layers) }],
+    activePageIndex: 0,
     brandKitId: null,
   };
 }

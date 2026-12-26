@@ -94,6 +94,7 @@ test.describe('U05 — auto-save, reopen, chat persistence and one-click PNG/PDF
 
     // PDF (portrait, 810 × 1012.5 pt)
     await page.getByTestId('open-export').click();
+    await page.getByTestId('export-format-pdf').click();
     const pdf = await downloadTo(page, () => page.getByTestId('export-pdf').click(), 'u05-poster.pdf');
     expect(pdf.suggested).toContain('1080x1350.pdf');
     const pdfText = fs.readFileSync(pdf.path).toString('latin1');
@@ -106,6 +107,7 @@ test.describe('U05 — auto-save, reopen, chat persistence and one-click PNG/PDF
 
     // SVG (vector text/shapes + embedded raster image; no scripts)
     await page.getByTestId('open-export').click();
+    await page.getByTestId('export-format-svg').click();
     const svgFile = await downloadTo(page, () => page.getByTestId('export-svg').click(), 'u05-poster.svg');
     expect(svgFile.suggested).toContain('1080x1350.svg');
     const svg = fs.readFileSync(svgFile.path, 'utf8');
@@ -146,7 +148,7 @@ test.describe('U05 — auto-save, reopen, chat persistence and one-click PNG/PDF
     await dialog.getByTestId('settings-close').click();
     const parsed = JSON.parse(fs.readFileSync(pkg.path, 'utf8'));
     expect(parsed.format).toBe('hd2lab.design-package');
-    expect(parsed.version).toBe(1);
+    expect(parsed.version).toBe(2);
     expect(parsed.project.artboard).toMatchObject({ width: 1600, height: 900 });
     expect(parsed.assets.length).toBe(1);
     expect(parsed.assets[0].dataUrl).toMatch(/^data:image\/jpeg;base64,/);

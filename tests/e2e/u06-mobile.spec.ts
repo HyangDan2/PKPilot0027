@@ -57,7 +57,7 @@ test.describe('U06 — mobile (390×844) first load → generate → edit → do
     expect(mobileHomeMetrics.headerH).toBeLessThanOrEqual(56);
     expect(mobileHomeMetrics.headerRows).toBe(1);
     expect(mobileHomeMetrics.composerW).toBeLessThanOrEqual(mobileHomeMetrics.innerW);
-    expect(mobileHomeMetrics.examples).toBe(24);
+    expect(mobileHomeMetrics.examples).toBe(124);
     // REV02: 2-column gallery grid — no horizontal scroll, no card cut off at the viewport edge
     expect(mobileHomeMetrics.examplesHScroll).toBe(false);
     expect(mobileHomeMetrics.examplesClipped).toBe(false);

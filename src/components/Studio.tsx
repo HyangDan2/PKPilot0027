@@ -5,7 +5,7 @@ import { CanvasStage } from './CanvasStage';
 import { ChatThread, DraftCard } from './ChatThread';
 import { Composer } from './Composer';
 import { EditDrawer } from './EditDrawer';
-import { ExportMenu } from './ExportMenu';
+import { PageStrip } from './PageStrip';
 import { SelectionBar } from './SelectionBar';
 import { StudioHeader } from './StudioHeader';
 import { Icon } from './icons';
@@ -58,6 +58,7 @@ export function Studio() {
         ) : null}
 
         <section className="stage-area" aria-label="디자인 결과">
+          <PageStrip />
           <CanvasStage />
           {!isMobile ? <SelectionBar /> : null}
           {isMobile ? (
@@ -124,8 +125,6 @@ export function Studio() {
           </div>
         </>
       ) : null}
-
-      <ExportMenu />
     </div>
   );
 }

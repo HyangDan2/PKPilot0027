@@ -47,6 +47,7 @@ test.describe('U07 — privacy, key isolation and failure boundaries', () => {
     await page.getByTestId('close-edit').click();
 
     await page.getByTestId('open-export').click();
+    await page.getByTestId('export-format-svg').click();
     const svgFile = await downloadTo(page, () => page.getByTestId('export-svg').click(), 'u07-brew.svg');
     const svgText = (await import('node:fs')).readFileSync(svgFile.path, 'utf8');
     expect(svgText).toContain('오프라인 편집');

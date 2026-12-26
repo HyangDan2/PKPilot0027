@@ -1,19 +1,26 @@
 import { z } from 'zod';
 
 /**
- * HD2Lab AI Design Studio — versioned document contract (schemaVersion 1).
+ * HD2Lab AI Design Studio — versioned document contract (schemaVersion 2).
  *
  * Everything the canvas renders is this JSON document. LLM output, imported
  * packages and stored projects all pass through these strict schemas before
  * they reach the editor; no HTML/JS/CSS from a model or file is ever executed.
+ *
+ * v2 (R3.0) adds multi-page `pages[]` on top of the v1 single-artboard shape.
+ * v1 documents (stored projects, packages, legacy templates) are migrated
+ * automatically at the parse boundary (see `parseDocument`).
  */
 
-export const SCHEMA_VERSION = 1 as const;
+export const SCHEMA_VERSION = 2 as const;
+export const LEGACY_SCHEMA_VERSION = 1 as const;
 export const PACKAGE_FORMAT = 'hd2lab.design-package' as const;
-export const PACKAGE_VERSION = 1 as const;
+export const PACKAGE_VERSION = 2 as const;
+export const LEGACY_PACKAGE_VERSION = 1 as const;
 export const APP_NAME = 'HD2Lab AI Design Studio';
-export const APP_VERSION = '1.3.0-r10.rev02';
+export const APP_VERSION = '1.5.0-r30';
 export const DB_NAME = 'hd2-design-studio';
+export const MAX_PAGES = 24;
 
 export const ARTBOARD_MIN = 16;
 export const ARTBOARD_MAX = 6000;
@@ -166,9 +173,20 @@ export const ImageLayerSchema = z
 
 export const LayerSchema = z.discriminatedUnion('type', [TextLayerSchema, ShapeLayerSchema, ImageLayerSchema]);
 
-export const DesignDocumentSchema = z
+/** One page of a multi-page document: its own artboard and editable layers. */
+export const PageSchema = z
   .object({
-    schemaVersion: z.literal(SCHEMA_VERSION),
+    id: z.string().regex(ID_PATTERN),
+    name: z.string().min(1).max(80),
+    artboard: ArtboardSchema,
+    layers: z.array(LayerSchema).max(MAX_LAYERS),
+  })
+  .strict();
+
+/** Legacy single-page document (schemaVersion 1) — accepted at the parse boundary and migrated. */
+export const LegacyDesignDocumentSchema = z
+  .object({
+    schemaVersion: z.literal(LEGACY_SCHEMA_VERSION),
     id: z.string().regex(ID_PATTERN),
     name: z.string().min(1).max(120),
     createdAt: z.string(),
@@ -188,18 +206,93 @@ export const DesignDocumentSchema = z
     }
   });
 
+const DesignDocumentV2Schema = z
+  .object({
+    schemaVersion: z.literal(SCHEMA_VERSION),
+    id: z.string().regex(ID_PATTERN),
+    name: z.string().min(1).max(120),
+    createdAt: z.string(),
+    updatedAt: z.string(),
+    artboard: ArtboardSchema,
+    layers: z.array(LayerSchema).max(MAX_LAYERS),
+    pages: z.array(PageSchema).min(1).max(MAX_PAGES),
+    activePageIndex: z.number().int().min(0).max(MAX_PAGES - 1),
+    brandKitId: z.string().regex(ID_PATTERN).nullable(),
+  })
+  .strict()
+  .superRefine((doc, ctx) => {
+    if (doc.activePageIndex >= doc.pages.length) {
+      ctx.addIssue({ code: 'custom', message: 'activePageIndex is outside pages', path: ['activePageIndex'] });
+    }
+    const seen = new Set<string>();
+    doc.pages.forEach((page, pageIndex) => {
+      for (const layer of page.layers) {
+        if (seen.has(layer.id)) {
+          ctx.addIssue({ code: 'custom', message: `duplicate layer id: ${layer.id}`, path: ['pages', pageIndex, 'layers'] });
+        }
+        seen.add(layer.id);
+      }
+    });
+  });
+
+/**
+ * Auto-migrate a legacy v1 document into the v2 multi-page shape. Anything else
+ * is passed through untouched so the v2 strict schema still rejects it.
+ */
+export function migrateDesignDocument(raw: unknown): unknown {
+  if (!raw || typeof raw !== 'object') return raw;
+  const candidate = raw as Record<string, unknown>;
+  if (candidate.schemaVersion !== LEGACY_SCHEMA_VERSION) return raw;
+  const legacy = LegacyDesignDocumentSchema.safeParse(candidate);
+  if (!legacy.success) return raw;
+  const v1 = legacy.data;
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    id: v1.id,
+    name: v1.name,
+    createdAt: v1.createdAt,
+    updatedAt: v1.updatedAt,
+    artboard: v1.artboard,
+    layers: v1.layers,
+    pages: [
+      {
+        id: `pg_${v1.id.slice(0, 24).replace(/[^A-Za-z0-9_-]/g, '') || 'main'}`,
+        name: '페이지 1',
+        artboard: v1.artboard,
+        layers: v1.layers,
+      },
+    ],
+    activePageIndex: 0,
+    brandKitId: v1.brandKitId,
+  };
+}
+
+export const DesignDocumentSchema = z.preprocess(migrateDesignDocument, DesignDocumentV2Schema);
+
+export const BrandKitRolesSchema = z
+  .object({
+    primary: ColorSchema,
+    secondary: ColorSchema,
+    accent: ColorSchema,
+  })
+  .strict();
+
 export const BrandKitSchema = z
   .object({
     id: z.string().regex(ID_PATTERN),
     name: z.string().min(1).max(80),
     logoAssetId: z.string().regex(ID_PATTERN).nullable(),
     colors: z.array(ColorSchema).max(12),
+    /** R2.0: explicit brand colour roles; optional so R1.0 kits stay valid. */
+    roles: BrandKitRolesSchema.optional(),
     fonts: z
       .object({
         heading: z.enum(FONT_KEYS),
         body: z.enum(FONT_KEYS),
       })
       .strict(),
+    /** R2.0: tone / style notes for the AI agent and the brand studio. */
+    toneNotes: z.string().max(400).optional(),
     createdAt: z.string(),
     updatedAt: z.string(),
   })
@@ -361,7 +454,8 @@ export const ProjectRecordSchema = z
 export const DesignPackageSchema = z
   .object({
     format: z.literal(PACKAGE_FORMAT),
-    version: z.literal(PACKAGE_VERSION),
+    /** v2 packages are written; v1 packages (R1.0) are still accepted and normalized. */
+    version: z.union([z.literal(PACKAGE_VERSION), z.literal(LEGACY_PACKAGE_VERSION)]),
     exportedAt: z.string(),
     app: z.string().max(80),
     project: DesignDocumentSchema,
@@ -380,6 +474,8 @@ export const DesignPackageSchema = z
   });
 
 export type Artboard = z.infer<typeof ArtboardSchema>;
+export type Page = z.infer<typeof PageSchema>;
+export type BrandKitRoles = z.infer<typeof BrandKitRolesSchema>;
 export type TextLayer = z.infer<typeof TextLayerSchema>;
 export type ShapeLayer = z.infer<typeof ShapeLayerSchema>;
 export type Crop = z.infer<typeof CropSchema>;

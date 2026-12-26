@@ -108,7 +108,7 @@ export async function clickScene(page: Page, sx: number, sy: number): Promise<vo
   await page.waitForTimeout(450);
 }
 
-export async function openEditTab(page: Page, tab: 'layers' | 'props' | 'brand'): Promise<void> {
+export async function openEditTab(page: Page, tab: 'layers' | 'props' | 'brand' | 'tokens' | 'assets'): Promise<void> {
   if (!(await page.getByTestId('edit-drawer').isVisible().catch(() => false))) {
     await page.getByTestId('edit-toggle').click();
   }

@@ -71,26 +71,73 @@ export function LayersPanel() {
               ) : null}
               {layer.type === 'image' && !layer.assetId ? <span className="layer-chip layer-chip-slot">슬롯</span> : null}
             </button>
-            <button
-              type="button"
-              className="layer-icon-btn"
-              aria-label={`${layer.name} ${layer.visible ? '숨기기' : '보이기'}`}
-              title={layer.visible ? '숨기기' : '보이기'}
-              data-testid="layer-visibility"
-              onClick={() => editorStore.toggleVisibility(layer.id)}
-            >
-              <Icon name={layer.visible ? 'eye' : 'eyeoff'} size={15} />
-            </button>
-            <button
-              type="button"
-              className="layer-icon-btn"
-              aria-label={`${layer.name} ${layer.locked ? '잠금 해제' : '잠금'}`}
-              title={layer.locked ? '잠금 해제' : '잠금'}
-              data-testid="layer-lock"
-              onClick={() => editorStore.toggleLock(layer.id)}
-            >
-              <Icon name={layer.locked ? 'lock' : 'unlock'} size={15} />
-            </button>
+            <div className="layer-row-actions">
+              <button
+                type="button"
+                className="layer-icon-btn"
+                aria-label={`${layer.name} 앞으로`}
+                title="앞으로 (위로)"
+                data-testid="layer-up"
+                onClick={() => editorStore.reorderLayer(layer.id, 'up')}
+              >
+                <Icon name="up" size={14} />
+              </button>
+              <button
+                type="button"
+                className="layer-icon-btn"
+                aria-label={`${layer.name} 뒤로`}
+                title="뒤로 (아래로)"
+                data-testid="layer-down"
+                onClick={() => editorStore.reorderLayer(layer.id, 'down')}
+              >
+                <Icon name="down" size={14} />
+              </button>
+              <button
+                type="button"
+                className="layer-icon-btn"
+                aria-label={`${layer.name} 복제`}
+                title="복제"
+                data-testid="layer-duplicate"
+                disabled={layer.locked}
+                onClick={() => {
+                  editorStore.setSelection([layer.id]);
+                  editorStore.duplicateSelected();
+                }}
+              >
+                <Icon name="copy" size={14} />
+              </button>
+              <button
+                type="button"
+                className="layer-icon-btn"
+                aria-label={`${layer.name} ${layer.visible ? '숨기기' : '보이기'}`}
+                title={layer.visible ? '숨기기' : '보이기'}
+                data-testid="layer-visibility"
+                onClick={() => editorStore.toggleVisibility(layer.id)}
+              >
+                <Icon name={layer.visible ? 'eye' : 'eyeoff'} size={14} />
+              </button>
+              <button
+                type="button"
+                className="layer-icon-btn"
+                aria-label={`${layer.name} ${layer.locked ? '잠금 해제' : '잠금'}`}
+                title={layer.locked ? '잠금 해제' : '잠금'}
+                data-testid="layer-lock"
+                onClick={() => editorStore.toggleLock(layer.id)}
+              >
+                <Icon name={layer.locked ? 'lock' : 'unlock'} size={14} />
+              </button>
+              <button
+                type="button"
+                className="layer-icon-btn layer-icon-danger"
+                aria-label={`${layer.name} 삭제`}
+                title="삭제"
+                data-testid="layer-delete"
+                disabled={layer.locked}
+                onClick={() => editorStore.deleteLayerById(layer.id)}
+              >
+                <Icon name="trash" size={14} />
+              </button>
+            </div>
           </div>
         );
       })}

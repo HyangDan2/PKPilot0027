@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { layerNames, openHome, saveShot, scrollHomeThrough, trackPage } from './helpers';
 
 test.describe('U01 — gallery-first home (PC)', () => {
-  test('first screen is one prompt line + the real 24-template gallery with featured showcase, filters and search', async ({ page }) => {
+  test('first screen is one prompt line + the real 124-template gallery (11 shelves) with featured showcase, filters and search', async ({ page }) => {
     const tracker = trackPage(page);
     await openHome(page);
     await page.waitForSelector('.featured-hero .template-media img', { timeout: 20000 });
@@ -16,17 +16,21 @@ test.describe('U01 — gallery-first home (PC)', () => {
     await expect(page.getByTestId('home-key-hint')).toHaveCount(0);
     await expect(page.locator('[data-testid="canvas-host"], [data-testid="studio"], [data-testid="settings-dialog"]')).toHaveCount(0);
 
-    // Gallery structure: 4 curated featured + 6 shelves × 4 templates = 24 unique designs
+    // Gallery structure: 4 curated featured + 11 shelves (R1.0 24 + R1.1–R3.0 100 new) = 124 unique designs
     await expect(page.locator('.gallery-featured .template-card')).toHaveCount(4);
-    await expect(page.locator('.gallery-section')).toHaveCount(6);
-    await expect(page.locator('.template-grid .template-card')).toHaveCount(24);
-    await expect(page.locator('.gallery-section .template-grid')).toHaveCount(6);
-    for (const cat of ['sns', 'poster', 'product', 'banner', 'cover', 'invite']) {
-      await expect(page.locator(`[data-testid="gallery-section-${cat}"] .template-card`)).toHaveCount(4);
+    await expect(page.locator('.gallery-section')).toHaveCount(11);
+    await expect(page.locator('.template-grid .template-card')).toHaveCount(124);
+    await expect(page.locator('.gallery-section .template-grid')).toHaveCount(11);
+    const shelfCounts: Record<string, number> = {
+      sns: 12, story: 12, poster: 12, product: 12, banner: 12, menu: 10,
+      detail: 10, thumb: 10, cover: 12, invite: 12, brand: 10,
+    };
+    for (const [cat, count] of Object.entries(shelfCounts)) {
+      await expect(page.locator(`[data-testid="gallery-section-${cat}"] .template-card`)).toHaveCount(count);
     }
-    // exactly 4 templates per shelf are distinct cards (24 unique test ids)
+    // every card on screen is a distinct template (124 unique test ids)
     const ids = await page.locator('.template-grid .template-card').evaluateAll((els) => els.map((e) => e.getAttribute('data-template-id')));
-    expect(new Set(ids).size).toBe(24);
+    expect(new Set(ids).size).toBe(124);
 
     // Featured showcase is above the fold on 1440×900 — the gallery is the star right under the prompt.
     const fold = await page.evaluate(() => {
@@ -98,7 +102,7 @@ test.describe('U01 — gallery-first home (PC)', () => {
     const imgs = await page.locator('.template-media img').evaluateAll((els) =>
       els.map((i) => ({ ok: (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth > 0, lazy: i.getAttribute('loading') })),
     );
-    expect(imgs.length).toBe(28); // 4 featured + 24 grid cards
+    expect(imgs.length).toBe(128); // 4 featured + 124 grid cards
     expect(imgs.every((x) => x.ok)).toBe(true);
     expect(imgs.every((x) => x.lazy === 'lazy')).toBe(true);
     await saveShot(page, 'u01-home-1440x900.png');
@@ -116,25 +120,27 @@ test.describe('U01 — gallery-first home (PC)', () => {
     // shelf filter: only that category's 4 cards, featured strip hidden
     await page.getByTestId('filter-poster').click();
     await expect(page.locator('.gallery-section')).toHaveCount(1);
-    await expect(page.locator('[data-testid="gallery-section-poster"] .template-card')).toHaveCount(4);
+    await expect(page.locator('[data-testid="gallery-section-poster"] .template-card')).toHaveCount(12);
     await expect(page.locator('.gallery-featured')).toHaveCount(0);
     await page.waitForTimeout(500);
     await saveShot(page, 'u01-gallery-filter-poster-1440x900.png');
 
     await page.getByTestId('filter-all').click();
-    await expect(page.locator('.template-grid .template-card')).toHaveCount(24);
+    await expect(page.locator('.template-grid .template-card')).toHaveCount(124);
 
-    // Korean keyword search across shelves
+    // Korean keyword search across shelves (R1.0 + R1.1–R3.0 templates)
     await page.getByTestId('template-search').fill('카페');
-    await expect(page.locator('.template-grid .template-card')).toHaveCount(1);
     await expect(page.getByTestId('template-morning-brew-sns')).toBeVisible();
+    expect(await page.locator('.template-grid .template-card').count()).toBeGreaterThanOrEqual(3);
+    await expect(page.getByTestId('template-brew-drink-menu')).toBeVisible();
     await page.waitForTimeout(400);
     await saveShot(page, 'u01-gallery-search-cafe-1440x900.png');
 
     await page.getByTestId('template-search').fill('럭셔리');
-    await expect(page.locator('.template-grid .template-card')).toHaveCount(2);
+    await expect(page.locator('.template-grid .template-card')).toHaveCount(4);
     await expect(page.getByTestId('template-aurora-poster')).toBeVisible();
     await expect(page.getByTestId('template-serum-ad')).toBeVisible();
+    await expect(page.getByTestId('template-aura-story-launch')).toBeVisible();
 
     // search + shelf filter combine
     await page.getByTestId('filter-banner').click();
@@ -144,7 +150,7 @@ test.describe('U01 — gallery-first home (PC)', () => {
     await saveShot(page, 'u01-gallery-empty-1440x900.png');
     await page.getByRole('button', { name: '전체 템플릿 보기' }).click();
     await expect(page.getByTestId('template-search')).toHaveValue('');
-    await expect(page.locator('.template-grid .template-card')).toHaveCount(24);
+    await expect(page.locator('.template-grid .template-card')).toHaveCount(124);
 
     expect(tracker.consoleErrors).toEqual([]);
     expect(tracker.pageErrors).toEqual([]);
