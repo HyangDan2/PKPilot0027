@@ -327,3 +327,136 @@ describe('R3.0 portable package with multi-page documents', () => {
     expect(img && img.type === 'image' && plan.assets.some((a) => a.id === img.assetId)).toBe(true);
   });
 });
+
+describe('REV04 multi-page & ratio polish (edits, locks, hierarchy survive)', () => {
+  it('ratio 4:5 → 9:16 → 1:1 keeps user-edited text, fonts, locks, order and typographic hierarchy', () => {
+    const doc = createBlankDocument({ name: '리플로우', width: 1080, height: 1350, withStarter: false });
+    const assets: Record<string, AssetRecord> = { as_photo: makeAsset('as_photo', { width: 1400, height: 1400 }) };
+    const bg = createImageSlotLayer(doc, { assetId: 'as_photo', name: '배경 사진', x: 0, y: 0, width: 1080, height: 1350 });
+    bg.crop = { x: 0, y: 0.1, w: 1, h: 0.8 };
+    const band = createShapeLayer(doc, 'rect');
+    Object.assign(band, { name: '하단 띠', x: 0, y: 1100, width: 1080, height: 250, fill: '#111111' });
+    const title = createTextLayer(doc, { name: '제목', text: '에이전트 수정 제목' });
+    Object.assign(title, { x: 72, y: 160, width: 900, height: 180, fontSize: 96, fontWeight: 800, fontFamily: 'Nanum Myeongjo', locked: true });
+    const sub = createTextLayer(doc, { name: '부제', text: '사용자가 고친 부제' });
+    Object.assign(sub, { x: 72, y: 360, width: 700, height: 50, fontSize: 30, fontWeight: 600 });
+    addLayer(doc, bg);
+    addLayer(doc, band);
+    addLayer(doc, title);
+    addLayer(doc, sub);
+
+    const orderBefore = doc.layers.map((l) => l.id);
+    for (const [w, h] of [[1080, 1920], [1080, 1080], [1080, 1350]] as const) {
+      const res = reconfigureRatio(doc, w, h, assets);
+      expect(res.changed).toBe(true);
+      expect(doc.artboard.width).toBe(w);
+      expect(doc.artboard.height).toBe(h);
+      // same layer objects / ids / order — nothing is flattened or recreated
+      expect(doc.layers.map((l) => l.id)).toEqual(orderBefore);
+      const t = doc.layers.find((l) => l.name === '제목')!;
+      const s = doc.layers.find((l) => l.name === '부제')!;
+      expect(t.type).toBe('text');
+      expect(s.type).toBe('text');
+      if (t.type === 'text' && s.type === 'text') {
+        // user edits, font family, weight and lock survive
+        expect(t.text).toBe('에이전트 수정 제목');
+        expect(t.fontFamily).toBe('Nanum Myeongjo');
+        expect(t.fontWeight).toBe(800);
+        expect(t.locked).toBe(true);
+        expect(s.text).toBe('사용자가 고친 부제');
+        expect(s.locked).toBe(false);
+        // hierarchy: the headline stays clearly larger than the subtitle, text stays readable
+        expect(t.fontSize).toBeGreaterThan(s.fontSize * 2);
+        expect(t.fontSize).toBeGreaterThanOrEqual(40);
+        expect(t.fontSize).toBeLessThanOrEqual(200);
+        // text boxes stay tall enough for the scaled font
+        expect(t.height).toBeGreaterThanOrEqual(t.fontSize);
+        expect(s.height).toBeGreaterThanOrEqual(s.fontSize);
+      }
+      // every layer stays inside the new artboard
+      for (const l of doc.layers) {
+        expect(l.x).toBeGreaterThanOrEqual(-0.5);
+        expect(l.y).toBeGreaterThanOrEqual(-0.5);
+        expect(l.x + l.width).toBeLessThanOrEqual(w + 0.5);
+        expect(l.y + l.height).toBeLessThanOrEqual(h + 0.5);
+      }
+      // full-bleed photo fills new artboard and is cropped (never stretched) to match its box
+      const photo = doc.layers.find((l) => l.name === '배경 사진')!;
+      expect(photo.width).toBe(w);
+      expect(photo.height).toBe(h);
+      if (photo.type === 'image') {
+        const cropAspect = (photo.crop.w * 1400) / (photo.crop.h * 1400);
+        expect(Math.abs(cropAspect - w / h) / (w / h)).toBeLessThan(0.03);
+      }
+      // full-width band still spans the width below the headline
+      const b = doc.layers.find((l) => l.name === '하단 띠')!;
+      expect(b.width).toBe(w);
+    }
+  });
+
+  it('reconfigures only the active page — other pages keep their ratio, edits and locks', () => {
+    const doc = simpleDoc();
+    const p2 = addPage(doc, {
+      name: '페이지 2',
+      artboard: { width: 1080, height: 1350, background: '#FFFFFF' },
+      layers: [],
+    });
+    expect(p2).not.toBeNull();
+    const t2 = createTextLayer(doc, { name: '둘째 제목', text: '둘째 페이지 편집본' });
+    Object.assign(t2, { x: 60, y: 80, width: 800, height: 120, fontSize: 72, locked: true });
+    addLayer(doc, t2);
+    syncActivePage(doc);
+    expect(doc.pages).toHaveLength(2);
+    expect(doc.activePageIndex).toBe(1);
+
+    // resize ONLY page 2 (active page)
+    const res = reconfigureRatio(doc, 1080, 1920, {});
+    expect(res.changed).toBe(true);
+    syncActivePage(doc);
+    expect(doc.pages[1].artboard).toMatchObject({ width: 1080, height: 1920 });
+    expect(doc.pages[1].layers).toHaveLength(1);
+    const kept = doc.pages[1].layers[0];
+    expect(kept.type === 'text' && kept.text).toBe('둘째 페이지 편집본');
+    expect(kept.locked).toBe(true);
+    // page 1 untouched: ratio, layers, text
+    expect(doc.pages[0].artboard).toMatchObject({ width: 1080, height: 1080 });
+    expect(doc.pages[0].layers).toHaveLength(4);
+    const t1 = doc.pages[0].layers.find((l) => l.name === '제목');
+    expect(t1 && t1.type === 'text' && t1.text).toBe('좋은 디자인');
+    // ids remain unique across pages; document still validates
+    const ids = doc.pages.flatMap((p) => p.layers.map((l) => l.id));
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(parseDocument(JSON.parse(JSON.stringify(doc))).pages.map((p) => p.artboard.width)).toEqual([1080, 1080]);
+    expect(parseDocument(JSON.parse(JSON.stringify(doc))).pages[1].artboard.height).toBe(1920);
+  });
+
+  it('duplicate / rename / move / switch keep edited text and locked layers across pages', () => {
+    const doc = simpleDoc();
+    const title = doc.layers.find((l) => l.name === '제목')!;
+    if (title.type === 'text') {
+      title.text = '사용자가 직접 고친 제목';
+      title.fontFamily = 'IBM Plex Sans KR';
+    }
+    title.locked = true;
+    syncActivePage(doc);
+
+    addPage(doc, { name: '빈 페이지', artboard: { width: 1080, height: 1080, background: '#FFFFFF' }, layers: [] });
+    syncActivePage(doc);
+    const dup = duplicatePageAt(doc, 0);
+    expect(dup).not.toBeNull();
+    expect(doc.activePageIndex).toBe(1);
+    const dupTitle = doc.pages[1].layers.find((l) => l.name === '제목');
+    expect(dupTitle && dupTitle.type === 'text' && dupTitle.text).toBe('사용자가 직접 고친 제목');
+    expect(dupTitle?.locked).toBe(true);
+    expect(dupTitle && dupTitle.type === 'text' && dupTitle.fontFamily).toBe('IBM Plex Sans KR');
+
+    expect(renamePage(doc, 1, '복제본')).toBe(true);
+    expect(movePage(doc, 1, 2)).toBe(true);
+    expect(doc.pages[2].name).toBe('복제본');
+    expect(switchPage(doc, 0)).toBe(true);
+    const orig = doc.layers.find((l) => l.name === '제목');
+    expect(orig && orig.type === 'text' && orig.text).toBe('사용자가 직접 고친 제목');
+    expect(orig?.locked).toBe(true);
+    expect(doc.pages.map((p) => p.name)[0]).toBe('페이지 1');
+  });
+});

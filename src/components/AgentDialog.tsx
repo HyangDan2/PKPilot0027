@@ -57,11 +57,11 @@ export function AgentDialog() {
         <div className={`agent-mode-banner${hasKey ? ' is-live' : ' is-local'}`} data-testid="agent-mode-banner">
           {hasKey ? (
             <>
-              <strong>BYOK Gemini 연결됨</strong> — 실제 모델을 호출해요. 입력한 브리프와 (동의한 경우) 참고 이미지만 전송됩니다.
+              <strong>BYOK Gemini 연결됨</strong> — 실제 모델을 호출해요. 입력한 브리프와 (동의한 경우) 참고 이미지만 전송됩니다. <small data-testid="agent-live-status">Live AI: 키 있음 · 실행 시 호출</small>
             </>
           ) : (
             <>
-              <strong>Gemini 키 없음 — Live AI 실행 불가</strong> · 키 없이도 ‘로컬 템플릿 3안’과 오프라인 팔레트 추출은 동작해요.
+              <strong>Gemini 키 없음 — Live AI NOT RUN</strong> · 키 없이도 ‘로컬 템플릿 3안’과 오프라인 팔레트 추출은 동작해요.
               <button type="button" className="chip-text" data-testid="agent-open-settings" onClick={() => editorStore.openSettings()}>
                 설정에서 키 넣기
               </button>
@@ -79,6 +79,21 @@ export function AgentDialog() {
             onChange={(e) => editorStore.setAgentPatch({ brief: e.target.value })}
           />
         </label>
+        {state.brief.trim() && state.brief.trim() !== agent.brief.trim() ? (
+          <div className="brief-reuse-row" data-testid="agent-brief-reuse">
+            <span className="brief-reuse-text" title={state.brief}>
+              홈 · 캠페인 브리프 · {state.brief.trim().slice(0, 80)}
+            </span>
+            <button
+              type="button"
+              className="chip-text"
+              data-testid="agent-use-brief"
+              onClick={() => editorStore.setAgentPatch({ brief: state.brief.trim() })}
+            >
+              이 브리프 쓰기
+            </button>
+          </div>
+        ) : null}
 
         <div className="agent-row">
           <div className="field">

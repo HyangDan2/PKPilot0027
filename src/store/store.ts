@@ -229,6 +229,10 @@ export interface EditorState {
   projectsOpen: boolean;
   favorites: string[];
   agent: AgentState;
+  /** Shared one-line brief (Home composer ↔ AI Agent ↔ Campaign). */
+  brief: string;
+  /** Last-used / in-progress campaign set inputs so the dialog never resets. */
+  campaignDraft: CampaignDraft;
   toast: Toast | null;
   ai: AiState;
   exporting: boolean;
@@ -241,6 +245,69 @@ const SESSION_KEY = 'hd2-design-ai-session';
 const MODELS_KEY = 'hd2-design-ai-models';
 const FAVORITES_KEY = 'hd2-template-favorites';
 const CHAT_KEY = (projectId: string): string => `chat:${projectId}`;
+
+const BRIEF_KEY = 'hd2-design-brief';
+const CAMPAIGN_DRAFT_KEY = 'hd2-campaign-draft';
+
+/** REV04: one shared brief across Home composer, AI Agent and Campaign so users never retype it. */
+export interface CampaignDraft {
+  brandName: string;
+  headline: string;
+  sub: string;
+  cta: string;
+  kitId: string;
+  ratios: RatioId[];
+}
+
+export function emptyCampaignDraft(): CampaignDraft {
+  return { brandName: '', headline: '', sub: '', cta: '', kitId: '', ratios: ['square', 'portrait', 'wide'] };
+}
+
+function readBrief(): string {
+  try {
+    return localStorage.getItem(BRIEF_KEY) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+function writeBrief(value: string): void {
+  try {
+    localStorage.setItem(BRIEF_KEY, value);
+  } catch {
+    /* storage unavailable — the brief stays in memory this session */
+  }
+}
+
+function readCampaignDraft(): CampaignDraft {
+  const base = emptyCampaignDraft();
+  try {
+    const raw = localStorage.getItem(CAMPAIGN_DRAFT_KEY);
+    if (!raw) return base;
+    const p = JSON.parse(raw) as Partial<CampaignDraft>;
+    const ratios = Array.isArray(p.ratios)
+      ? p.ratios.filter((r): r is RatioId => r === 'square' || r === 'portrait' || r === 'wide' || r === 'story')
+      : [];
+    return {
+      brandName: typeof p.brandName === 'string' ? p.brandName : '',
+      headline: typeof p.headline === 'string' ? p.headline : '',
+      sub: typeof p.sub === 'string' ? p.sub : '',
+      cta: typeof p.cta === 'string' ? p.cta : '',
+      kitId: typeof p.kitId === 'string' ? p.kitId : '',
+      ratios: ratios.length ? ratios : base.ratios,
+    };
+  } catch {
+    return base;
+  }
+}
+
+function writeCampaignDraft(draft: CampaignDraft): void {
+  try {
+    localStorage.setItem(CAMPAIGN_DRAFT_KEY, JSON.stringify(draft));
+  } catch {
+    /* storage unavailable — stay in memory */
+  }
+}
 const MAX_CHAT_MESSAGES = 60;
 
 function readFavorites(): string[] {
@@ -319,6 +386,8 @@ function initialState(): EditorState {
     campaignOpen: false,
     projectsOpen: false,
     favorites: readFavorites(),
+    brief: readBrief(),
+    campaignDraft: readCampaignDraft(),
     agent: initialAgentState(),
     toast: null,
     ai: {
@@ -1891,11 +1960,14 @@ export class EditorStore {
   }
 
   openAgent(): void {
+    const agent = this.state.agent;
+    const shared = this.state.brief.trim();
+    const brief = agent.brief.trim() ? agent.brief : shared;
     this.set({
       agentOpen: true,
       exportMenuOpen: false,
       mobileChatOpen: false,
-      agent: { ...this.state.agent, open: true, error: null },
+      agent: { ...agent, open: true, error: null, brief },
     });
   }
 
@@ -1904,11 +1976,43 @@ export class EditorStore {
   }
 
   setAgentPatch(patch: Partial<AgentState>): void {
+    if (patch.brief !== undefined) {
+      // REV04: the agent brief doubles as the shared brief (Home · Campaign reuse it as-is).
+      const brief = patch.brief.slice(0, 2000);
+      writeBrief(brief);
+      this.set({ brief, agent: { ...this.state.agent, ...patch } });
+      return;
+    }
     this.set({ agent: { ...this.state.agent, ...patch } });
   }
 
+  setBrief(text: string): void {
+    const brief = text.slice(0, 2000);
+    writeBrief(brief);
+    this.set({ brief });
+  }
+
+  setCampaignDraft(patch: Partial<CampaignDraft>): void {
+    const next: CampaignDraft = { ...this.state.campaignDraft, ...patch };
+    writeCampaignDraft(next);
+    this.set({ campaignDraft: next });
+  }
+
   openCampaign(): void {
-    this.set({ campaignOpen: true, exportMenuOpen: false, mobileChatOpen: false });
+    // REV04: reuse the shared brief + Brand Kit + last inputs instead of an empty form.
+    const s = this.state;
+    const draft = s.campaignDraft;
+    const kitValid = draft.kitId && s.brandKits.some((k) => k.id === draft.kitId);
+    const kitId = kitValid ? draft.kitId : s.doc.brandKitId ?? s.brandKits[0]?.id ?? '';
+    const shared = s.brief.trim();
+    const next: CampaignDraft = {
+      ...draft,
+      kitId,
+      headline: draft.headline.trim() ? draft.headline : shared.slice(0, 80),
+      ratios: draft.ratios.length ? draft.ratios : ['square', 'portrait', 'wide'],
+    };
+    writeCampaignDraft(next);
+    this.set({ campaignOpen: true, exportMenuOpen: false, mobileChatOpen: false, campaignDraft: next });
   }
 
   closeCampaign(): void {
@@ -2022,6 +2126,7 @@ export class EditorStore {
     const s = this.state;
     const text = prompt.trim();
     if (!text || s.ai.busy) return;
+    this.setBrief(text);
 
     const userMsg = newMessage('user', text, {
       attachmentNames: s.ai.attachment ? [s.ai.attachment.name] : undefined,
@@ -2675,6 +2780,17 @@ export class EditorStore {
       this.toast('error', 'Gemini API 키가 없어 AI 캠페인 생성을 쓸 수 없어요. 로컬 레이아웃으로 만들거나 설정에서 키를 넣어 주세요.', 7000);
       return;
     }
+    const nextDraft: CampaignDraft = {
+      brandName: input.brandName,
+      headline: input.headline,
+      sub: input.sub,
+      cta: input.cta,
+      kitId: input.kitId ?? '',
+      ratios: input.ratios,
+    };
+    writeCampaignDraft(nextDraft);
+    this.set({ campaignDraft: nextDraft });
+    if (input.headline.trim()) this.setBrief(input.headline.trim());
     const kit = input.kitId ? this.state.brandKits.find((k) => k.id === input.kitId) ?? null : null;
     const name = input.brandName.trim() || input.headline.trim() || '캠페인 세트';
     try {

@@ -1,3 +1,98 @@
+# QA 증거 기록 — PKPilot0027 #5 REV04 (UI/UX · 아트 디렉션 교정)
+
+> 이 문서의 **맨 앞부분이 REV04 최종 기록**입니다. R1.1–R3.0·R10 REV02 기록은 아래에 이력으로 보존되어 있습니다.
+
+## REV04 — 메타
+
+- 근거: `HyangDan2/PKPilot0027#5` 코멘트 `issuecomment-8087975864` (REV04 — UI/UX + Art Direction Rework) · `handoffs/🎨-pkpilot0027-5-rev04-ui-ux-아트-교정/plan.md`
+- 브랜치: `feat/r11-r30-creative-studio` (base `5edc6f3`) · **Draft PR #6** (`DO NOT MERGE`) — `main` 병합·Pages·Release·`.github/` 변경 없음
+- 앱 버전: `1.5.0-rev04.rework` (정직한 사전 릴리스 표기, GA 아님)
+- 커밋: `cdb6363` Step 1(UI) · `c8473e4` Step 2(아트·글꼴) · Step 3(브리프·캠페인·재비율 테스트·버전·문서)
+- 실행일: 2026-12-26 (KST) · 증거 폴더 `/workspace/work/pk27-rev04-evidence/`
+- 환경: Node v22.16.0 · npm 10.9.2 · Vite 8.4.5 · TypeScript 5.9.3 · Vitest 5.1.2 · Playwright 1.65.1 (Chromium 1259 헤드리스)
+
+## REV04 — 명령 결과
+
+| 항목 | 명령 | 결과 |
+| --- | --- | --- |
+| TypeScript | `npm run typecheck` | **PASS** (오류 0) — `logs/typecheck.log` |
+| 단위 테스트 | `npm run test` | **PASS — 13 files / 107 tests** (기존 99 + 글꼴 카탈로그 5 + 멀티페이지·비율 보존 3) — `logs/unit.log` |
+| 프로덕션 빌드 | `npm run build` | **PASS** — `index` 1,375.23 kB (gzip 421.41) · `dist` 32 MB (woff2 69개 18.4 MB, 지연 로드; REV04 아트 40종 포함) — `logs/build.log` |
+| E2E (Playwright) | `npx playwright test` (배치 5회, `webServer: vite preview` 4179) | **PASS — 15 files / 36 tests** (데스크톱 33 + 모바일 3) — `logs/e2e-batch1..5.log` |
+| 템플릿 렌더 | `node tools/thumbs/render.mjs --mode thumbs/full` | **PASS** — 썸네일 124장 WebP 재생성 + 2000px PNG 124장 → `contact-sheet-rev04.jpg` · `docs/template-contact-sheet-rev04.jpg` |
+| PII grep 감사 | 11개 패턴 · repo+evidence 227파일 | **total_matches = 0** — `logs/pii-audit.txt` |
+| 내보내기 실물 검증 | `u12` 산출물 (PyMuPDF/PIL/zipfile) | **PASS** — `metrics/export-checks.json` (아래 표) |
+| **Live BYOK Gemini** | 실키 필요 | **NOT RUN** — 키 없음. `geminiMock` 목 계약 테스트만 통과. 배너 `Live AI NOT RUN` 표기 |
+| **물리 iOS/Android 기기** | — | **NOT RUN** — Chromium iPhone 13 지표 에뮬레이션만 |
+| **main 병합·Pages·Release** | — | **NOT RUN** — Draft PR #6만 |
+
+### REV04 E2E 36개 (모두 PASS) — `logs/e2e-batch1..5.log`
+
+- 배치1 (12): `u01`(4) · `u03`(2) · `u04`(1) · `u05`(2) · `u07`(3)
+- 배치2 (3): `u08`(2 — 124 템플릿 무결성) · `u09`(1 — 6개 선반 대표 템플릿 편집·저장·내보내기)
+- 배치3 (15): `u10`(3) · `u11`(4) · `u12`(3) · `u14`(1 — 라이트/다크 시각 증거) · **`u15`(4 — REV04 UI 회귀 가드)**
+- 배치4 (3, mobile 390×844): `u06`(2) · `u13`(1)
+- 배치5 (3): `u02`(3 — 프롬프트→초안→스튜디오 모의 전송)
+- 신규 `u15-rev04-ui.spec.ts`: 홈 PC/모바일 아트워크 우선·칩 1줄·필터 시트, 스튜디오 온디맨드 채팅·슬림 PageStrip·＋ 팝오버·레이어 행 선택 노출·블리드 라벨 한 줄·모바일 캔버스 높이, 공유 브리프 재사용.
+
+### REV04 내보내기 실물 검증 (`metrics/export-checks.json`)
+
+| 산출물 | 검증 결과 |
+| --- | --- |
+| `exports/u12-campaign-3p-bleed3mm.pdf` | **3페이지** · 827×827 / 827×1029.5 / 1217×692 pt (블리드 3mm 포함) |
+| `exports/u12-transparent-1080.png` | 1080×1080 **RGBA** · alpha=0 픽셀 **681,793** |
+| `exports/u12-poster-3x.png` | 3240×3240 (3×) |
+| `exports/u12-campaign-batch.zip` | `testzip()` 정상 · **4 엔트리**(페이지 PNG 3 + manifest.json) |
+| `exports/u12-multipage.hd2design.json` | `version 2` · `schemaVersion 2` · `pages 3` (1080×1080 · 1080×1350 · 1600×900) |
+
+## REV04 — Before / After 실측 (`metrics/before-metrics.json` → `metrics/after-metrics.json`)
+
+| 화면 · 뷰포트 | 지표 | Before | After |
+| --- | --- | --- | --- |
+| 홈 PC 1440×900 | 첫 카드 상단 y | 507 | **211** |
+| 홈 PC 1440×900 | 폴드 위 카드 수 | 2 | **4** |
+| 홈 PC 1440×900 | 카테고리 칩 줄 수 | 2 | **1** |
+| 홈 좁은 PC 1024×768 | 첫 카드 y / 폴드 위 | 500 / 2 | **205 / 4** |
+| **홈 모바일 390×844** | **첫 카드 상단 y** | **668** | **240** |
+| 홈 모바일 390×844 | 폴드 위 카드 수 | 1 | **6** |
+| 홈 모바일 390×844 | 칩 줄 수 | 5 | **1** |
+| 홈 가로 844×390 | 첫 카드 y / 폴드 위 | 502 / 0 | **238 / 2** |
+| 스튜디오 PC 1440×900 | PageStrip 높이 | 55 | **37** |
+| 스튜디오 PC 1440×900 | AI 패널 폭 | 360 | **0 (접힘, 온디맨드)** |
+| 스튜디오 PC 1440×900 | 캔버스 영역 높이 / 면적% | 733 / 33.2% | **751 / 34.8%** |
+| 스튜디오 PC 1440×900 | 1페이지 비율 드롭다운 노출 | true | **false** |
+| **스튜디오 모바일 390×844** | **PageStrip 높이** | **263** | **39** |
+| 스튜디오 모바일 390×844 | 캔버스 영역 높이 / 면적% | 354 / 30.4% | **458 / 50.9%** |
+| 스튜디오 모바일 390×844 | 하단 시트 높이 | 152 | **98** |
+| 스튜디오 가로 844×390 | PageStrip / 캔버스 높이 | 229 / 68 | **33 / 230** |
+| 스튜디오 좁은 PC 1024×768 | AI 패널 폭 / 캔버스 영역% | 328 / 36.7% | **0 / 39.0%** |
+| 모든 뷰포트 | 가로 overflow | 0 | **0** |
+
+## REV04 — 구현 요약
+
+1. **Home** (`TemplateGallery.tsx`·`HomeScreen.tsx`·`Composer.tsx`·`app.css`): 타이틀/설명 숨김(접근성 h2 유지), 한 줄 컴포저(아이콘만), 컴팩트 검색+한 줄 칩 스크롤+필터 아이콘 팝오버(비율·즐겨찾기·개수), 카드 메타 제거·호버/터치 도구, 대표 그리드 압축.
+2. **Studio** (`StudioHeader.tsx`·`AddElementMenu.tsx`·`Studio.tsx`·`store.ts`): 단일 상단 바, More 메뉴, `chatCollapsed` 기본 true, 닫기 버튼, 빈 상태/팁 문구 축소.
+3. **PageStrip** (`PageStrip.tsx`): 1페이지 초슬림 바, `＋` 메뉴 안 비율 선택(활성 비율 초기값), 다중 페이지 칩 + `⋯` 페이지 메뉴.
+4. **편집 컨트롤** (`EditDrawer.tsx`·`LayersPanel.tsx`·`SelectionBar.tsx`·`PropertiesPanel.tsx`): ＋ 팝오버, 선택 행만 액션 노출, 고급 속성 `<details>`, 빈 선택 시 바 미표시.
+5. **Export** (`ExportDialog.tsx`): 형식 카드 우선, 조건부 옵션, `인쇄 여백 (블리드)` nowrap.
+6. **Art direction** (`layouts/kit.ts` `stamp()`·`note()` + poster/menu/product/detail/brand/cover/invite 변환, R1.0 인쇄 7종): 인쇄물 알약 제거. 아트 40종 추가(`tools/assets/gen-rev04-assets.mjs`), 42종 템플릿 아트/설명 교체, 124종 썸네일 재렌더.
+7. **Fonts** (`src/fonts/catalog.json`·`catalog.ts`, `FontPicker.tsx`, `fonts.css`): 데이터 레지스트리 60 패밀리(한글 27 + 라틴 33, 69 woff2 18.4MB, 전부 OFL 1.1·해시·출처·라이선스 기록), 지연 로딩(패널에서 보이는 항목만 IntersectionObserver로 샘플 렌더), 검색(한글 별칭 포함)·미리보기·출처/글리프 표시, 레거시 키 유지, 안전 한글 대체 스택.
+8. **AI/Campaign/Brief** (`store.ts`·`AgentDialog.tsx`·`CampaignDialog.tsx`): 공유 브리프 + 캠페인 드래프트 지속, 브랜드 키트 자동 선택, 로컬 vs BYOK 분리·`Live AI NOT RUN` 표기.
+9. **다중 페이지·비율** (`reflow.ts`, 신규 단위 테스트 3건): 사용자 편집·글꼴·잠금·레이어 순서·위계 보존, 다른 페이지 불변 검증.
+10. **버전·문서**: `1.5.0-rev04.rework`, `docs/FONT_CATALOG.md`, `docs/EXAMPLE_ASSETS.md` §7, `THIRD_PARTY_NOTICES.md`, `docs/ROADMAP_PLAN.md` §5.
+
+## REV04 — NOT RUN · 한계 (정직 표기)
+
+1. **Live BYOK Gemini — NOT RUN**: 실키 없음. 목 전송 계약 테스트만.
+2. **물리 iOS/Android 기기 — NOT RUN**: Chromium iPhone 13 지표 에뮬레이션만.
+3. **글꼴 100+ 패밀리 목표 미달**: 60 패밀리(한글 27·라틴 33). 한글 20+ 목표는 달성.
+4. **템플릿 300/1000 목표 미달**: 정본 124종.
+5. **PDF 한글 임베드 없음**: 고해상도 래스터 PDF(벡터는 SVG).
+6. **참고 이미지 완전 복원 불가**: 팔레트(로컬)·레이아웃 제안(BYOK)까지.
+7. **`main` 병합 · Pages · Release 없음**: Draft PR #6만 갱신.
+
+---
+
 # QA 증거 기록 — PKPilot0027 R10-0002 REV02 (PREMIUM FRONTEND & TEMPLATE STUDIO)
 
 > 이 문서의 앞부분이 **REV02 최종 기록**입니다. REV01·REV00 기록은 문서 뒤쪽에 이력으로 보존되어 있습니다.
