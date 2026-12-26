@@ -45,6 +45,8 @@ export interface TemplateMeta {
   source: 'r1.0' | 'r1.1-r3.0';
   /** Keys into `ART` (src/templates/art.ts). */
   art: string[];
+  /** Optional campaign-series label shown on the card (e.g. AURORA 캠페인 01). */
+  series?: string;
 }
 
 /** A fully materialised template: meta + asset files + editable document. */

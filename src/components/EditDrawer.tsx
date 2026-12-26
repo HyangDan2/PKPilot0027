@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import type { EditTab } from '../store/store';
 import { editorStore } from '../store/store';
 import { useEditor } from '../store/useEditor';
@@ -18,14 +19,104 @@ const TABS: Array<{ id: EditTab; label: string; icon: IconName }> = [
   { id: 'assets', label: '에셋', icon: 'image' },
 ];
 
-/** On-demand edit panel: layers, properties, style tokens, brand kit, asset library. */
+const MOBILE_QUERY = '(max-width: 1023px)';
+
+/**
+ * On-demand edit panel: layers, properties, style tokens, brand kit, asset library.
+ *
+ * Desktop: a side panel alongside the always-visible canvas.
+ * Mobile: a compact bottom sheet (~200–240px) that shows the active contextual
+ * controls while keeping the artwork visible above it. The handle is a real
+ * button (tap or drag up/down to expand/collapse; Escape collapses, then closes).
+ */
 export function EditDrawer() {
   const state = useEditor();
-  if (!state.editPanelOpen) return null;
+  const open = state.editPanelOpen;
+  const [expanded, setExpanded] = useState(false);
+  const dragRef = useRef<{ y: number; moved: boolean } | null>(null);
+  const skipClickRef = useRef(false);
+
+  useEffect(() => {
+    if (!open) setExpanded(false);
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      if (!window.matchMedia(MOBILE_QUERY).matches) return;
+      if (expanded) setExpanded(false);
+      else editorStore.closeEditPanel();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, expanded]);
+
+  if (!open) return null;
+
+  const onHandleClick = () => {
+    if (skipClickRef.current) {
+      skipClickRef.current = false;
+      return;
+    }
+    setExpanded((v) => !v);
+  };
 
   return (
-    <aside className="edit-drawer" id="edit-drawer" data-testid="edit-drawer" aria-label="편집 패널">
-      <div className="drawer-handle" aria-hidden="true" />
+    <aside
+      className={`edit-drawer${expanded ? ' is-expanded' : ' is-compact'}`}
+      id="edit-drawer"
+      data-testid="edit-drawer"
+      data-expanded={expanded ? 'true' : 'false'}
+      aria-label="편집 패널"
+    >
+      <button
+        type="button"
+        className="drawer-handle-btn"
+        data-testid="edit-drawer-handle"
+        aria-expanded={expanded}
+        aria-label={expanded ? '편집 패널 접기' : '편집 패널 펼치기'}
+        title={expanded ? '접기' : '펼치기'}
+        onClick={onHandleClick}
+        onPointerDown={(e) => {
+          dragRef.current = { y: e.clientY, moved: false };
+          try {
+            e.currentTarget.setPointerCapture(e.pointerId);
+          } catch {
+            /* pointer capture is best-effort */
+          }
+        }}
+        onPointerMove={(e) => {
+          const drag = dragRef.current;
+          if (!drag) return;
+          const dy = e.clientY - drag.y;
+          if (dy < -26) {
+            drag.moved = true;
+            setExpanded(true);
+          } else if (dy > 26) {
+            drag.moved = true;
+            setExpanded(false);
+          }
+        }}
+        onPointerUp={() => {
+          if (dragRef.current?.moved) {
+            skipClickRef.current = true;
+            requestAnimationFrame(() => {
+              skipClickRef.current = false;
+            });
+          }
+          dragRef.current = null;
+        }}
+        onPointerCancel={() => {
+          dragRef.current = null;
+        }}
+      >
+        <span className="drawer-handle" aria-hidden="true" />
+        <span className="drawer-handle-label" aria-hidden="true">
+          {expanded ? '접기' : '펼치기'}
+        </span>
+      </button>
+
       <div className="right-tabs" role="tablist" aria-label="편집 패널 탭">
         {TABS.map((tab) => (
           <button

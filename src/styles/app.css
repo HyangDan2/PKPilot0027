@@ -7047,3 +7047,301 @@ body {
   white-space: nowrap;
   color: var(--muted);
 }
+
+/* ==========================================================================
+   REV05 — UI finishing & art polish
+   Balanced editorial home grid, caption-row card tools (artwork unobstructed),
+   auto-growing prompt field, compact adaptive mobile edit sheet.
+   ========================================================================== */
+
+/* ---------- Home: one uniform editorial row of 4 featured artworks ---------- */
+.gallery-featured {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px 14px;
+  align-items: start;
+  padding-top: 0;
+}
+
+.featured-hero {
+  min-width: 0;
+}
+
+/* the side wrapper becomes part of the same 4-column grid (no more 2fr mosaic) */
+.featured-side {
+  display: contents;
+}
+
+.gallery-featured .template-card {
+  gap: 8px;
+}
+
+.gallery-featured .template-media {
+  aspect-ratio: auto !important;
+  height: var(--featured-thumb-h, 252px);
+  padding: 12px;
+  background: color-mix(in srgb, var(--surface) 65%, var(--background));
+  box-shadow: inset 0 0 0 1px var(--line-soft), 0 1px 2px rgb(18 18 28 / 5%);
+}
+
+.gallery-featured .template-media img {
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.gallery-featured .template-card .template-info strong {
+  font-size: 14px;
+  white-space: nowrap;
+  word-break: normal;
+  overflow-wrap: normal;
+  line-height: 1.3;
+}
+
+/* ---------- Template card tools: caption row only, never over artwork ---------- */
+.template-card-tools {
+  position: absolute;
+  top: auto;
+  right: 0;
+  bottom: 0;
+  height: 26px;
+  align-items: center;
+  gap: 2px;
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease;
+}
+
+.template-card-wrap:hover .template-card-tools,
+.template-card-wrap:focus-within .template-card-tools {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.template-tool-btn,
+.template-card.is-featured .template-tool-btn {
+  width: 26px;
+  height: 26px;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  color: var(--muted);
+}
+
+.template-tool-btn:hover {
+  background: var(--panel-soft);
+  border-color: var(--line-soft);
+  color: var(--accent-text);
+}
+
+.template-tool-btn.is-active {
+  background: transparent;
+  border-color: transparent;
+  color: var(--accent);
+}
+
+.template-info {
+  min-height: 27px;
+  padding-right: 58px;
+  justify-content: center;
+}
+
+.template-series {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  color: var(--accent-text);
+}
+
+.template-preview-chip.is-series {
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+@media (max-width: 1023px) {
+  .gallery-featured {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .featured-hero {
+    min-width: 0;
+  }
+
+  .featured-side {
+    display: contents;
+  }
+
+  .gallery-featured .template-media {
+    height: var(--featured-thumb-h-mobile, 188px);
+    padding: 9px;
+  }
+
+  .gallery-featured .template-card .template-info strong {
+    font-size: 12.5px;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    line-height: 1.3;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  /* touch: tools stay visible in the caption row, away from the artwork */
+  .template-card-tools {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .template-tool-btn,
+  .template-card.is-featured .template-tool-btn {
+    width: 26px;
+    height: 26px;
+  }
+
+  .template-info {
+    padding-right: 58px;
+    min-height: 27px;
+  }
+
+  .template-info strong {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    line-height: 1.25;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (min-width: 1024px) {
+  /* Desktop drawer tabs: keep all 5 tabs + add + close inside 328px without clipping */
+  .edit-drawer .right-tabs {
+    gap: 1px;
+    padding: 6px 6px;
+  }
+
+  .edit-drawer .right-tabs button[role='tab'] {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 3px;
+    gap: 3px;
+    font-size: 11px;
+  }
+
+  .edit-drawer .right-tabs .tab-count {
+    display: none;
+  }
+
+  .edit-drawer .right-tabs .right-close {
+    width: 28px;
+    height: 28px;
+    margin-left: 0;
+  }
+}
+
+@media (hover: none) {
+  .template-card-tools {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* ---------- Prompt field: natural growth + scroll, no clipped placeholder ---------- */
+.composer-input {
+  max-height: 120px;
+  resize: none;
+  overflow-y: hidden;
+  box-sizing: border-box;
+}
+
+.composer-compact .composer-input {
+  max-height: 84px;
+}
+
+.home .composer-input {
+  line-height: 1.45;
+}
+
+/* ---------- Edit drawer: real handle toggle; compact bottom sheet on mobile ---------- */
+.drawer-handle-btn {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .edit-drawer {
+    height: clamp(196px, 27dvh, 240px);
+    max-height: calc(100dvh - 120px);
+    overflow: hidden;
+    transition: height 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .edit-drawer.is-expanded {
+    height: min(64dvh, 560px);
+  }
+
+  .edit-drawer .drawer-handle-btn {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    height: 22px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    touch-action: none;
+  }
+
+  .edit-drawer .drawer-handle-btn .drawer-handle {
+    display: block;
+    width: 38px;
+    height: 4px;
+    margin: 0;
+    border-radius: 2px;
+    background: var(--border);
+  }
+
+  .edit-drawer .drawer-handle-btn .drawer-handle-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+
+  .edit-drawer .right-tabs {
+    flex: none;
+    padding: 2px 6px 4px;
+  }
+
+  .edit-drawer .right-tabs button[role='tab'] {
+    height: 36px;
+  }
+
+  .edit-drawer .right-tabs .right-close {
+    width: 36px;
+    height: 36px;
+  }
+
+  .edit-drawer .panel-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* ---------- Mobile studio: no clipped welcome banner, roomier canvas ---------- */
+@media (max-width: 1023px) {
+  .mobile-reply-text {
+    white-space: nowrap;
+  }
+}

@@ -119,7 +119,7 @@ export function HomeScreen() {
           <h1 className="home-title">무엇을 만들까요?</h1>
           <Composer
             prefix="home"
-            placeholder="만들고 싶은 디자인을 한 줄로 — 예: 겨울 향수 신제품 포스터"
+            placeholder="예: 겨울 향수 포스터"
             submitLabel="만들기"
             onSubmit={async (text) => {
               if (state.ai.busy) return;

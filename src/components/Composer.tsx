@@ -1,7 +1,10 @@
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { editorStore } from '../store/store';
 import { useEditor } from '../store/useEditor';
 import { Icon } from './icons';
+
+const MAX_HEIGHT = 120;
+const MAX_HEIGHT_COMPACT = 84;
 
 /**
  * Shared one-line composer for the first screen and the studio.
@@ -29,12 +32,42 @@ export function Composer({
   const attachment = state.ai.attachment;
   const attachmentAsset = attachment ? state.assets[attachment.assetId] : undefined;
 
-  const autoSize = () => {
+  const autoSize = useCallback(() => {
     const el = textareaRef.current;
     if (!el) return;
-    el.style.height = '0px';
-    el.style.height = `${Math.min(compact ? 84 : 112, Math.max(compact ? 22 : 24, el.scrollHeight))}px`;
-  };
+    const max = compact ? MAX_HEIGHT_COMPACT : MAX_HEIGHT;
+    el.style.height = 'auto';
+    const next = Math.min(max, Math.max(compact ? 24 : 26, el.scrollHeight));
+    el.style.height = `${next}px`;
+    // Natural stop at the max height, then internal scroll (no clipped text).
+    el.style.overflowY = el.scrollHeight > max + 1 ? 'auto' : 'hidden';
+  }, [compact]);
+
+  // Size with the current text after every render of `text` (typing, clearing on submit).
+  useLayoutEffect(() => {
+    autoSize();
+  }, [text, autoSize]);
+
+  // Keyboard open/close (visualViewport) and window resize re-measure the field
+  // and keep the focused input visible above the on-screen keyboard.
+  useEffect(() => {
+    const onResize = () => {
+      autoSize();
+      const el = textareaRef.current;
+      if (el && document.activeElement === el) {
+        requestAnimationFrame(() => el.scrollIntoView({ block: 'nearest' }));
+      }
+    };
+    window.addEventListener('resize', onResize);
+    const vv = window.visualViewport;
+    vv?.addEventListener('resize', onResize);
+    vv?.addEventListener('scroll', onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      vv?.removeEventListener('resize', onResize);
+      vv?.removeEventListener('scroll', onResize);
+    };
+  }, [autoSize]);
 
   const submit = async () => {
     if (busy || submitting) return;
@@ -44,7 +77,6 @@ export function Composer({
     try {
       await onSubmit(trimmed);
       setText('');
-      requestAnimationFrame(() => autoSize());
     } finally {
       setSubmitting(false);
     }
@@ -107,7 +139,10 @@ export function Composer({
           disabled={busy}
           onChange={(e) => {
             setText(e.target.value);
-            autoSize();
+          }}
+          onFocus={(e) => {
+            const el = e.currentTarget;
+            requestAnimationFrame(() => el.scrollIntoView({ block: 'nearest' }));
           }}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.shiftKey && !(e.nativeEvent as { isComposing?: boolean }).isComposing) {

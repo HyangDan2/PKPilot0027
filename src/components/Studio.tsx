@@ -70,7 +70,7 @@ export function Studio() {
           {isMobile ? (
             <div className="mobile-bottom">
               <SelectionBar variant="mobile" />
-              {latestAssistant ? (
+              {latestAssistant && latestAssistant.kind !== 'text' && !latestAssistant.pending ? (
                 <button
                   type="button"
                   className={`mobile-reply ${latestAssistant.kind === 'error' ? 'is-error' : ''}`}
@@ -104,9 +104,6 @@ export function Studio() {
           ) : null}
         </section>
 
-        {isMobile && state.editPanelOpen ? (
-          <div className="sheet-backdrop" onClick={() => editorStore.closeEditPanel()} aria-hidden="true" />
-        ) : null}
         <EditDrawer />
       </div>
 

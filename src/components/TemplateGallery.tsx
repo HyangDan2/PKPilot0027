@@ -87,6 +87,7 @@ function TemplateCard({ design, featured = false, onPreview }: { design: Templat
           </span>
         </span>
         <span className="template-info">
+          {design.series ? <em className="template-series">{design.series}</em> : null}
           <strong>{design.title}</strong>
         </span>
       </button>
@@ -117,28 +118,19 @@ function TemplateCard({ design, featured = false, onPreview }: { design: Templat
   );
 }
 
-/** Curated top row: four featured artworks, tight so several designs show above the fold. */
+/** Curated top row: four featured artworks in one uniform editorial row. */
 function FeaturedStrip({ designs, onPreview }: { designs: TemplateMeta[]; onPreview: (id: string) => void }) {
-  const hero = designs.find((d) => d.ratio === '4:5') ?? designs[0];
-  const wide = designs.find((d) => d.ratio === '16:9');
-  const rest = designs.filter((d) => d !== hero && d !== wide);
-  if (!hero) return null;
+  if (!designs.length) return null;
+  const [hero, ...rest] = designs;
   return (
     <section className="gallery-featured" aria-label="대표 템플릿">
       <div className="featured-hero">
         <TemplateCard design={hero} featured onPreview={onPreview} />
       </div>
       <div className="featured-side">
-        {wide ? (
-          <div className="featured-wide">
-            <TemplateCard design={wide} featured onPreview={onPreview} />
-          </div>
-        ) : null}
-        <div className="featured-pair">
-          {rest.map((d) => (
-            <TemplateCard key={d.id} design={d} featured onPreview={onPreview} />
-          ))}
-        </div>
+        {rest.map((d) => (
+          <TemplateCard key={d.id} design={d} featured onPreview={onPreview} />
+        ))}
       </div>
     </section>
   );
@@ -188,6 +180,7 @@ function TemplatePreviewModal({ meta, onClose }: { meta: TemplateMeta; onClose: 
             {categoryById(meta.category).label} · {meta.ratio}
           </span>
           <span className="template-preview-chip">{meta.style}</span>
+          {meta.series ? <span className="template-preview-chip is-series">{meta.series}</span> : null}
           <span className="template-preview-chip">{meta.width}×{meta.height}px</span>
           <p className="template-preview-prompt">{meta.prompt}</p>
           <div className="template-preview-tags">

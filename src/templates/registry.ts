@@ -37,11 +37,22 @@ const LEGACY_META: TemplateMeta[] = LEGACY_TEMPLATES.map((t) => ({
 
 const LEGACY_BY_ID = new Map(LEGACY_TEMPLATES.map((t) => [t.id, t]));
 
+/**
+ * REV05 — deliberate AURORA campaign series (poster → ad → detail).
+ * The three templates share one fragrance world on purpose, so the catalog
+ * labels them as a numbered series instead of pretending they are unrelated.
+ */
+const CAMPAIGN_SERIES: Record<string, string> = {
+  'aurora-poster': 'AURORA 캠페인 01',
+  'aurora-edp-perfume-ad': 'AURORA 캠페인 02',
+  'aurora-note-detail': 'AURORA 캠페인 03',
+};
+
 /** Canonical catalog order: shelf by shelf, R1.0 originals then new curated layouts. */
 export const TEMPLATE_META: TemplateMeta[] = TEMPLATE_CATEGORIES.flatMap((cat) => [
   ...LEGACY_META.filter((m) => m.category === cat.id),
   ...NEW_TEMPLATE_META.filter((m) => m.category === cat.id),
-]);
+]).map((m) => (CAMPAIGN_SERIES[m.id] ? { ...m, series: CAMPAIGN_SERIES[m.id] } : m));
 
 const META_BY_ID = new Map(TEMPLATE_META.map((m) => [m.id, m]));
 

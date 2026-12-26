@@ -99,7 +99,7 @@ export function StudioHeader() {
           onClick={() => {
             setMoreOpen(false);
             if (editPanelOpen) editorStore.closeEditPanel();
-            else editorStore.openEditPanel('layers');
+            else editorStore.openEditPanel(state.selection.length ? 'props' : 'layers');
           }}
           testId="edit-toggle"
         />
