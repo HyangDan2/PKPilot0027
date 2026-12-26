@@ -18,7 +18,7 @@
 | `aurora.jpg` | t05 AURORA 퍼퓸 포스터 | 1080×1350 | 102,246 B | `d1295b6cd0ab1e82…` | REV01 자체 제작 재사용 (2026-12-26) |
 | `jazz.jpg` | t06 SEOUL JAZZ WEEK 포스터 | 1080×1350 | 210,599 B | `98ead737b24394f8…` | REV02 자체 제작 (2026-12-26, 로컬 `images` 도구) |
 | `books.jpg` | t07 우리는 어떻게 읽는가 북토크 | 1080×1350 | 204,331 B | `49d7bfda38a279da…` | REV02 자체 제작 (2026-12-26, 로컬 `images` 도구) |
-| `vintage.jpg` | t08 양덕 빈티지 마켓 포스터 | 1080×1350 | 255,556 B | `89fffddba00d0bee…` | REV02 자체 제작 (2026-12-26, 로컬 `images` 도구) |
+| `vintage.jpg` | t08 강남 빈티지 마켓 포스터 | 1080×1350 | 255,556 B | `89fffddba00d0bee…` | REV02 자체 제작 (2026-12-26, 로컬 `images` 도구) |
 | `serum.jpg` | t09 MAISON ONYX 세럼 광고 | 1080×1350 | 124,114 B | `cf065b423472d2bb…` | REV02 자체 제작 (2026-12-26, 로컬 `images` 도구) |
 | `cacao.jpg` | t10 CACAO LAB 72% 다크초콜릿 | 1080×1350 | 215,380 B | `a5a873bc382aebd2…` | REV02 자체 제작 (2026-12-26, 로컬 `images` 도구) |
 | `candle.jpg` | t11 겨울의 온도 캔들 광고 | 1080×1350 | 182,015 B | `33591b7edadfe0e7…` | REV02 자체 제작 (2026-12-26, 로컬 `images` 도구) |
@@ -65,7 +65,7 @@
 | t05 | `aurora-poster` | AURORA 퍼퓸 포스터 | 포스터/행사 | 럭셔리 | 4:5 · 1080×1350 | 8 (5 / 2 / 1) | Pretendard, Playfair Display, Gowun Batang | aurora.jpg |
 | t06 | `jazz-week` | SEOUL JAZZ WEEK 포스터 | 포스터/행사 | 볼드 타이포그래픽 | 4:5 · 1080×1350 | 11 (7 / 3 / 1) | Bebas Neue, Pretendard | jazz.jpg |
 | t07 | `book-talk` | 우리는 어떻게 읽는가 북토크 | 포스터/행사 | 북 에디토리얼 | 4:5 · 1080×1350 | 9 (5 / 3 / 1) | Pretendard, Gowun Batang | books.jpg |
-| t08 | `vintage-market` | 양덕 빈티지 마켓 포스터 | 포스터/행사 | 네오 레트로 | 4:5 · 1080×1350 | 12 (7 / 4 / 1) | Bebas Neue, Black Han Sans, Pretendard | vintage.jpg |
+| t08 | `vintage-market` | 강남 빈티지 마켓 포스터 | 포스터/행사 | 네오 레트로 | 4:5 · 1080×1350 | 12 (7 / 4 / 1) | Bebas Neue, Black Han Sans, Pretendard | vintage.jpg |
 | t09 | `serum-ad` | MAISON ONYX 세럼 광고 | 상품·브랜드 광고 | 럭셔리 미니멀 | 4:5 · 1080×1350 | 10 (6 / 3 / 1) | Playfair Display, Gowun Batang, Pretendard | serum.jpg |
 | t10 | `cacao-ad` | CACAO LAB 72% 다크초콜릿 | 상품·브랜드 광고 | 다크 인덜전트 | 4:5 · 1080×1350 | 10 (7 / 2 / 1) | Pretendard, Playfair Display, Gowun Batang | cacao.jpg |
 | t11 | `candle-ad` | 겨울의 온도 캔들 광고 | 상품·브랜드 광고 | 코지 에디토리얼 | 4:5 · 1080×1350 | 9 (5 / 3 / 1) | Pretendard, Gowun Batang | candle.jpg |
@@ -80,7 +80,7 @@
 | t20 | `strategy-cover` | BRAND STRATEGY PLAYBOOK 표지 | 프레젠테이션 표지 | 컬러블록 볼드 | 16:9 · 1600×900 | 10 (8 / 2 / 0) | Space Grotesk, Pretendard | — (타이포·그래픽 전용) |
 | t21 | `wedding-invite` | 우리, 결혼합니다 청첩장 | 초대·안내 카드 | 클래식 웨딩 | 4:5 · 1080×1350 | 10 (7 / 2 / 1) | Playfair Display, Gowun Batang, Noto Serif KR, Pretendard | wedding.jpg |
 | t22 | `open-house` | STUDIO 402 오픈하우스 | 초대·안내 카드 | 모던 그리드 | 4:5 · 1080×1350 | 12 (7 / 4 / 1) | Space Grotesk, Pretendard | studio.jpg |
-| t23 | `birthday-invite` | 서윤이의 7번째 생일 초대장 | 초대·안내 카드 | 플레이풀 컬러 | 4:5 · 1080×1350 | 18 (6 / 12 / 0) | Nanum Pen Script, Black Han Sans, Pretendard | — (타이포·그래픽 전용) |
+| t23 | `birthday-invite` | 하루의 7번째 생일 초대장 | 초대·안내 카드 | 플레이풀 컬러 | 4:5 · 1080×1350 | 18 (6 / 12 / 0) | Nanum Pen Script, Black Han Sans, Pretendard | — (타이포·그래픽 전용) |
 | t24 | `exhibition-guide` | 여백의 재료 전시 안내 | 초대·안내 카드 | 뮤지엄 모노 | 4:5 · 1080×1350 | 11 (8 / 2 / 1) | Space Grotesk, Noto Serif KR, Playfair Display, Pretendard | sculpture.jpg |
 
 - 6개 용도: `SNS/홍보 카드`(1:1·4) · `포스터/행사`(4:5·4) · `상품·브랜드 광고`(4:5·4) · `배너`(16:9·4) · `프레젠테이션 표지`(16:9·4, 단일 캔버스 표지만) · `초대·안내 카드`(4:5·4).

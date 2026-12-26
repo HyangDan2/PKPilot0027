@@ -109,7 +109,7 @@ export const PRODUCT_TEMPLATES: TemplateDesign[] = [
       S('t11_line', '구분선', [84, 346, 56, 3], '#B08968'),
       T('t11_price', '가격', '양초 220g · ₩42,000', [84, 364, 420, 38], 28, { w: 600, c: '#3A2E24' }),
       S('t11_caption_bg', '캡션 띠', [700, 1252, 316, 48], '#2A2018', { o: 0.72 }),
-      T('t11_caption', '캡션', 'HAND POURED IN CHANGWON', [700, 1266, 316, 24], 17, { w: 600, c: '#F4EEE3', ls: 2, align: 'center' }),
+      T('t11_caption', '캡션', 'HAND POURED IN GANGNAM', [700, 1266, 316, 24], 17, { w: 600, c: '#F4EEE3', ls: 2, align: 'center' }),
     ]),
   },
   {

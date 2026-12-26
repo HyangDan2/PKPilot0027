@@ -77,7 +77,7 @@ const REPS = [
   },
   {
     id: 'birthday-invite',
-    title: '서윤이의 7번째 생일 초대장',
+    title: '하루의 7번째 생일 초대장',
     w: 1080,
     h: 1350,
     click: [300, 984] as const, // 일시

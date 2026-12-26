@@ -125,7 +125,7 @@ export const BANNER_TEMPLATES: TemplateDesign[] = [
     assets: [pastaArt],
     doc: templateDoc('tpl_dining_banner', 'OSTERIA SERA 파스타 배너', 1600, 900, '#2A1A10', [
       IMG('t16_bg', '배경 사진', [0, 0, 1600, 900], pastaArt.id),
-      T('t16_eyebrow', '아이브로우', 'OSTERIA SERA · 창원', [84, 88, 480, 30], 24, { w: 600, c: '#E8C9A0', ls: 5 }),
+      T('t16_eyebrow', '아이브로우', 'OSTERIA SERA · 강남구', [84, 88, 480, 30], 24, { w: 600, c: '#E8C9A0', ls: 5 }),
       T('t16_title', '제목', 'Handmade\nPasta', [76, 136, 640, 290], 132, { f: F.playfair, w: 700, c: '#F7ECDD', lh: 1.04 }),
       T('t16_sub', '부제', '매일 아침 반죽하는 생면 파스타', [84, 452, 660, 48], 38, { f: F.gowun, w: 500, c: '#EAD9C4' }),
       S('t16_line', '구분선', [84, 524, 64, 3], '#C9743C'),
